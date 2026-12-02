@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.47"
+          test "$VERSION" = "0.3.48"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.47.xpi" \
+          zip -r "dist/Dasturkhat-0.3.48.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css icons
@@ -57,23 +57,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.47"
-          ASSET="dist/Dasturkhat-0.3.47.xpi"
+          TAG="V.0.3.48"
+          ASSET="dist/Dasturkhat-0.3.48.xpi"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## نسخهٔ ۰٫۳٫۴۷
+          ## نسخهٔ ۰٫۳٫۴۸
 
-          - عبارت «هم ای» دیگر به «همی» تبدیل نمی‌شود؛ عبارت‌هایی مانند «هم ای کاش» حفظ می‌شوند.
-          - صورت «برسی» دیگر به «بررسی» تبدیل نمی‌شود.
-          - صورت «برّسی» همچنان به «بررسی» اصلاح می‌شود.
-          - جهت پیکان آیکون‌های واردکردن واژه‌ها و تهیهٔ نسخهٔ پشتیبان اصلاح شده است.
-          - مهاجرت بانک واژگان کاربران نسخه‌های پیشین اصلاح شده تا قاعدهٔ «برّسی» نیز بازگردانده شود.
+          - حداقل نسخهٔ فایرفاکس دسکتاپ به ۱۴۰ و فایرفاکس اندروید به ۱۴۲ افزایش یافت تا کلید مجوزهای گردآوری داده با حداقل نسخه‌ها سازگار باشد.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۴۷" \
+              --title "دستورخط ۰٫۳٫۴۸" \
               --notes-file "$NOTES"
           fi
