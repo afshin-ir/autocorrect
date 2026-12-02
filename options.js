@@ -51,7 +51,7 @@ async function loadDefaultRules() {
   }
   defaultRules = [...byTrigger.values()].filter((rule) => !(
     (rule.trigger === "ایدئال" && rule.replace === "ایده‌آل") ||
-    (["برسی", "برّسی"].includes(rule.trigger) && rule.replace === "بررسی")
+    (rule.trigger === "برسی" && rule.replace === "بررسی")
   ));
 }
 
