@@ -1,0 +1,79 @@
+name: Build and publish Dasturkhat XPI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "manifest.json"
+      - "background.js"
+      - "content.js"
+      - "dictionary.json"
+      - "book-variants.json"
+      - "preferred-words.json"
+      - "options.js"
+      - "options.html"
+      - "options.css"
+      - "icons/**"
+      - ".github/workflows/release-xpi.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+
+      - name: بررسی نسخه و ساختار فایل‌ها
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./manifest.json').version")"
+          test "$VERSION" = "0.3.47"
+          for file in *.json; do
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
+          done
+          for file in *.js; do
+            node --check "$file"
+          done
+
+      - name: بسته‌بندی افزونه
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -r "dist/Dasturkhat-0.3.47.xpi" \
+            manifest.json background.js content.js dictionary.json \
+            book-variants.json preferred-words.json \
+            options.js options.html options.css icons
+
+      - name: انتشار در GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="V.0.3.47"
+          ASSET="dist/Dasturkhat-0.3.47.xpi"
+          NOTES="$(mktemp)"
+          cat > "$NOTES" <<'EOF'
+          ## نسخهٔ ۰٫۳٫۴۷
+
+          - عبارت «هم ای» دیگر به «همی» تبدیل نمی‌شود؛ عبارت‌هایی مانند «هم ای کاش» حفظ می‌شوند.
+          - صورت «برسی» دیگر به «بررسی» تبدیل نمی‌شود.
+          - صورت «برّسی» همچنان به «بررسی» اصلاح می‌شود.
+          - جهت پیکان آیکون‌های واردکردن واژه‌ها و تهیهٔ نسخهٔ پشتیبان اصلاح شده است.
+          - مهاجرت بانک واژگان کاربران نسخه‌های پیشین اصلاح شده تا قاعدهٔ «برّسی» نیز بازگردانده شود.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --clobber
+          else
+            gh release create "$TAG" "$ASSET" \
+              --target "$GITHUB_SHA" \
+              --title "دستورخط ۰٫۳٫۴۷" \
+              --notes-file "$NOTES"
+          fi
