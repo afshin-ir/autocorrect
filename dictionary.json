@@ -686,14 +686,6 @@
       "replace": "بردگی"
     },
     {
-      "trigger": "برسی",
-      "replace": "بررسی"
-    },
-    {
-      "trigger": "برّسی",
-      "replace": "بررسی"
-    },
-    {
       "trigger": "برعلیه",
       "replace": "علیه"
     },

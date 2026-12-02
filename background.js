@@ -1,12 +1,13 @@
 let preferredWordsPromise;
 let initialRulesPromise;
 let bookVariantMigrationPromise;
-const CURRENT_BOOK_VARIANTS_VERSION = 2;
+const CURRENT_BOOK_VARIANTS_VERSION = 3;
 
 function removeExcludedDefaultRules(rules) {
   return rules.filter((rule) => !(
     (rule?.trigger === "ایدئال" && rule?.replace === "ایده‌آل") ||
-    (rule?.trigger === "خطا" && rule?.replace === "ختا")
+    (rule?.trigger === "خطا" && rule?.replace === "ختا") ||
+    (["برسی", "برّسی"].includes(rule?.trigger) && rule?.replace === "بررسی")
   ));
 }
 
