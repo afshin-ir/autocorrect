@@ -49,7 +49,10 @@ async function loadDefaultRules() {
       byTrigger.set(rule.trigger, rule);
     }
   }
-  defaultRules = [...byTrigger.values()].filter((rule) => !(rule.trigger === "ایدئال" && rule.replace === "ایده‌آل"));
+  defaultRules = [...byTrigger.values()].filter((rule) => !(
+    (rule.trigger === "ایدئال" && rule.replace === "ایده‌آل") ||
+    (["برسی", "برّسی"].includes(rule.trigger) && rule.replace === "بررسی")
+  ));
 }
 
 function normalizeCultureKey(value) {
