@@ -1,13 +1,13 @@
 let preferredWordsPromise;
 let initialRulesPromise;
 let bookVariantMigrationPromise;
-const CURRENT_BOOK_VARIANTS_VERSION = 3;
+const CURRENT_BOOK_VARIANTS_VERSION = 4;
 
 function removeExcludedDefaultRules(rules) {
   return rules.filter((rule) => !(
     (rule?.trigger === "ایدئال" && rule?.replace === "ایده‌آل") ||
     (rule?.trigger === "خطا" && rule?.replace === "ختا") ||
-    (["برسی", "برّسی"].includes(rule?.trigger) && rule?.replace === "بررسی")
+    (rule?.trigger === "برسی" && rule?.replace === "بررسی")
   ));
 }
 
@@ -52,6 +52,7 @@ async function migrateBookVariants(storedRules, bookVersion) {
       rulesByTrigger.set(rule.trigger, rule);
     }
   }
+  if (!rulesByTrigger.has("برّسی")) rulesByTrigger.set("برّسی", { trigger: "برّسی", replace: "بررسی" });
   const rules = removeExcludedDefaultRules([...rulesByTrigger.values()]);
   await browser.storage.local.set({ rules, bookVariantsVersion: bookData.version || bookVersion || 1 });
   return rules;
