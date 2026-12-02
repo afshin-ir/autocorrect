@@ -363,6 +363,7 @@
       const spacedYa = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+) +ای$/u.exec(text);
       if (spacedYa) {
         const stem = spacedYa[2].replace(/\u200c+$/u, "");
+        if (stem === "هم") return null;
         const last = [...stem].pop();
         let replacement;
         if (stem === "خلأ") replacement = "خلأی";
