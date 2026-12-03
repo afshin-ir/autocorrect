@@ -572,10 +572,13 @@
     const control = fieldControls.get(field);
     if (!control) return;
     const disabled = temporarilyDisabledFields.has(field);
-    control.title = disabled
+    const label = disabled
       ? "فعال‌سازی تصحیح خودکار"
       : "غیرفعال‌سازی موقتِ تصحیح خودکار";
-    control.setAttribute("aria-label", control.title);
+    control.removeAttribute("title");
+    control.setAttribute("aria-label", label);
+    const tooltip = control.querySelector(".dasturkhat-field-tooltip");
+    if (tooltip) tooltip.textContent = label;
     control.dataset.disabled = String(disabled);
     control.setAttribute("aria-pressed", String(disabled));
     control.style.background = disabled ? "#ffe08a" : "#fff1ad";
@@ -592,7 +595,7 @@
       control.style.display = "none";
       control.setAttribute("dir", "rtl");
       control.setAttribute("aria-label", "غیرفعال‌سازی موقتِ تصحیح خودکار");
-      control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10M7 17h10M7 7v10M17 7v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="12" r="2.4" fill="currentColor"/><circle cx="17" cy="12" r="2.4" fill="currentColor"/></svg>';
+      control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10M7 17h10M7 7v10M17 7v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="12" r="2.4" fill="currentColor"/><circle cx="17" cy="12" r="2.4" fill="currentColor"/></svg><span class="dasturkhat-field-tooltip"></span>';
       Object.assign(control.style, {
         position: "fixed",
         zIndex: "2147483647",
@@ -612,10 +615,43 @@
       });
       control.querySelector("svg").style.width = "18px";
       control.querySelector("svg").style.height = "18px";
+      const tooltip = control.querySelector(".dasturkhat-field-tooltip");
+      Object.assign(tooltip.style, {
+        position: "absolute",
+        top: "50%",
+        right: "calc(100% + 8px)",
+        padding: "6px 9px",
+        border: "1px solid #dfbd48",
+        borderRadius: "6px",
+        background: "#fff1ad",
+        color: "#5c4812",
+        boxShadow: "0 2px 7px rgba(55,43,10,.16)",
+        font: '12px/1.5 "Vazirmatn", sans-serif',
+        whiteSpace: "nowrap",
+        pointerEvents: "none",
+        opacity: "0",
+        visibility: "hidden",
+        transform: "translateY(-50%)",
+        transition: "opacity .14s ease"
+      });
       control.addEventListener("pointerdown", (event) => event.preventDefault());
-      control.addEventListener("pointerenter", () => clearFieldControlTimer(field));
+      control.addEventListener("pointerenter", () => {
+        clearFieldControlTimer(field);
+        tooltip.style.opacity = "1";
+        tooltip.style.visibility = "visible";
+      });
       control.addEventListener("pointerleave", () => {
+        tooltip.style.opacity = "0";
+        tooltip.style.visibility = "hidden";
         if (!temporarilyDisabledFields.has(field)) scheduleFieldControlHide(field, 350);
+      });
+      control.addEventListener("focus", () => {
+        tooltip.style.opacity = "1";
+        tooltip.style.visibility = "visible";
+      });
+      control.addEventListener("blur", () => {
+        tooltip.style.opacity = "0";
+        tooltip.style.visibility = "hidden";
       });
       control.addEventListener("click", () => {
         if (temporarilyDisabledFields.has(field)) {
