@@ -449,7 +449,7 @@ function render() {
     remove.addEventListener("click", () => deleteRule(rule.trigger));
 
     actionsCell.append(edit, remove);
-    tr.append(triggerCell, replacementCell, stateCell, actionsCell);
+    tr.append(triggerCell, replacementCell, actionsCell, stateCell);
     rowsElement.append(tr);
   }
 }
