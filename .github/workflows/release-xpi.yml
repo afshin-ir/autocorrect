@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.49"
+          test "$VERSION" = "0.3.50"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.49.xpi" \
+          zip -r "dist/Dasturkhat-0.3.50.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css icons
@@ -57,14 +57,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.49"
-          ASSET="dist/Dasturkhat-0.3.49.xpi"
+          TAG="V.0.3.50"
+          ASSET="dist/Dasturkhat-0.3.50.xpi"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## نسخهٔ ۰٫۳٫۴۹
+          ## نسخهٔ ۰٫۳٫۵۰
 
           - رفع مشکل ذخیره‌نشدن وضعیت گزینهٔ «تصحیح واژه‌های فرهنگ املایی» و به‌روزرسانی‌نشدن شمار قواعد روشن و خاموش.
           - تکمیل پیشنهاد واژه‌ها با بررسی بانک سفارشی افزونه، در کنار بانک پیش‌فرض.
+          - افزودن امکان غیرفعال‌سازی موقتِ تصحیح خودکار در هر کادر، بدون تأثیر بر کادرهای دیگر.
           - نمایش هشدار روشن برای واژه‌های تکراریِ افزوده‌شده توسط کاربر و جلوگیری از ثبت دوبارهٔ آن‌ها.
           - حداقل نسخهٔ فایرفاکس دسکتاپ ۱۴۰ و فایرفاکس اندروید ۱۴۲ است.
           EOF
@@ -73,6 +74,6 @@ jobs:
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۴۹" \
+              --title "دستورخط ۰٫۳٫۵۰" \
               --notes-file "$NOTES"
           fi
