@@ -595,7 +595,7 @@
       control.style.display = "none";
       control.setAttribute("dir", "rtl");
       control.setAttribute("aria-label", "غیرفعال‌سازی موقتِ تصحیح خودکار");
-      control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10M7 17h10M7 7v10M17 7v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="12" r="2.4" fill="currentColor"/><circle cx="17" cy="12" r="2.4" fill="currentColor"/></svg><span class="dasturkhat-field-tooltip"></span>';
+      control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><text x="1.5" y="16" fill="currentColor" font-family="Vazirmatn, sans-serif" font-size="12.5" font-weight="700" letter-spacing="-0.8">Aa</text><path d="m14.5 17 2.2 2.2 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dasturkhat-field-tooltip"></span>';
       Object.assign(control.style, {
         position: "fixed",
         zIndex: "2147483647",
