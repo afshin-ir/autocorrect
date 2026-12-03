@@ -70,6 +70,7 @@ jobs:
           - حداقل نسخهٔ فایرفاکس دسکتاپ ۱۴۰ و فایرفاکس اندروید ۱۴۲ است.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۵۲" --notes-file "$NOTES"
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
