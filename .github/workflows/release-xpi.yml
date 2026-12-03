@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.51"
+          test "$VERSION" = "0.3.52"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.51.xpi" \
+          zip -r "dist/Dasturkhat-0.3.52.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css icons
@@ -57,8 +57,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.51"
-          ASSET="dist/Dasturkhat-0.3.51.xpi"
+          TAG="V.0.3.52"
+          ASSET="dist/Dasturkhat-0.3.52.xpi"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
           ## نسخهٔ ۰٫۳٫۵۱
