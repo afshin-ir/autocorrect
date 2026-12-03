@@ -515,9 +515,124 @@
     return event.key === "Enter" || /^[\s.,;:!?()[\]{}'"…،؛؟]$/u.test(event.key);
   }
 
+  const temporarilyDisabledFields = new WeakSet();
+  let activeField = null;
+  let fieldControl = null;
+
+  function getEditableField(target) {
+    if (!(target instanceof HTMLElement)) return null;
+    if (target instanceof HTMLTextAreaElement) {
+      return target.disabled || target.readOnly ? null : target;
+    }
+    if (target instanceof HTMLInputElement) {
+      const type = (target.type || "text").toLowerCase();
+      return target.disabled || target.readOnly || !["text", "search", "tel"].includes(type) ? null : target;
+    }
+    return target.closest('[contenteditable="true"], [contenteditable=""]');
+  }
+
+  function updateFieldControlPosition() {
+    if (!activeField || !fieldControl || !activeField.isConnected) return;
+    const rect = activeField.getBoundingClientRect();
+    const width = Math.min(260, window.innerWidth - 16);
+    const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+    const top = rect.top >= 40 ? rect.top - 36 : rect.bottom + 4;
+    fieldControl.style.left = `${left}px`;
+    fieldControl.style.top = `${Math.max(8, Math.min(top, window.innerHeight - 40))}px`;
+  }
+
+  function updateFieldControlLabel() {
+    if (!fieldControl || !activeField) return;
+    const disabled = temporarilyDisabledFields.has(activeField);
+    const label = disabled
+      ? "فعال‌سازی تصحیح خودکار"
+      : "غیرفعال‌سازی موقتِ تصحیح خودکار";
+    fieldControl.textContent = label;
+    fieldControl.setAttribute("aria-label", label);
+    fieldControl.title = label;
+    fieldControl.dataset.disabled = String(disabled);
+  }
+
+  function hideFieldControl() {
+    if (fieldControl) fieldControl.hidden = true;
+    activeField = null;
+  }
+
+  function showFieldControl(field) {
+    if (!field || !field.isConnected) return;
+    if (!fieldControl) {
+      fieldControl = document.createElement("button");
+      fieldControl.type = "button";
+      fieldControl.hidden = true;
+      fieldControl.setAttribute("dir", "rtl");
+      Object.assign(fieldControl.style, {
+        position: "fixed",
+        zIndex: "2147483647",
+        maxWidth: "calc(100vw - 16px)",
+        padding: "6px 10px",
+        border: "1px solid #b8c2cc",
+        borderRadius: "6px",
+        background: "#fff",
+        color: "#202833",
+        boxShadow: "0 2px 8px rgba(0,0,0,.18)",
+        font: "12px/1.5 sans-serif",
+        whiteSpace: "nowrap",
+        cursor: "pointer",
+        direction: "rtl"
+      });
+      fieldControl.addEventListener("pointerdown", (event) => event.preventDefault());
+      fieldControl.addEventListener("pointerleave", () => {
+        if (activeField && activeField !== document.activeElement) hideFieldControl();
+      });
+      fieldControl.addEventListener("click", () => {
+        if (!activeField) return;
+        if (temporarilyDisabledFields.has(activeField)) {
+          temporarilyDisabledFields.delete(activeField);
+        } else {
+          temporarilyDisabledFields.add(activeField);
+        }
+        updateFieldControlLabel();
+      });
+      document.documentElement.appendChild(fieldControl);
+    }
+    activeField = field;
+    fieldControl.hidden = false;
+    updateFieldControlLabel();
+    updateFieldControlPosition();
+  }
+
+  document.addEventListener("focusin", (event) => {
+    const field = getEditableField(event.target);
+    if (field) showFieldControl(field);
+  }, true);
+
+  document.addEventListener("focusout", (event) => {
+    if (!activeField || event.target !== activeField) return;
+    if (event.relatedTarget === fieldControl) return;
+    if (event.relatedTarget && activeField.contains(event.relatedTarget)) return;
+    hideFieldControl();
+  }, true);
+
+  document.addEventListener("pointerover", (event) => {
+    const field = getEditableField(event.target);
+    if (field) showFieldControl(field);
+  }, true);
+
+  document.addEventListener("pointerout", (event) => {
+    const field = getEditableField(event.target);
+    if (!field || field !== activeField || field === document.activeElement) return;
+    if (event.relatedTarget === fieldControl || (event.relatedTarget && field.contains(event.relatedTarget))) return;
+    hideFieldControl();
+  }, true);
+
+  window.addEventListener("scroll", updateFieldControlPosition, true);
+  window.addEventListener("resize", updateFieldControlPosition);
+
   function onKeydown(event) {
     if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
     const target = event.target;
+    const field = getEditableField(target);
+    if (field && temporarilyDisabledFields.has(field)) return;
     if (!(target instanceof HTMLElement) || target.isContentEditable) {
       replaceInEditable(target);
       return;
