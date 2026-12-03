@@ -70,11 +70,11 @@ jobs:
           - مهاجرت خودکار بانک کامل نسخه‌های پیشین به ساختار تغییرات تفاضلی.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۵۴" --notes-file "$NOTES"
+            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۵۵" --notes-file "$NOTES"
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۵۴" \
+              --title "دستورخط ۰٫۳٫۵۵" \
               --notes-file "$NOTES"
           fi
