@@ -333,7 +333,6 @@ function renderSuggestions() {
     const detail = document.createElement("span");
     const isExact = rule.trigger.toLocaleLowerCase("fa") === query;
     const isDefault = defaultRules.some((item) => item.trigger === rule.trigger);
-    const isSaved = rules.some((item) => item.trigger === rule.trigger);
     detail.className = isExact ? "word-suggestion-exact" : "word-suggestion-replacement";
     detail.textContent = isExact
       ? (isDefault ? "از قبل در بانک پیش‌فرض هست" : "از قبل به بانک افزونه افزوده‌ای")
