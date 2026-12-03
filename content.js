@@ -147,6 +147,14 @@
 
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
+    if (changes.ruleChanges || changes.disabledRuleIds) {
+      browser.runtime.sendMessage({ type: "autocorrect:get-rules" })
+        .then((result) => {
+          rules = normalizeRules(result);
+          rulesReady = true;
+        })
+        .catch(() => {});
+    }
     if (changes.rules) {
       rules = normalizeRules(changes.rules.newValue);
       rulesReady = true;
