@@ -94,4 +94,3 @@ browser.runtime.onMessage.addListener((message) => {
   return undefined;
 });
 
-browser.action.onClicked.addListener(() => browser.runtime.openOptionsPage());
