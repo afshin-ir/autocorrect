@@ -49,8 +49,10 @@ async function loadDefaultRules() {
       byTrigger.set(rule.trigger, rule);
     }
   }
+  if (!byTrigger.has("برّسی")) byTrigger.set("برّسی", { trigger: "برّسی", replace: "بررسی" });
   defaultRules = [...byTrigger.values()].filter((rule) => !(
     (rule.trigger === "ایدئال" && rule.replace === "ایده‌آل") ||
+    (rule.trigger === "خطا" && rule.replace === "ختا") ||
     (rule.trigger === "برسی" && rule.replace === "بررسی")
   ));
 }
@@ -405,7 +407,7 @@ function render() {
       const groupRow = document.createElement("tr");
       groupRow.className = "group-row";
       const heading = document.createElement("th");
-      heading.colSpan = 3;
+      heading.colSpan = 4;
       heading.scope = "rowgroup";
       heading.textContent = "نمادها و کسرها";
       groupRow.append(heading);
@@ -417,9 +419,22 @@ function render() {
     const triggerCell = document.createElement("td");
     const replacementCell = document.createElement("td");
     const actionsCell = document.createElement("td");
+    const stateCell = document.createElement("td");
     triggerCell.textContent = rule.trigger;
     replacementCell.textContent = rule.replace;
     actionsCell.className = "row-actions";
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = `small-button${rule.enabled === false ? " disabled-rule" : ""}`;
+    toggle.textContent = rule.enabled === false ? "روشن کن" : "خاموش کن";
+    toggle.setAttribute("aria-pressed", String(rule.enabled !== false));
+    toggle.addEventListener("click", async () => {
+      rule.enabled = rule.enabled === false;
+      await persist();
+      showStatus(rule.enabled ? "جفت‌واژه فعال شد." : "جفت‌واژه غیرفعال شد.");
+    });
+    stateCell.append(toggle);
 
     const edit = document.createElement("button");
     edit.type = "button";
@@ -434,7 +449,7 @@ function render() {
     remove.addEventListener("click", () => deleteRule(rule.trigger));
 
     actionsCell.append(edit, remove);
-    tr.append(triggerCell, replacementCell, actionsCell);
+    tr.append(triggerCell, replacementCell, stateCell, actionsCell);
     rowsElement.append(tr);
   }
 }
@@ -557,7 +572,8 @@ async function saveRule() {
   }
   if (existing && !confirm(`برای «${trigger}» پیش‌تر یک جایگزین ثبت شده است. آن را جایگزین کنم؟`)) return;
   rules = rules.filter((item) => item.trigger !== editingTrigger && item.trigger !== trigger);
-  rules.push({ trigger, replace });
+  const previous = rules.find((item) => item.trigger === editingTrigger);
+  rules.push({ trigger, replace, enabled: previous?.enabled !== false });
   await persist();
   endEdit();
   showStatus("واژه ذخیره شد.");
@@ -603,15 +619,35 @@ $("import-file").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    const imported = validateRules(data);
-    const byTrigger = new Map(rules.map((rule) => [rule.trigger, rule]));
-    for (const rule of imported) byTrigger.set(rule.trigger, rule);
-    rules = [...byTrigger.values()];
-    await persist();
+    if (data && !Array.isArray(data) && data.version >= 3 &&
+        Array.isArray(data.added) && Array.isArray(data.removed)) {
+      rules = await browser.runtime.sendMessage({ type: "autocorrect:restore-backup", backup: data });
+    } else if (data && !Array.isArray(data) && data.version === 2 && Array.isArray(data.rules)) {
+      const legacyRules = validateRules(data);
+      const legacyByTrigger = new Map(legacyRules.map((rule) => [rule.trigger, rule]));
+      const removed = defaultRules.filter((rule) => {
+        const previous = legacyByTrigger.get(rule.trigger);
+        return !previous || previous.replace !== rule.replace;
+      });
+      const added = legacyRules.filter((rule) => {
+        const base = defaultRules.find((item) => item.trigger === rule.trigger);
+        return !base || base.replace !== rule.replace;
+      });
+      rules = await browser.runtime.sendMessage({
+        type: "autocorrect:restore-backup",
+        backup: { added, removed, disabled: [] }
+      });
+    } else {
+      const imported = validateRules(data);
+      const byTrigger = new Map(rules.map((rule) => [rule.trigger, rule]));
+      for (const rule of imported) byTrigger.set(rule.trigger, { ...rule, enabled: true });
+      rules = [...byTrigger.values()];
+      await persist();
+    }
     if (data && !Array.isArray(data)) {
       const incomingOverrides = data.preferredWordOverrides;
       if (incomingOverrides && typeof incomingOverrides === "object" && !Array.isArray(incomingOverrides)) {
-        cultureOverrides = {};
+        cultureOverrides = { ...cultureOverrides };
         for (const [word, replacement] of Object.entries(incomingOverrides)) {
           if (cultureWordSet.has(word) && typeof replacement === "string" && replacement.trim()) {
             cultureOverrides[word] = replacement;
@@ -619,7 +655,7 @@ $("import-file").addEventListener("change", async (event) => {
         }
       }
       if (Array.isArray(data.preferredWordDisabled)) {
-        cultureDisabled = new Set(data.preferredWordDisabled.filter((word) => cultureWordSet.has(word)));
+        cultureDisabled = new Set([...cultureDisabled, ...data.preferredWordDisabled.filter((word) => cultureWordSet.has(word))]);
       }
       await browser.storage.local.set({
         preferredWordOverrides: cultureOverrides,
@@ -628,7 +664,8 @@ $("import-file").addEventListener("change", async (event) => {
       rebuildCultureAmbiguity();
       renderCultureManager();
     }
-    showStatus(`${imported.length.toLocaleString("fa-IR")} واژه از فایل JSON وارد شد.`);
+    render();
+    showStatus("پشتیبان با موفقیت بازیابی شد.");
   } catch (error) {
     showStatus(error.message || "خواندن فایل JSON ناموفق بود.", true);
   } finally {
@@ -636,26 +673,34 @@ $("import-file").addEventListener("change", async (event) => {
   }
 });
 
-$("export").addEventListener("click", () => {
-  const data = {
-    version: 2,
-    rules,
-    preferredWordOverrides: cultureOverrides,
-    preferredWordDisabled: [...cultureDisabled]
-  };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "autocorrect-fa.json";
-  link.click();
-  URL.revokeObjectURL(url);
-  showStatus("بانک واژه‌ها به‌صورت JSON دریافت شد.");
+$("export").addEventListener("click", async () => {
+  try {
+    const state = await browser.runtime.sendMessage({ type: "autocorrect:get-rule-state" });
+    const data = {
+      version: 3,
+      added: state.added,
+      removed: state.removed,
+      disabled: state.disabled,
+      preferredWordOverrides: cultureOverrides,
+      preferredWordDisabled: [...cultureDisabled]
+    };
+    const now = new Date();
+    const date = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `dasturkhat-backup ${date}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    showStatus("پشتیبان تغییرات شخصی و وضعیت جفت‌واژه‌ها دریافت شد.");
+  } catch {
+    showStatus("ساخت فایل پشتیبان ناموفق بود.", true);
+  }
 });
 
 $("reset").addEventListener("click", async () => {
   if (!confirm("بانک فعلی با بانک آغازین افزونه جایگزین شود؟")) return;
-  await browser.storage.local.remove("rules");
-  rules = await browser.runtime.sendMessage({ type: "autocorrect:get-rules" });
+  rules = await browser.runtime.sendMessage({ type: "autocorrect:reset-rules" });
   render();
   showStatus("بانک آغازین بازگردانده شد.");
 });
