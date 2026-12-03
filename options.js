@@ -308,7 +308,12 @@ function renderSuggestions() {
 
   if (!query) return hideSuggestions();
 
-  suggestionMatches = defaultRules
+  const availableRules = new Map();
+  for (const rule of defaultRules) availableRules.set(rule.trigger, rule);
+  for (const rule of rules) {
+    if (!availableRules.has(rule.trigger)) availableRules.set(rule.trigger, rule);
+  }
+  suggestionMatches = [...availableRules.values()]
     .filter((rule) => rule.trigger.toLocaleLowerCase("fa").startsWith(query))
     .slice(0, 8);
 
@@ -327,8 +332,12 @@ function renderSuggestions() {
     term.textContent = rule.trigger;
     const detail = document.createElement("span");
     const isExact = rule.trigger.toLocaleLowerCase("fa") === query;
+    const isDefault = defaultRules.some((item) => item.trigger === rule.trigger);
+    const isSaved = rules.some((item) => item.trigger === rule.trigger);
     detail.className = isExact ? "word-suggestion-exact" : "word-suggestion-replacement";
-    detail.textContent = isExact ? "از قبل در بانک پیش‌فرض هست" : `تصحیحش کن به: ${rule.replace}`;
+    detail.textContent = isExact
+      ? (isDefault ? "از قبل در بانک پیش‌فرض هست" : "از قبل به بانک افزونه افزوده‌ای")
+      : `تصحیحش کن به: ${rule.replace}`;
 
     option.append(term, detail);
     option.addEventListener("mousedown", (event) => event.preventDefault());
@@ -540,6 +549,13 @@ async function saveRule() {
   if (replace === "") return showStatus("متن جایگزین نمی‌تواند خالی باشد.", true);
 
   const existing = rules.find((item) => item.trigger === trigger && item.trigger !== editingTrigger);
+  if (existing && editingTrigger === null) {
+    const isDefault = defaultRules.some((item) => item.trigger === trigger);
+    return showStatus(
+      isDefault ? `«${trigger}» از قبل در بانک پیش‌فرض هست.` : `«${trigger}» از قبل در بانک افزونه ثبت شده است.`,
+      true
+    );
+  }
   if (existing && !confirm(`برای «${trigger}» پیش‌تر یک جایگزین ثبت شده است. آن را جایگزین کنم؟`)) return;
   rules = rules.filter((item) => item.trigger !== editingTrigger && item.trigger !== trigger);
   rules.push({ trigger, replace });
@@ -571,6 +587,7 @@ function validateRules(data) {
 }
 
 $("save").addEventListener("click", saveRule);
+preferredWordsInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceMiInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceHaInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceSuffixInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
