@@ -75,10 +75,12 @@ th { color: #61716e; font-weight: 600; }
 .group-row th { padding-top: 9px; padding-bottom: 9px; color: #287c70; background: #f1f7f5; border-top: 1px solid #dce9e5; font-size: 12px; text-align: right; }
 td { color: #2d3d3a; white-space: pre-wrap; overflow-wrap: anywhere; }
 td:nth-child(1), td:nth-child(2) { width: 42%; }
+th:nth-child(3), td:nth-child(3) { width: 14%; }
 .actions-heading { width: 16%; }
 .row-actions { display: flex; gap: 6px; }
 .small-button { border: 0; background: transparent; color: #287c70; padding: 4px 7px; font: inherit; font-size: 12px; cursor: pointer; }
-.small-button.delete { color: #b54c4c; }
+ .small-button.delete { color: #b54c4c; }
+.small-button.disabled-rule { color: #a65a43; }
 tbody tr:hover { background: #fbfcfc; }
 .empty { padding: 28px; color: #7b8986; text-align: center; }
 .list-footer { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; color: #74817e; font-size: 12px; }

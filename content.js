@@ -195,7 +195,7 @@
   function normalizeRules(value) {
     if (!Array.isArray(value)) return [];
     return value
-      .filter((item) => item && typeof item.trigger === "string" && item.trigger.length && typeof item.replace === "string")
+      .filter((item) => item && item.enabled !== false && typeof item.trigger === "string" && item.trigger.length && typeof item.replace === "string")
       .slice()
       .sort((a, b) => b.trigger.length - a.trigger.length);
   }
