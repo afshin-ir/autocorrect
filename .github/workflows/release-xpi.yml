@@ -74,6 +74,6 @@ jobs:
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۵۲" \
+              --title "دستورخط ۰٫۳٫۵۳" \
               --notes-file "$NOTES"
           fi
