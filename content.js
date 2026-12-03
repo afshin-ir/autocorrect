@@ -515,213 +515,23 @@
     return event.key === "Enter" || /^[\s.,;:!?()[\]{}'"…،؛؟]$/u.test(event.key);
   }
 
-  const temporarilyDisabledFields = new WeakSet();
-  const fieldControls = new Map();
-  const fieldControlTimers = new Map();
+  let autocorrectPaused = false;
 
-  function getEditableField(target) {
-    if (!(target instanceof HTMLElement)) return null;
-    if (target instanceof HTMLTextAreaElement) {
-      return target.disabled || target.readOnly ? null : target;
+  browser.runtime.onMessage.addListener((message) => {
+    if (message?.type === "autocorrect:get-pause-state") {
+      return Promise.resolve({ paused: autocorrectPaused });
     }
-    if (target instanceof HTMLInputElement) {
-      const type = (target.type || "text").toLowerCase();
-      return target.disabled || target.readOnly || !["text", "search", "tel"].includes(type) ? null : target;
+    if (message?.type === "autocorrect:set-paused" && typeof message.paused === "boolean") {
+      autocorrectPaused = message.paused;
+      return Promise.resolve({ paused: autocorrectPaused });
     }
-    return target.closest('[contenteditable="true"], [contenteditable=""]');
-  }
-
-  function updateFieldControlPosition(field, control) {
-    if (!field.isConnected || !control.isConnected) return;
-    const rect = field.getBoundingClientRect();
-    const size = 34;
-    const left = Math.max(8, Math.min(rect.right - size - 5, window.innerWidth - size - 8));
-    const top = rect.top >= size + 8 ? rect.top - size - 5 : rect.bottom + 5;
-    control.style.left = `${left}px`;
-    control.style.top = `${Math.max(8, Math.min(top, window.innerHeight - size - 8))}px`;
-  }
-
-  function clearFieldControlTimer(field) {
-    const timer = fieldControlTimers.get(field);
-    if (timer) window.clearTimeout(timer);
-    fieldControlTimers.delete(field);
-  }
-
-  function hideFieldControl(field) {
-    const control = fieldControls.get(field);
-    if (!control || temporarilyDisabledFields.has(field)) return;
-    control.hidden = true;
-    control.style.display = "none";
-    clearFieldControlTimer(field);
-  }
-
-  function scheduleFieldControlHide(field, delay = 1500) {
-    clearFieldControlTimer(field);
-    if (temporarilyDisabledFields.has(field)) return;
-    const control = fieldControls.get(field);
-    if (!control) return;
-    const timer = window.setTimeout(() => {
-      if (!temporarilyDisabledFields.has(field) && !control.matches(":hover")) {
-        hideFieldControl(field);
-      }
-    }, delay);
-    fieldControlTimers.set(field, timer);
-  }
-
-  function updateFieldControl(field) {
-    const control = fieldControls.get(field);
-    if (!control) return;
-    const disabled = temporarilyDisabledFields.has(field);
-    const label = disabled
-      ? "فعال‌سازی تصحیح خودکار"
-      : "غیرفعال‌سازی موقتِ تصحیح خودکار";
-    control.removeAttribute("title");
-    control.setAttribute("aria-label", label);
-    const tooltip = control.querySelector(".dasturkhat-field-tooltip");
-    if (tooltip) tooltip.textContent = label;
-    control.dataset.disabled = String(disabled);
-    control.setAttribute("aria-pressed", String(disabled));
-    control.style.background = disabled ? "#ffe08a" : "#fff1ad";
-    control.style.borderColor = disabled ? "#c99a24" : "#dfbd48";
-  }
-
-  function showFieldControl(field) {
-    if (!field || !field.isConnected) return;
-    let control = fieldControls.get(field);
-    if (!control) {
-      control = document.createElement("button");
-      control.type = "button";
-      control.hidden = true;
-      control.style.display = "none";
-      control.setAttribute("dir", "rtl");
-      control.setAttribute("aria-label", "غیرفعال‌سازی موقتِ تصحیح خودکار");
-      control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><text x="1.5" y="16" fill="currentColor" font-family="Vazirmatn, sans-serif" font-size="12.5" font-weight="700" letter-spacing="-0.8">Aa</text><path d="m14.5 17 2.2 2.2 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dasturkhat-field-tooltip"></span>';
-      Object.assign(control.style, {
-        position: "fixed",
-        zIndex: "2147483647",
-        width: "34px",
-        height: "34px",
-        placeItems: "center",
-        padding: "0",
-        border: "1px solid #dfbd48",
-        borderRadius: "50%",
-        background: "#fff1ad",
-        color: "#5c4812",
-        boxShadow: "0 2px 7px rgba(55,43,10,.2)",
-        font: '13px/1.4 "Vazirmatn", sans-serif',
-        cursor: "pointer",
-        direction: "rtl",
-        transition: "opacity .16s ease, transform .16s ease"
-      });
-      control.querySelector("svg").style.width = "18px";
-      control.querySelector("svg").style.height = "18px";
-      const tooltip = control.querySelector(".dasturkhat-field-tooltip");
-      Object.assign(tooltip.style, {
-        position: "absolute",
-        top: "50%",
-        right: "calc(100% + 8px)",
-        padding: "6px 9px",
-        border: "1px solid #dfbd48",
-        borderRadius: "6px",
-        background: "#fff1ad",
-        color: "#5c4812",
-        boxShadow: "0 2px 7px rgba(55,43,10,.16)",
-        font: '12px/1.5 "Vazirmatn", sans-serif',
-        whiteSpace: "nowrap",
-        pointerEvents: "none",
-        opacity: "0",
-        visibility: "hidden",
-        transform: "translateY(-50%)",
-        transition: "opacity .14s ease"
-      });
-      control.addEventListener("pointerdown", (event) => event.preventDefault());
-      control.addEventListener("pointerenter", () => {
-        clearFieldControlTimer(field);
-        tooltip.style.opacity = "1";
-        tooltip.style.visibility = "visible";
-      });
-      control.addEventListener("pointerleave", () => {
-        tooltip.style.opacity = "0";
-        tooltip.style.visibility = "hidden";
-        if (!temporarilyDisabledFields.has(field)) scheduleFieldControlHide(field, 350);
-      });
-      control.addEventListener("focus", () => {
-        tooltip.style.opacity = "1";
-        tooltip.style.visibility = "visible";
-      });
-      control.addEventListener("blur", () => {
-        tooltip.style.opacity = "0";
-        tooltip.style.visibility = "hidden";
-      });
-      control.addEventListener("click", () => {
-        if (temporarilyDisabledFields.has(field)) {
-          temporarilyDisabledFields.delete(field);
-          updateFieldControl(field);
-          if (field !== document.activeElement) scheduleFieldControlHide(field, 350);
-        } else {
-          temporarilyDisabledFields.add(field);
-          clearFieldControlTimer(field);
-          control.hidden = false;
-          control.style.display = "grid";
-          updateFieldControl(field);
-        }
-      });
-      document.documentElement.appendChild(control);
-      fieldControls.set(field, control);
-    }
-    control.hidden = false;
-    control.style.display = "grid";
-    updateFieldControl(field);
-    updateFieldControlPosition(field, control);
-    if (!temporarilyDisabledFields.has(field)) scheduleFieldControlHide(field);
-  }
-
-  document.addEventListener("focusin", (event) => {
-    const field = getEditableField(event.target);
-    if (field) showFieldControl(field);
-  }, true);
-
-  document.addEventListener("focusout", (event) => {
-    const field = getEditableField(event.target);
-    if (!field) return;
-    if (event.relatedTarget === fieldControls.get(field)) return;
-    if (event.relatedTarget && field.contains(event.relatedTarget)) return;
-    if (!temporarilyDisabledFields.has(field)) scheduleFieldControlHide(field, 350);
-  }, true);
-
-  document.addEventListener("pointerover", (event) => {
-    const field = getEditableField(event.target);
-    if (field) showFieldControl(field);
-  }, true);
-
-  document.addEventListener("pointerout", (event) => {
-    const field = getEditableField(event.target);
-    if (!field || field === document.activeElement || temporarilyDisabledFields.has(field)) return;
-    const control = fieldControls.get(field);
-    if (event.relatedTarget === control || (event.relatedTarget && field.contains(event.relatedTarget))) return;
-    scheduleFieldControlHide(field, 350);
-  }, true);
-
-  function updateAllFieldControlPositions() {
-    for (const [field, control] of fieldControls) {
-      if (!field.isConnected) {
-        clearFieldControlTimer(field);
-        control.remove();
-        fieldControls.delete(field);
-        continue;
-      }
-      if (!control.hidden) updateFieldControlPosition(field, control);
-    }
-  }
-
-  window.addEventListener("scroll", updateAllFieldControlPositions, true);
-  window.addEventListener("resize", updateAllFieldControlPositions);
+    return undefined;
+  });
 
   function onKeydown(event) {
+    if (autocorrectPaused) return;
     if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
     const target = event.target;
-    const field = getEditableField(target);
-    if (field && temporarilyDisabledFields.has(field)) return;
     if (!(target instanceof HTMLElement) || target.isContentEditable) {
       replaceInEditable(target);
       return;
