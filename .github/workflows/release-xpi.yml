@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.48"
+          test "$VERSION" = "0.3.49"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.48.xpi" \
+          zip -r "dist/Dasturkhat-0.3.49.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css icons
@@ -57,19 +57,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.48"
-          ASSET="dist/Dasturkhat-0.3.48.xpi"
+          TAG="V.0.3.49"
+          ASSET="dist/Dasturkhat-0.3.49.xpi"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## نسخهٔ ۰٫۳٫۴۸
+          ## نسخهٔ ۰٫۳٫۴۹
 
-          - حداقل نسخهٔ فایرفاکس دسکتاپ به ۱۴۰ و فایرفاکس اندروید به ۱۴۲ افزایش یافت تا کلید مجوزهای گردآوری داده با حداقل نسخه‌ها سازگار باشد.
+          - رفع مشکل ذخیره‌نشدن وضعیت گزینهٔ «تصحیح واژه‌های فرهنگ املایی» و به‌روزرسانی‌نشدن شمار قواعد روشن و خاموش.
+          - تکمیل پیشنهاد واژه‌ها با بررسی بانک سفارشی افزونه، در کنار بانک پیش‌فرض.
+          - نمایش هشدار روشن برای واژه‌های تکراریِ افزوده‌شده توسط کاربر و جلوگیری از ثبت دوبارهٔ آن‌ها.
+          - حداقل نسخهٔ فایرفاکس دسکتاپ ۱۴۰ و فایرفاکس اندروید ۱۴۲ است.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۴۸" \
+              --title "دستورخط ۰٫۳٫۴۹" \
               --notes-file "$NOTES"
           fi
