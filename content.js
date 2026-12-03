@@ -577,6 +577,9 @@
       : "غیرفعال‌سازی موقتِ تصحیح خودکار";
     control.setAttribute("aria-label", control.title);
     control.dataset.disabled = String(disabled);
+    control.setAttribute("aria-pressed", String(disabled));
+    control.style.background = disabled ? "#ffe08a" : "#fff1ad";
+    control.style.borderColor = disabled ? "#c99a24" : "#dfbd48";
   }
 
   function showFieldControl(field) {
@@ -595,7 +598,6 @@
         zIndex: "2147483647",
         width: "34px",
         height: "34px",
-        display: "grid",
         placeItems: "center",
         padding: "0",
         border: "1px solid #dfbd48",
@@ -613,9 +615,7 @@
       control.addEventListener("pointerdown", (event) => event.preventDefault());
       control.addEventListener("pointerenter", () => clearFieldControlTimer(field));
       control.addEventListener("pointerleave", () => {
-        if (!temporarilyDisabledFields.has(field) && field !== document.activeElement) {
-          scheduleFieldControlHide(field, 350);
-        }
+        if (!temporarilyDisabledFields.has(field)) scheduleFieldControlHide(field, 350);
       });
       control.addEventListener("click", () => {
         if (temporarilyDisabledFields.has(field)) {
