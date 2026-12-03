@@ -551,6 +551,7 @@
     const control = fieldControls.get(field);
     if (!control || temporarilyDisabledFields.has(field)) return;
     control.hidden = true;
+    control.style.display = "none";
     clearFieldControlTimer(field);
   }
 
@@ -585,6 +586,7 @@
       control = document.createElement("button");
       control.type = "button";
       control.hidden = true;
+      control.style.display = "none";
       control.setAttribute("dir", "rtl");
       control.setAttribute("aria-label", "غیرفعال‌سازی موقتِ تصحیح خودکار");
       control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10M7 17h10M7 7v10M17 7v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="12" r="2.4" fill="currentColor"/><circle cx="17" cy="12" r="2.4" fill="currentColor"/></svg>';
@@ -624,6 +626,7 @@
           temporarilyDisabledFields.add(field);
           clearFieldControlTimer(field);
           control.hidden = false;
+          control.style.display = "grid";
           updateFieldControl(field);
         }
       });
@@ -631,6 +634,7 @@
       fieldControls.set(field, control);
     }
     control.hidden = false;
+    control.style.display = "grid";
     updateFieldControl(field);
     updateFieldControlPosition(field, control);
     if (!temporarilyDisabledFields.has(field)) scheduleFieldControlHide(field);
