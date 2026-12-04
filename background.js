@@ -53,7 +53,8 @@ browser.runtime.onMessage.addListener((message, sender) => {
     const senderUrl = sender.url || sender.tab?.url;
     let origin;
     try {
-      origin = new URL(senderUrl).hostname.toLowerCase().replace(/^www\\./, "");
+      const hostname = new URL(senderUrl).hostname.toLowerCase();
+      origin = hostname.startsWith("www.") ? hostname.slice(4) : hostname;
     } catch {
       return Promise.reject(new Error("نشانی وب‌سایت معتبر نیست."));
     }
