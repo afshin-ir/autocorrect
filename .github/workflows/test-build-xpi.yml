@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/site-aware-toolbar-status
+      - feature/dasturkhat-0.3.60-toolbar-icon
 
 permissions:
   contents: read
