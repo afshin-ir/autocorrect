@@ -67,14 +67,31 @@ browser.runtime.onMessage.addListener((message, sender) => {
   }
 });
 
+async function refreshTabIndicator(tabId) {
+  try {
+    const state = await browser.tabs.sendMessage(tabId, { type: "autocorrect:get-pause-state" });
+    if (state) {
+      pageStates.set(tabId, {
+        hasEditable: state.hasEditable === true,
+        paused: state.paused === true
+      });
+    }
+  } catch {
+    // Restricted pages do not have a content script.
+  }
+  updateTabIndicator(tabId);
+}
+
 if (browser.tabs?.onActivated) {
-  browser.tabs.onActivated.addListener(({ tabId }) => updateTabIndicator(tabId));
+  browser.tabs.onActivated.addListener(({ tabId }) => refreshTabIndicator(tabId));
 }
 if (browser.tabs?.onUpdated) {
   browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
     if (changeInfo.status === "loading") {
       pageStates.set(tabId, { hasEditable: false, paused: false });
       updateTabIndicator(tabId);
+    } else if (changeInfo.status === "complete") {
+      refreshTabIndicator(tabId);
     }
   });
 }
