@@ -524,7 +524,8 @@
   }
 
   const pauseStorageKey = "pausedSites";
-  const pageSiteKey = location.hostname.toLowerCase().replace(/^www\\./, "");
+  const currentHostname = location.hostname.toLowerCase();
+  const pageSiteKey = currentHostname.startsWith("www.") ? currentHostname.slice(4) : currentHostname;
   let autocorrectPaused = false;
 
   function reportPageState() {
