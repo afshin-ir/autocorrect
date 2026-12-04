@@ -588,8 +588,7 @@
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== "local" || !changes[pauseStorageKey]) return;
     const origins = changes[pauseStorageKey].newValue || {};
-    autocorrectPaused = origins[pageOrigin] === true;
-    pauseStateReady = true;
+    autocorrectPaused = origins[pageSiteKey] === true;
     reportPageState();
   });
 
