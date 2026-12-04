@@ -65,7 +65,7 @@ browser.runtime.onMessage.addListener((message, sender) => {
       return { paused: message.paused };
     });
   }
-}
+});
 
 if (browser.tabs?.onActivated) {
   browser.tabs.onActivated.addListener(({ tabId }) => updateTabIndicator(tabId));
