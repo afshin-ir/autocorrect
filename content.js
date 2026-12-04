@@ -523,10 +523,9 @@
     return event.key === "Enter" || /^[\s.,;:!?()[\]{}'"…،؛؟]$/u.test(event.key);
   }
 
-  const pauseStorageKey = "pausedOrigins";
-  const pageOrigin = location.origin;
+  const pauseStorageKey = "pausedSites";
+  const pageSiteKey = location.hostname.toLowerCase().replace(/^www\\./, "");
   let autocorrectPaused = false;
-  let pauseStateReady = false;
 
   function reportPageState() {
     browser.runtime.sendMessage({
@@ -561,17 +560,16 @@
       const origins = stored[pauseStorageKey] && typeof stored[pauseStorageKey] === "object"
         ? stored[pauseStorageKey]
         : {};
-      autocorrectPaused = origins[pageOrigin] === true;
+      autocorrectPaused = origins[pageSiteKey] === true;
     } catch {
       autocorrectPaused = false;
     }
-    pauseStateReady = true;
     reportPageState();
   }
 
   browser.runtime.onMessage.addListener((message) => {
     if (message?.type === "autocorrect:get-pause-state") {
-      return loadPauseState().then(() => ({ paused: autocorrectPaused }));
+      return loadPauseState().then(() => ({ paused: autocorrectPaused, hasEditable: hasSupportedEditable() }));
     }
     if (message?.type === "autocorrect:set-paused" && typeof message.paused === "boolean") {
       return browser.runtime.sendMessage({
@@ -580,7 +578,7 @@
       }).then((state) => {
         autocorrectPaused = Boolean(state?.paused);
         reportPageState();
-        return { paused: autocorrectPaused };
+        return { paused: autocorrectPaused, hasEditable: hasSupportedEditable() };
       });
     }
     return undefined;
