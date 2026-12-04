@@ -1,4 +1,5 @@
 name: Build and publish Dasturkhat XPI
+# Release metadata for version 0.3.60 is maintained in this workflow.
 
 on:
   push:
