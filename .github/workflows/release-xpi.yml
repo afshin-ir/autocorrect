@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.59"
+          test "$VERSION" = "0.3.60"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.59.xpi" \
+          zip -r "dist/Dasturkhat-0.3.60.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
@@ -57,15 +57,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.59"
-          ASSET="dist/Dasturkhat-0.3.59.xpi"
+          TAG="V.0.3.60"
+          ASSET="dist/Dasturkhat-0.3.60.xpi"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
           ## نسخهٔ ۰٫۳٫۵۹
 
           - تشخیص خودکار کادرهای نوشتن پشتیبانی‌شده در صفحه، از جمله ورودی‌های متنی، textarea و contenteditable.
           - شناسایی ویرایشگرهایی که پس از بارگذاری صفحه یا در برنامه‌های تک‌صفحه‌ای اضافه می‌شوند.
-          - نمایش وضعیت دستورخط در نوار ابزار: نشان خنثی برای صفحه‌های بدون کادر نوشتن پشتیبانی‌شده و ضربدر قرمز برای سایت‌هایی که تصحیح خودکار در آن‌ها دستی متوقف شده است.
+          - نمایش آیکون خاکستری و بدون نشان در صفحه‌های فاقد کادر نوشتن پشتیبانی‌شده؛ آیکون در صفحه‌های دارای کادر نوشتن به حالت عادی بازمی‌گردد و توقف دستی تصحیح همچنان با ضربدر قرمز نمایش داده می‌شود.
           - هماهنگی وضعیت توقف تصحیح میان برگه‌های یک میزبان و مستقل‌بودن زیردامنه‌های دیگر.
           - نمایش پیام «این واژه را قبلاً افزوده‌ای!» برای واژهٔ تکراری.
           - انتقال پیام موفقیت و خطای بازیابی پشتیبان به زیر دکمهٔ «واژه‌های خودت را وارد کن».
