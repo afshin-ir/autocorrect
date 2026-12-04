@@ -13,7 +13,11 @@ body { margin: 0; min-width: 680px; }
 .app { width: min(1120px, calc(100% - 40px)); margin: 34px auto 52px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
 h1 { margin: 0; font-size: 27px; font-weight: 700; color: #203c38; }
-.toolbar { display: flex; gap: 9px; }
+.toolbar { display: flex; align-items: flex-start; gap: 9px; }
+.import-control { display: flex; min-width: 0; flex-direction: column; align-items: stretch; }
+.toolbar-status { min-height: 0; margin: 5px 2px 0; color: #287c70; font-size: 11px; line-height: 1.5; }
+.toolbar-status:empty { display: none; }
+.toolbar-status.error { color: #b54c4c; }
 .button { min-height: 40px; padding: 8px 16px; border: 1px solid transparent; border-radius: 7px; font: inherit; cursor: pointer; }
 .button:hover { filter: brightness(.97); }
 .button-with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; }
@@ -123,6 +127,7 @@ tbody tr:hover { background: #fbfcfc; }
   .culture-actions { justify-content: flex-start; }
   .toolbar { width: 100%; }
   .toolbar .button { flex: 1; min-width: 0; padding-inline: 9px; gap: 6px; font-size: 13px; }
+  .import-control { flex: 1; }
   .editor { grid-template-columns: 1fr 24px 1fr; gap: 8px; padding: 12px; }
   .editor > .button { grid-column: span 3; }
   #cancel-edit { grid-column: span 3; }

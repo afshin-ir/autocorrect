@@ -2,6 +2,103 @@ let preferredWordsPromise;
 let defaultRulesPromise;
 let ruleStatePromise;
 
+const pageStates = new Map();
+
+function getActionApi() {
+  return browser.action || browser.browserAction;
+}
+
+async function updateTabIndicator(tabId) {
+  const action = getActionApi();
+  if (!action || typeof tabId !== "number") return;
+  const state = pageStates.get(tabId) || { hasEditable: false, paused: false };
+  const paused = state.paused === true;
+  const hasEditable = state.hasEditable === true;
+  const text = paused ? "×" : hasEditable ? "" : "·";
+  const color = paused ? "#c62828" : "#777777";
+  const title = paused
+    ? "دستورخط: در این وب‌سایت متوقف است"
+    : hasEditable
+      ? "دستورخط: آمادهٔ تصحیح"
+      : "دستورخط: در این صفحه کادر نوشتنِ پشتیبانی‌شده‌ای نیست";
+  try {
+    await action.setBadgeText({ tabId, text });
+    if (text) await action.setBadgeBackgroundColor({ tabId, color });
+    await action.setTitle({ tabId, title });
+  } catch {
+    // The tab may have closed while its toolbar state was being updated.
+  }
+}
+
+async function getPausedOrigins() {
+  const stored = await browser.storage.local.get("pausedSites");
+  return stored.pausedSites && typeof stored.pausedSites === "object"
+    ? stored.pausedSites
+    : {};
+}
+
+browser.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type === "autocorrect:page-state" && typeof sender.tab?.id === "number") {
+    const tabId = sender.tab.id;
+    pageStates.set(tabId, {
+      hasEditable: message.hasEditable === true,
+      paused: message.paused === true
+    });
+    updateTabIndicator(tabId);
+    return Promise.resolve({ ok: true });
+  }
+
+  if (message?.type === "autocorrect:set-site-paused" &&
+      typeof message.paused === "boolean") {
+    const senderUrl = sender.url || sender.tab?.url;
+    let origin;
+    try {
+      const hostname = new URL(senderUrl).hostname.toLowerCase();
+      origin = hostname.startsWith("www.") ? hostname.slice(4) : hostname;
+    } catch {
+      return Promise.reject(new Error("نشانی وب‌سایت معتبر نیست."));
+    }
+    return getPausedOrigins().then(async (origins) => {
+      if (message.paused) origins[origin] = true;
+      else delete origins[origin];
+      await browser.storage.local.set({ pausedSites: origins });
+      return { paused: message.paused };
+    });
+  }
+});
+
+async function refreshTabIndicator(tabId) {
+  try {
+    const state = await browser.tabs.sendMessage(tabId, { type: "autocorrect:get-pause-state" });
+    if (state) {
+      pageStates.set(tabId, {
+        hasEditable: state.hasEditable === true,
+        paused: state.paused === true
+      });
+    }
+  } catch {
+    // Restricted pages do not have a content script.
+  }
+  updateTabIndicator(tabId);
+}
+
+if (browser.tabs?.onActivated) {
+  browser.tabs.onActivated.addListener(({ tabId }) => refreshTabIndicator(tabId));
+}
+if (browser.tabs?.onUpdated) {
+  browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    if (changeInfo.status === "loading") {
+      pageStates.set(tabId, { hasEditable: false, paused: false });
+      updateTabIndicator(tabId);
+    } else if (changeInfo.status === "complete") {
+      refreshTabIndicator(tabId);
+    }
+  });
+}
+if (browser.tabs?.onRemoved) {
+  browser.tabs.onRemoved.addListener((tabId) => pageStates.delete(tabId));
+}
+
 function pairId(rule) {
   return JSON.stringify([rule.trigger.normalize("NFC"), rule.replace.normalize("NFC")]);
 }

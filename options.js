@@ -337,7 +337,7 @@ function renderSuggestions() {
     const isDefault = defaultRules.some((item) => item.trigger === rule.trigger);
     detail.className = isExact ? "word-suggestion-exact" : "word-suggestion-replacement";
     detail.textContent = isExact
-      ? (isDefault ? "از قبل در بانک پیش‌فرض هست" : "از قبل به بانک افزونه افزوده‌ای")
+      ? (isDefault ? "از قبل در بانک پیش‌فرض هست" : "این واژه را قبلاً افزوده‌ای!")
       : `تصحیحش کن به: ${rule.replace}`;
 
     option.append(term, detail);
@@ -378,6 +378,12 @@ triggerInput.addEventListener("keydown", (event) => {
 
 function showStatus(message, error = false) {
   const status = $("status");
+  status.textContent = message;
+  status.classList.toggle("error", error);
+}
+
+function showImportStatus(message, error = false) {
+  const status = $("import-status");
   status.textContent = message;
   status.classList.toggle("error", error);
 }
@@ -665,9 +671,9 @@ $("import-file").addEventListener("change", async (event) => {
       renderCultureManager();
     }
     render();
-    showStatus("پشتیبان با موفقیت بازیابی شد.");
+    showImportStatus("پشتیبان با موفقیت بازیابی شد.");
   } catch (error) {
-    showStatus(error.message || "خواندن فایل JSON ناموفق بود.", true);
+    showImportStatus(error.message || "خواندن فایل JSON ناموفق بود.", true);
   } finally {
     event.target.value = "";
   }

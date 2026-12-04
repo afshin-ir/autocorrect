@@ -523,18 +523,90 @@
     return event.key === "Enter" || /^[\s.,;:!?()[\]{}'"…،؛؟]$/u.test(event.key);
   }
 
+  const pauseStorageKey = "pausedSites";
+  const currentHostname = location.hostname.toLowerCase();
+  const pageSiteKey = currentHostname.startsWith("www.") ? currentHostname.slice(4) : currentHostname;
   let autocorrectPaused = false;
+
+  function reportPageState() {
+    browser.runtime.sendMessage({
+      type: "autocorrect:page-state",
+      hasEditable: hasSupportedEditable(),
+      paused: autocorrectPaused
+    }).catch(() => {});
+  }
+
+  function hasSupportedEditable() {
+    if (document.designMode === "on") return true;
+    const candidates = document.querySelectorAll(
+      'textarea, input, [contenteditable]'
+    );
+    for (const element of candidates) {
+      if (!element.isConnected || element.disabled || element.readOnly ||
+          element.getClientRects().length === 0) continue;
+      if (element instanceof HTMLTextAreaElement) return true;
+      if (element instanceof HTMLInputElement) {
+        const type = (element.type || "text").toLowerCase();
+        if (["text", "search", "tel"].includes(type)) return true;
+      } else if (element instanceof HTMLElement && element.isContentEditable) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async function loadPauseState() {
+    try {
+      const stored = await browser.storage.local.get(pauseStorageKey);
+      const origins = stored[pauseStorageKey] && typeof stored[pauseStorageKey] === "object"
+        ? stored[pauseStorageKey]
+        : {};
+      autocorrectPaused = origins[pageSiteKey] === true;
+    } catch {
+      autocorrectPaused = false;
+    }
+    reportPageState();
+  }
 
   browser.runtime.onMessage.addListener((message) => {
     if (message?.type === "autocorrect:get-pause-state") {
-      return Promise.resolve({ paused: autocorrectPaused });
+      return loadPauseState().then(() => ({ paused: autocorrectPaused, hasEditable: hasSupportedEditable() }));
     }
     if (message?.type === "autocorrect:set-paused" && typeof message.paused === "boolean") {
-      autocorrectPaused = message.paused;
-      return Promise.resolve({ paused: autocorrectPaused });
+      return browser.runtime.sendMessage({
+        type: "autocorrect:set-site-paused",
+        paused: message.paused
+      }).then((state) => {
+        autocorrectPaused = Boolean(state?.paused);
+        reportPageState();
+        return { paused: autocorrectPaused, hasEditable: hasSupportedEditable() };
+      });
     }
     return undefined;
   });
+
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes[pauseStorageKey]) return;
+    const origins = changes[pauseStorageKey].newValue || {};
+    autocorrectPaused = origins[pageSiteKey] === true;
+    reportPageState();
+  });
+
+  function watchEditableState() {
+    reportPageState();
+    const observer = new MutationObserver(() => reportPageState());
+    observer.observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["contenteditable", "disabled", "readonly", "type", "hidden", "style", "class"]
+    });
+  }
+
+  loadPauseState();
+  if (document.documentElement) watchEditableState();
+  else document.addEventListener("DOMContentLoaded", watchEditableState, { once: true });
+  window.addEventListener("pageshow", reportPageState);
 
   function onKeydown(event) {
     if (autocorrectPaused) return;

@@ -13,11 +13,13 @@ async function sendToActiveTab(message) {
   return browser.tabs.sendMessage(activeTabId, message);
 }
 
-function render(paused) {
-  status.textContent = paused
-    ? "تصحیح خودکار در این برگه موقتاً متوقف است."
-    : "تصحیح خودکار در این برگه فعال است.";
-  toggle.textContent = paused ? "فعال‌کردن تصحیح خودکار" : "توقف موقت تصحیح خودکار";
+function render(paused, hasEditable = true) {
+  status.textContent = !hasEditable
+    ? "در این صفحه کادر نوشتنِ پشتیبانی‌شده‌ای نیست؛ وضعیت وب‌سایت را می‌توانی از همین‌جا تغییر بدهی."
+    : paused
+      ? "تصحیح خودکار در این وب‌سایت متوقف است."
+      : "تصحیح خودکار در این وب‌سایت فعال است.";
+  toggle.textContent = paused ? "فعال‌کردن تصحیح خودکار در این وب‌سایت" : "توقف تصحیح خودکار در این وب‌سایت";
   toggle.disabled = false;
   toggle.dataset.paused = String(paused);
 }
@@ -28,7 +30,7 @@ async function initialize() {
     if (!tab || typeof tab.id !== "number") throw new Error("برگهٔ فعالی پیدا نشد.");
     activeTabId = tab.id;
     const state = await sendToActiveTab({ type: "autocorrect:get-pause-state" });
-    render(Boolean(state?.paused));
+    render(Boolean(state?.paused), state?.hasEditable !== false);
   } catch {
     status.textContent = "در این صفحه امکان اجرای دستورخط وجود ندارد.";
     toggle.hidden = true;
@@ -40,7 +42,7 @@ toggle.addEventListener("click", async () => {
   try {
     const paused = toggle.dataset.paused !== "true";
     const state = await sendToActiveTab({ type: "autocorrect:set-paused", paused });
-    render(Boolean(state?.paused));
+    render(Boolean(state?.paused), state?.hasEditable !== false);
   } catch {
     status.textContent = "تغییر وضعیت در این صفحه ممکن نیست.";
     toggle.disabled = true;
