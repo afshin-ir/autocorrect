@@ -15,9 +15,9 @@ async function sendToActiveTab(message) {
 
 function render(paused) {
   status.textContent = paused
-    ? "تصحیح خودکار در این برگه موقتاً متوقف است."
-    : "تصحیح خودکار در این برگه فعال است.";
-  toggle.textContent = paused ? "فعال‌کردن تصحیح خودکار" : "توقف موقت تصحیح خودکار";
+    ? "تصحیح خودکار در این وب‌سایت متوقف است."
+    : "تصحیح خودکار در این وب‌سایت فعال است.";
+  toggle.textContent = paused ? "فعال‌کردن تصحیح خودکار در این وب‌سایت" : "توقف تصحیح خودکار در این وب‌سایت";
   toggle.disabled = false;
   toggle.dataset.paused = String(paused);
 }
