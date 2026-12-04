@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.56"
+          test "$VERSION" = "0.3.59"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.56.xpi" \
+          zip -r "dist/Dasturkhat-0.3.59.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
@@ -57,25 +57,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.56"
-          ASSET="dist/Dasturkhat-0.3.56.xpi"
+          TAG="V.0.3.59"
+          ASSET="dist/Dasturkhat-0.3.59.xpi"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## نسخهٔ ۰٫۳٫۵۶
+          ## نسخهٔ ۰٫۳٫۵۹
 
-          - پشتیبان‌گیری تفاضلی از تغییرات شخصی کاربر نسبت به بانک پیش‌فرض.
-          - افزودن کلید مستقل روشن/خاموش برای هر جفت‌واژه و حفظ وضعیت آن پس از راه‌اندازی مجدد.
-          - بازیابی تغییرات و وضعیت جفت‌واژه‌ها بدون حذف واژه‌های دیگر بانک.
-          - نام‌گذاری فایل پشتیبان با تاریخ روز به قالب dasturkhat-backup YYYY-MM-DD.json.
-          - مهاجرت خودکار بانک کامل نسخه‌های پیشین به ساختار تغییرات تفاضلی.
-          - اصلاح چیدمان جدول بانک واژه‌ها؛ ستون وضعیت پس از ویرایش/حذف قرار گرفت و دکمه‌های عملیات از شکستن متن محافظت شدند.
+          - تشخیص خودکار کادرهای نوشتن پشتیبانی‌شده در صفحه، از جمله ورودی‌های متنی، textarea و contenteditable.
+          - شناسایی ویرایشگرهایی که پس از بارگذاری صفحه یا در برنامه‌های تک‌صفحه‌ای اضافه می‌شوند.
+          - نمایش وضعیت دستورخط در نوار ابزار: نشان خنثی برای صفحه‌های بدون کادر نوشتن پشتیبانی‌شده و ضربدر قرمز برای سایت‌هایی که تصحیح خودکار در آن‌ها دستی متوقف شده است.
+          - هماهنگی وضعیت توقف تصحیح میان برگه‌های یک میزبان و مستقل‌بودن زیردامنه‌های دیگر.
+          - نمایش پیام «این واژه را قبلاً افزوده‌ای!» برای واژهٔ تکراری.
+          - انتقال پیام موفقیت و خطای بازیابی پشتیبان به زیر دکمهٔ «واژه‌های خودت را وارد کن».
+          - توضیح در README دربارهٔ دسترسی افزونه به وب‌سایت‌ها و نگهداری محلی متن‌ها؛ متن‌های تایپ‌شده برای تصحیح به سرور فرستاده نمی‌شوند.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۵۶" --notes-file "$NOTES"
+            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۵۹" --notes-file "$NOTES"
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۵۶" \
+              --title "دستورخط ۰٫۳٫۵۹" \
               --notes-file "$NOTES"
           fi
