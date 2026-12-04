@@ -1,9 +1,9 @@
 name: Build and validate Dasturkhat test XPI
-# Dedicated test package for the 0.3.60 toolbar icon change.
 
 on:
   push:
     branches:
+      - feature/site-aware-toolbar-status
       - feature/dasturkhat-0.3.60-toolbar-icon
 
 permissions:
