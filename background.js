@@ -31,9 +31,9 @@ async function updateTabIndicator(tabId) {
 }
 
 async function getPausedOrigins() {
-  const stored = await browser.storage.local.get("pausedOrigins");
-  return stored.pausedOrigins && typeof stored.pausedOrigins === "object"
-    ? stored.pausedOrigins
+  const stored = await browser.storage.local.get("pausedSites");
+  return stored.pausedSites && typeof stored.pausedSites === "object"
+    ? stored.pausedSites
     : {};
 }
 
@@ -53,14 +53,14 @@ browser.runtime.onMessage.addListener((message, sender) => {
     const senderUrl = sender.url || sender.tab?.url;
     let origin;
     try {
-      origin = new URL(senderUrl).origin;
+      origin = new URL(senderUrl).hostname.toLowerCase().replace(/^www\\./, "");
     } catch {
       return Promise.reject(new Error("نشانی وب‌سایت معتبر نیست."));
     }
     return getPausedOrigins().then(async (origins) => {
       if (message.paused) origins[origin] = true;
       else delete origins[origin];
-      await browser.storage.local.set({ pausedOrigins: origins });
+      await browser.storage.local.set({ pausedSites: origins });
       return { paused: message.paused };
     });
   }
