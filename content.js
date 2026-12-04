@@ -539,7 +539,7 @@
   function hasSupportedEditable() {
     if (document.designMode === "on") return true;
     const candidates = document.querySelectorAll(
-      'textarea, input, [contenteditable="true"], [contenteditable=""]'
+      'textarea, input, [contenteditable]'
     );
     for (const element of candidates) {
       if (!element.isConnected || element.disabled || element.readOnly ||
