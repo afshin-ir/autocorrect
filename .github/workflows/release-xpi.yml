@@ -61,7 +61,7 @@ jobs:
           ASSET="dist/Dasturkhat-0.3.60.xpi"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## نسخهٔ ۰٫۳٫۵۹
+          ## نسخهٔ ۰٫۳٫۶۰
 
           - تشخیص خودکار کادرهای نوشتن پشتیبانی‌شده در صفحه، از جمله ورودی‌های متنی، textarea و contenteditable.
           - شناسایی ویرایشگرهایی که پس از بارگذاری صفحه یا در برنامه‌های تک‌صفحه‌ای اضافه می‌شوند.
@@ -72,11 +72,11 @@ jobs:
           - توضیح در README دربارهٔ دسترسی افزونه به وب‌سایت‌ها و نگهداری محلی متن‌ها؛ متن‌های تایپ‌شده برای تصحیح به سرور فرستاده نمی‌شوند.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۵۹" --notes-file "$NOTES"
+            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۶۰" --notes-file "$NOTES"
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۵۹" \
+              --title "دستورخط ۰٫۳٫۶۰" \
               --notes-file "$NOTES"
           fi
