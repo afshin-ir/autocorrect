@@ -3,30 +3,79 @@ let defaultRulesPromise;
 let ruleStatePromise;
 
 const pageStates = new Map();
+const iconUpdateVersions = new Map();
+let grayscaleIconPromise;
 
 function getActionApi() {
   return browser.action || browser.browserAction;
 }
 
+const normalIconPaths = {
+  16: "icons/icon-16.png",
+  32: "icons/icon-32.png",
+  48: "icons/icon-48.png"
+};
+
+async function getGrayscaleIcon() {
+  if (!grayscaleIconPromise) {
+    grayscaleIconPromise = Promise.all(
+      Object.entries(normalIconPaths).map(async ([size, path]) => {
+        const response = await fetch(browser.runtime.getURL(path));
+        if (!response.ok) throw new Error("خواندن نشان خاکستری افزونه ناموفق بود.");
+        const bitmap = await createImageBitmap(await response.blob());
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(bitmap, 0, 0);
+        const image = context.getImageData(0, 0, bitmap.width, bitmap.height);
+        const pixels = image.data;
+        for (let i = 0; i < pixels.length; i += 4) {
+          const gray = (pixels[i] * 0.2126 + pixels[i + 1] * 0.7152 + pixels[i + 2] * 0.0722) * 0.72;
+          pixels[i] = gray;
+          pixels[i + 1] = gray;
+          pixels[i + 2] = gray;
+        }
+        bitmap.close();
+        return [size, image];
+      })
+    ).then((entries) => Object.fromEntries(entries)).catch((error) => {
+      grayscaleIconPromise = null;
+      throw error;
+    });
+  }
+  return grayscaleIconPromise;
+}
+
 async function updateTabIndicator(tabId) {
   const action = getActionApi();
   if (!action || typeof tabId !== "number") return;
+
   const state = pageStates.get(tabId) || { hasEditable: false, paused: false };
   const paused = state.paused === true;
   const hasEditable = state.hasEditable === true;
-  const text = paused ? "×" : hasEditable ? "" : "·";
-  const color = paused ? "#c62828" : "#777777";
+  const updateVersion = (iconUpdateVersions.get(tabId) || 0) + 1;
+  iconUpdateVersions.set(tabId, updateVersion);
+
   const title = paused
     ? "دستورخط: در این وب‌سایت متوقف است"
     : hasEditable
       ? "دستورخط: آمادهٔ تصحیح"
-      : "دستورخط: در این صفحه کادر نوشتنِ پشتیبانی‌شده‌ای نیست";
+      : "دستورخط: در این صفحه کادر نوشتنِ پشتیبانی‌شده‌ای پیدا نشد";
+
   try {
-    await action.setBadgeText({ tabId, text });
-    if (text) await action.setBadgeBackgroundColor({ tabId, color });
+    await action.setBadgeText({ tabId, text: paused ? "×" : "" });
+    if (paused) await action.setBadgeBackgroundColor({ tabId, color: "#c62828" });
     await action.setTitle({ tabId, title });
+
+    if (paused || hasEditable) {
+      await action.setIcon({ tabId, path: normalIconPaths });
+    } else {
+      const imageData = await getGrayscaleIcon();
+      if (iconUpdateVersions.get(tabId) === updateVersion) {
+        await action.setIcon({ tabId, imageData });
+      }
+    }
   } catch {
-    // The tab may have closed while its toolbar state was being updated.
+    // The tab may have closed, or grayscale icon rendering may be unavailable.
   }
 }
 
@@ -96,7 +145,7 @@ if (browser.tabs?.onUpdated) {
   });
 }
 if (browser.tabs?.onRemoved) {
-  browser.tabs.onRemoved.addListener((tabId) => pageStates.delete(tabId));
+  browser.tabs.onRemoved.addListener((tabId) => { pageStates.delete(tabId); iconUpdateVersions.delete(tabId); });
 }
 
 function pairId(rule) {
