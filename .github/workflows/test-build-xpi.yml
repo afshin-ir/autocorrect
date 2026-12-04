@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.59"
+          test "$VERSION" = "0.3.60"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -52,7 +52,7 @@ jobs:
       - name: بارگذاری بستهٔ آزمایشی
         uses: actions/upload-artifact@v4
         with:
-          name: Dasturkhat-0.3.59-test-xpi
-          path: dist/Dasturkhat-0.3.59.xpi
+          name: Dasturkhat-0.3.60-test-xpi
+          path: dist/Dasturkhat-0.3.60.xpi
           if-no-files-found: error
           retention-days: 14
