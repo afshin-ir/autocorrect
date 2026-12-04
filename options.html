@@ -13,13 +13,16 @@
         <h1>دستورخط</h1>
       </div>
       <div class="toolbar">
-        <label class="button secondary button-with-icon" for="import-file">
+        <div class="import-control">
+          <label class="button secondary button-with-icon" for="import-file">
           <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"></path>
             <path d="M5 17v4h14v-4"></path>
           </svg>
-          <span>واژه‌های خودت را وارد کن</span>
-        </label>
+            <span>واژه‌های خودت را وارد کن</span>
+          </label>
+          <p id="import-status" class="toolbar-status" role="status" aria-live="polite"></p>
+        </div>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
         <button id="export" class="button secondary button-with-icon" type="button">
           <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
