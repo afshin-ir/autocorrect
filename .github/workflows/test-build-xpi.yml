@@ -5,6 +5,7 @@ on:
     branches:
       - feature/site-aware-toolbar-status
       - feature/dasturkhat-0.3.60-toolbar-icon
+      - test/fouc-performance
 
 permissions:
   contents: read
@@ -21,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.60"
+          test "$VERSION" = "0.3.61"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -52,7 +53,7 @@ jobs:
       - name: بارگذاری بستهٔ آزمایشی
         uses: actions/upload-artifact@v4
         with:
-          name: Dasturkhat-0.3.60-test-xpi
-          path: dist/Dasturkhat-0.3.60.xpi
+          name: Dasturkhat-${{ github.ref_name }}-test-xpi
+          path: dist/Dasturkhat-0.3.61.xpi
           if-no-files-found: error
           retention-days: 14
