@@ -3,6 +3,17 @@ let defaultRulesPromise;
 let ruleStatePromise;
 
 const pageStates = new Map();
+
+function getTabPageState(tabId) {
+  const frames = pageStates.get(tabId);
+  if (!frames) return { hasEditable: false, paused: false };
+
+  const topFrame = frames.get(0) || { hasEditable: false, paused: false };
+  return {
+    hasEditable: [...frames.values()].some((state) => state.hasEditable === true),
+    paused: topFrame.paused === true
+  };
+}
 const iconUpdateVersions = new Map();
 let grayscaleIconPromise;
 
@@ -49,7 +60,7 @@ async function updateTabIndicator(tabId) {
   const action = getActionApi();
   if (!action || typeof tabId !== "number") return;
 
-  const state = pageStates.get(tabId) || { hasEditable: false, paused: false };
+  const state = getTabPageState(tabId);
   const paused = state.paused === true;
   const hasEditable = state.hasEditable === true;
   const updateVersion = (iconUpdateVersions.get(tabId) || 0) + 1;
@@ -89,7 +100,13 @@ async function getPausedOrigins() {
 browser.runtime.onMessage.addListener((message, sender) => {
   if (message?.type === "autocorrect:page-state" && typeof sender.tab?.id === "number") {
     const tabId = sender.tab.id;
-    pageStates.set(tabId, {
+    const frameId = Number.isInteger(sender.frameId) ? sender.frameId : 0;
+    let frames = pageStates.get(tabId);
+    if (!frames) {
+      frames = new Map();
+      pageStates.set(tabId, frames);
+    }
+    frames.set(frameId, {
       hasEditable: message.hasEditable === true,
       paused: message.paused === true
     });
@@ -118,9 +135,18 @@ browser.runtime.onMessage.addListener((message, sender) => {
 
 async function refreshTabIndicator(tabId) {
   try {
-    const state = await browser.tabs.sendMessage(tabId, { type: "autocorrect:get-pause-state" });
+    const state = await browser.tabs.sendMessage(
+      tabId,
+      { type: "autocorrect:get-pause-state" },
+      { frameId: 0 }
+    );
     if (state) {
-      pageStates.set(tabId, {
+      let frames = pageStates.get(tabId);
+      if (!frames) {
+        frames = new Map();
+        pageStates.set(tabId, frames);
+      }
+      frames.set(0, {
         hasEditable: state.hasEditable === true,
         paused: state.paused === true
       });
@@ -137,7 +163,7 @@ if (browser.tabs?.onActivated) {
 if (browser.tabs?.onUpdated) {
   browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
     if (changeInfo.status === "loading") {
-      pageStates.set(tabId, { hasEditable: false, paused: false });
+      pageStates.set(tabId, new Map());
       updateTabIndicator(tabId);
     } else if (changeInfo.status === "complete") {
       refreshTabIndicator(tabId);
