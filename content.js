@@ -527,12 +527,24 @@
   const currentHostname = location.hostname.toLowerCase();
   const pageSiteKey = currentHostname.startsWith("www.") ? currentHostname.slice(4) : currentHostname;
   let autocorrectPaused = false;
+  let lastReportedPageState = null;
 
   function reportPageState() {
-    browser.runtime.sendMessage({
-      type: "autocorrect:page-state",
+    const state = {
       hasEditable: hasSupportedEditable(),
       paused: autocorrectPaused
+    };
+
+    if (lastReportedPageState &&
+        lastReportedPageState.hasEditable === state.hasEditable &&
+        lastReportedPageState.paused === state.paused) {
+      return;
+    }
+
+    lastReportedPageState = state;
+    browser.runtime.sendMessage({
+      type: "autocorrect:page-state",
+      ...state
     }).catch(() => {});
   }
 
@@ -592,9 +604,21 @@
     reportPageState();
   });
 
+  let editableStateTimer = null;
+
+  function schedulePageStateReport() {
+    if (editableStateTimer !== null) {
+      clearTimeout(editableStateTimer);
+    }
+    editableStateTimer = setTimeout(() => {
+      editableStateTimer = null;
+      reportPageState();
+    }, 150);
+  }
+
   function watchEditableState() {
     reportPageState();
-    const observer = new MutationObserver(() => reportPageState());
+    const observer = new MutationObserver(schedulePageStateReport);
     observer.observe(document.documentElement, {
       subtree: true,
       childList: true,
