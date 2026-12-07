@@ -1,5 +1,5 @@
 name: Build and publish Dasturkhat XPI
-# Release metadata for version 0.3.61 is maintained in this workflow.
+# Release metadata for version 0.3.62 is maintained in this workflow.
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.61"
+          test "$VERSION" = "0.3.62"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.61.xpi" \
+          zip -r "dist/Dasturkhat-0.3.62.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
@@ -58,29 +58,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.61"
-          ASSET="dist/Dasturkhat-0.3.61.xpi"
+          TAG="V.0.3.62"
+          ASSET="dist/Dasturkhat-0.3.62.xpi"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## نسخهٔ ۰٫۳٫۶۱
+          ## نسخهٔ ۰٫۳٫۶۲
 
-          - تشخیص خودکار کادرهای نوشتن پشتیبانی‌شده در صفحه، از جمله ورودی‌های متنی، textarea و contenteditable.
-          - شناسایی ویرایشگرهایی که پس از بارگذاری صفحه یا در برنامه‌های تک‌صفحه‌ای اضافه می‌شوند.
-          - نمایش آیکون خاکستری و بدون نشان در صفحه‌های فاقد کادر نوشتن پشتیبانی‌شده؛ آیکون در صفحه‌های دارای کادر نوشتن به حالت عادی بازمی‌گردد و توقف دستی تصحیح همچنان با ضربدر قرمز نمایش داده می‌شود.
-          - هماهنگی وضعیت توقف تصحیح میان برگه‌های یک میزبان و مستقل‌بودن زیردامنه‌های دیگر.
-          - نمایش پیام «این واژه را قبلاً افزوده‌ای!» برای واژهٔ تکراری.
-          - انتقال پیام موفقیت و خطای بازیابی پشتیبان به زیر دکمهٔ «واژه‌های خودت را وارد کن».
-          - توضیح در README دربارهٔ دسترسی افزونه به وب‌سایت‌ها و نگهداری محلی متن‌ها؛ متن‌های تایپ‌شده برای تصحیح به سرور فرستاده نمی‌شوند.
-          - رفع نمایش لحظه‌ای HTML خام هنگام بارگذاری صفحه با انتقال اجرای اسکریپت محتوا به زمان مناسب‌تر و کاهش پردازش‌های تکراریِ تغییرات صفحه.
-          - پشتیبانی از کادرهای نوشتن داخل iframeها، از جمله پنجره‌های گفت‌وگوی تعبیه‌شده.
-          - تجمیع گزارش تغییر وضعیت کادرهای نوشتن و جلوگیری از ارسال گزارش‌های تکراری برای کاهش بار پردازشی.
-          EOF
+          - محدودشدن اصلاح خودکار یای نکره به واژه‌های مختوم به «ه»؛ برای نمونه «خانه ای» به «خانه‌ای» تبدیل می‌شود، اما عبارت‌هایی مانند «ویتامین ای» دست‌نخورده می‌مانند.
+          - به‌روزرسانی توضیحات این قاعده در صفحهٔ تنظیمات و README.
+          - افزودن آزمون‌های رگرسیون برای اطمینان از حفظ رفتار درست قاعده.
+                    EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۶۱" --notes-file "$NOTES"
+            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۶۲" --notes-file "$NOTES"
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۶۱" \
+              --title "دستورخط ۰٫۳٫۶۲" \
               --notes-file "$NOTES"
           fi
