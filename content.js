@@ -371,18 +371,14 @@
       const spacedYa = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+) +ای$/u.exec(text);
       if (spacedYa) {
         const stem = spacedYa[2].replace(/\u200c+$/u, "");
-        if (stem === "هم") return null;
         const last = [...stem].pop();
-        let replacement;
-        if (stem === "خلأ") replacement = "خلأی";
-        else if (last === "ء") replacement = stem.slice(0, -1) + "ئی";
-        else if (last === "ى") replacement = stem.slice(0, -1) + "ایی";
-        else if (last === "ی") replacement = stem + "\u200cای";
-        else if (last === "ه" && (yayeSpokenHehWords.has(stem) || /اه$/u.test(stem))) replacement = stem + "ی";
-        else if (last === "ه") replacement = stem + "\u200cای";
-        else replacement = stem + "ی";
-        const start = spacedYa.index + spacedYa[1].length;
-        return { start, end: text.length, replace: replacement };
+        if (last === "ه" && stem !== "هم") {
+          let replacement;
+          if (yayeSpokenHehWords.has(stem) || /اه$/u.test(stem)) replacement = stem + "ی";
+          else replacement = stem + "\u200cای";
+          const start = spacedYa.index + spacedYa[1].length;
+          return { start, end: text.length, replace: replacement };
+        }
       }
 
       const silentHeh = [...yaSilentHehCorrections.entries()].find(([trigger]) => {
