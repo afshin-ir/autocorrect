@@ -1,0 +1,85 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { firefox } = require("playwright");
+
+const extensionScript = readFileSync(join(__dirname, "..", "content.js"), "utf8");
+
+async function createEditor(kind) {
+  const browser = await firefox.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.setContent(`
+    <textarea id="textarea"></textarea>
+    <input id="input" type="text">
+    <div id="editable" contenteditable="true"></div>
+  `);
+  await page.evaluate(() => {
+    window.browser = {
+      runtime: {
+        sendMessage: async (message) => message?.type === "autocorrect:get-rules" ? [] : {},
+        onMessage: { addListener() {} }
+      },
+      storage: {
+        local: { get: async () => ({}) },
+        onChanged: { addListener() {} }
+      }
+    };
+  });
+  await page.addScriptTag({ content: extensionScript });
+  const selector = kind === "contenteditable" ? "#editable" : `#${kind}`;
+  return { browser, page, editor: page.locator(selector), kind };
+}
+
+async function typeText(editor, text) {
+  await editor.click();
+  await editor.pressSequentially(text);
+}
+
+async function readText(editor, kind) {
+  return kind === "contenteditable" ? editor.textContent() : editor.inputValue();
+}
+
+for (const kind of ["input", "textarea", "contenteditable"]) {
+  test(`${kind}: Space correction is one undoable operation and keeps the space`, async () => {
+    const { browser, page, editor } = await createEditor(kind);
+    try {
+      await typeText(editor, "خانه ای");
+      await editor.press("Space");
+      await page.waitForFunction(({ selector }) =>
+        (document.querySelector(selector).value ?? document.querySelector(selector).textContent) === "خانه‌ای ",
+        { selector: kind === "contenteditable" ? "#editable" : `#${kind}` }
+      );
+      assert.equal(await readText(editor, kind), "خانه‌ای ");
+
+      await editor.press("Control+z");
+      assert.equal(await readText(editor, kind), "خانه ای ");
+
+      await editor.press("Control+Shift+z");
+      assert.equal(await readText(editor, kind), "خانه‌ای ");
+    } finally {
+      await browser.close();
+    }
+  });
+
+  test(`${kind}: punctuation correction is one undoable operation and keeps punctuation`, async () => {
+    const { browser, page, editor } = await createEditor(kind);
+    try {
+      await typeText(editor, "خانه ای");
+      await editor.press(".");
+      await page.waitForFunction(({ selector }) =>
+        (document.querySelector(selector).value ?? document.querySelector(selector).textContent) === "خانه‌ای.",
+        { selector: kind === "contenteditable" ? "#editable" : `#${kind}` }
+      );
+      assert.equal(await readText(editor, kind), "خانه‌ای.");
+
+      await editor.press("Control+z");
+      assert.equal(await readText(editor, kind), "خانه ای.");
+
+      await editor.press("Control+Shift+z");
+      assert.equal(await readText(editor, kind), "خانه‌ای.");
+    } finally {
+      await browser.close();
+    }
+  });
+}
