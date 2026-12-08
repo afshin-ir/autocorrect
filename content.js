@@ -516,6 +516,7 @@
   }
 
   function getDelimiterText(event) {
+    if (event.key === "Enter") return "\n";
     if (event.key === " ") return " ";
     return /^[.,;:!?()[\]{}'"…،؛؟]$/u.test(event.key) ? event.key : null;
   }
