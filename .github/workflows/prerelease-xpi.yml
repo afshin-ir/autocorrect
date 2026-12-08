@@ -1,4 +1,5 @@
 name: Build and publish Dasturkhat prerelease
+run-name: انتشار دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۱
 
 on:
   push:
