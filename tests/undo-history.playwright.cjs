@@ -124,6 +124,12 @@ for (const kind of ["input", "textarea", "contenteditable"]) {
       const { browser, page, editor } = await createEditor(kind, tanwinCases);
       try {
         const prefix = "این یک متن آزمایشی است ";
+        await editor.evaluate((element) => {
+          element.__insertedInputData = [];
+          element.addEventListener("input", (event) => {
+            if (event.data !== null) element.__insertedInputData.push(event.data);
+          });
+        });
         await typeText(editor, prefix + trigger);
         await editor.press("Space");
         const selector = kind === "contenteditable" ? "#editable" : `#${kind}`;
@@ -132,6 +138,12 @@ for (const kind of ["input", "textarea", "contenteditable"]) {
           const value = element.value ?? element.textContent;
           return value.startsWith("این یک متن آزمایشی است " + replace) && /[ \u00a0]$/u.test(value);
         }, { selector, replace }, { timeout: 5000 });
+
+        const insertedData = await editor.evaluate((element) => element.__insertedInputData);
+        assert.ok(
+          insertedData.includes(replace.slice(trigger.length)),
+          `Tanwin correction should insert only the combining mark; input data: ${JSON.stringify(insertedData)}`
+        );
 
         const trailingSpace = kind === "contenteditable" ? "\u00a0" : " ";
         const corrected = "این یک متن آزمایشی است " + replace + " ";
