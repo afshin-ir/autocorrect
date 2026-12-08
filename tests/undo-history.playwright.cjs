@@ -59,22 +59,25 @@ for (const kind of ["input", "textarea", "contenteditable"]) {
   test(`${kind}: Space correction is one undoable operation and keeps the space`, async () => {
     const { browser, page, editor } = await createEditor(kind);
     try {
+      const trailingSpace = kind === "contenteditable" ? "\u00a0" : " ";
+      const corrected = "خانه‌ای" + trailingSpace;
+      const original = "خانه ای" + trailingSpace;
       await typeText(editor, "خانه ای");
       await editor.press("Space");
-      await page.waitForFunction(({ selector }) =>
-        (document.querySelector(selector).value ?? document.querySelector(selector).textContent) === "خانه‌ای ",
-        { selector: kind === "contenteditable" ? "#editable" : `#${kind}` },
+      await page.waitForFunction(({ selector, expected }) =>
+        (document.querySelector(selector).value ?? document.querySelector(selector).textContent) === expected,
+        { selector: kind === "contenteditable" ? "#editable" : `#${kind}`, expected: corrected },
         { timeout: 5000 }
       );
-      assert.equal(await readText(editor, kind), "خانه‌ای ");
+      assert.equal(await readText(editor, kind), corrected);
 
       await editor.press("Control+z");
-      assert.equal(await readText(editor, kind), "خانه ای ");
-      assert.equal(await caretOffset(page, kind), "خانه ای ".length);
+      assert.equal(await readText(editor, kind), original);
+      assert.equal(await caretOffset(page, kind), original.length);
 
       await editor.press("Control+Shift+z");
-      assert.equal(await readText(editor, kind), "خانه‌ای ");
-      assert.equal(await caretOffset(page, kind), "خانه‌ای ".length);
+      assert.equal(await readText(editor, kind), corrected);
+      assert.equal(await caretOffset(page, kind), corrected.length);
     } finally {
       await browser.close();
     }
