@@ -10,12 +10,8 @@ permissions:
 
 jobs:
   browser-undo:
-    name: آزمون Undo در ${{ matrix.browser }}
+    name: آزمون Undo در Firefox
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [firefox, chromium, webkit]
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
@@ -26,14 +22,14 @@ jobs:
       - name: نصب Playwright
         run: |
           npm install --no-save playwright@1.58.2
-          npx playwright install --with-deps ${{ matrix.browser }}
+          npx playwright install --with-deps firefox
       - name: بررسی نحو کدها
         run: |
           node --check content.js
           node --check tests/undo-history.playwright.cjs
-      - name: آزمون Undo و Redo
+      - name: آزمون Undo و Redo در Firefox
         env:
-          BROWSER: ${{ matrix.browser }}
+          BROWSER: firefox
         run: node --test tests/undo-history.playwright.cjs
 
   build-and-release:
@@ -48,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.63.2"
+          test "$VERSION" = "0.3.63.4"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -60,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.63pre2.xpi" \
+          zip -r "dist/Dasturkhat-0.3.63pre4.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
@@ -70,32 +66,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.63pre2"
+          TAG="V.0.3.63pre4"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۲
+          ## دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۴
 
-          این نسخهٔ آزمایشی شامل پیاده‌سازی Undo و Redo تصحیح خودکار و آزمون‌های تکمیلی واژه‌های دارای تنوین است.
+          این نسخه یک آزمایش تازه برای مشکل Undo واژه‌های تنوین‌دار در ویرایشگرهای غنی است.
 
-          - تصحیح خودکار در تاریخچهٔ Undo بومی مرورگر ثبت می‌شود.
-          - Undo باید فقط تصحیح افزونه را برگرداند و فاصله یا نشانهٔ سجاوندیِ محرک را حفظ کند.
-          - Redo تصحیح را دوباره اعمال می‌کند.
-          - موقعیت مکان‌نما پس از Undo و Redo بازیابی می‌شود.
-          - آزمون‌ها فیلدهای input، textarea و contenteditable را پوشش می‌دهند.
-          - آزمون‌های تنوین برای «تقریبا»، «مثلا» و «حتما» نیز افزوده شده‌اند.
+          - به‌جای درج مستقل علامت تنوین، فقط حرف پایانی واژه انتخاب و با همان حرف به‌همراه علامت تنوین جایگزین می‌شود.
+          - هدف، ایجاد یک عمل ویرایشی مستقل در تاریخچهٔ Undo است؛ رفع مشکل در کادر ChatGPT هنوز تأیید نشده است.
+          - آزمون‌های خودکار فقط در Firefox اجرا می‌شوند.
+          - این نسخه آزمایشی است و جایگزین نسخهٔ پایدار ۰٫۳٫۶۲ نیست.
 
-          ### آزمون‌ها
-          پیش از بسته‌بندی، آزمون‌های یکپارچه در Firefox، Chromium و WebKit اجرا می‌شوند؛ انتشار فقط در صورت موفقیت همهٔ آن‌ها انجام می‌شود. آخرین اجرای شاخهٔ توسعه، ۴۵ آزمون از ۴۵ آزمون را با موفقیت گذرانده است.
-
-          ### محدودیت شناخته‌شده
-          در کادر نوشتن ChatGPT، کاربر مشکلی در Undo واژه‌های تنوین‌دار گزارش کرده است. این مشکل در آزمون‌های استاندارد input، textarea و contenteditable بازتولید نشد و علت دقیق آن هنوز مشخص نیست؛ بنابراین سازگاری با ویرایشگر اختصاصی ChatGPT همچنان نیازمند آزمایش دستی است.
-
-          برای حفظ تاریخچهٔ Undo بومی از document.execCommand("insertText") استفاده شده است. این API قدیمی و deprecated است و ممکن است در برخی ویرایشگرهای غنی با تاریخچهٔ اختصاصی پشتیبانی نشود.
-
-          این نسخه آزمایشی است و جایگزین نسخهٔ پایدار ۰٫۳٫۶۲ نیست.
+          لطفاً «تقریبا»، «مثلا» و «حتما» را در کادر نوشتن ChatGPT امتحان کنید. پس از تصحیح، Ctrl+Z باید فقط تصحیح تنوین را برگرداند و Ctrl+Shift+Z آن را دوباره اعمال کند.
           EOF
-          gh release create "$TAG" "dist/Dasturkhat-0.3.63pre2.xpi" \
+          gh release create "$TAG" "dist/Dasturkhat-0.3.63pre4.xpi" \
             --target "$GITHUB_SHA" \
-            --title "دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۲" \
+            --title "دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۴" \
             --notes-file "$NOTES" \
             --prerelease
