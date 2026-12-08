@@ -66,11 +66,11 @@ for (const kind of ["input", "textarea", "contenteditable"]) {
       await editor.press("Space");
       await page.waitForFunction(({ selector }) => {
         const value = document.querySelector(selector).value ?? document.querySelector(selector).textContent;
-        return value.startsWith("خانه‌ای") && /[ \\u00a0]$/u.test(value);
+        return value.startsWith("خانه‌ای") && /[ \u00a0]$/u.test(value);
       }, { selector: kind === "contenteditable" ? "#editable" : `#${kind}` }, { timeout: 5000 });
       const corrected = await readText(editor, kind);
       const trailingSpace = corrected.slice("خانه‌ای".length);
-      assert.ok(trailingSpace === " " || trailingSpace === "\\u00a0");
+      assert.ok(trailingSpace === " " || trailingSpace === "\u00a0");
       assert.equal(corrected, "خانه‌ای" + trailingSpace);
       const original = "خانه ای" + trailingSpace;
 
