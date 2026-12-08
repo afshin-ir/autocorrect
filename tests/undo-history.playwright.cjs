@@ -9,7 +9,7 @@ if (!browserType) throw new Error(`Unsupported BROWSER: ${process.env.BROWSER}`)
 
 const extensionScript = readFileSync(join(__dirname, "..", "content.js"), "utf8");
 
-async function createEditor(kind) {
+async function createEditor(kind, rules = []) {
   const browser = await browserType.launch({ headless: true });
   const page = await browser.newPage();
   await page.setContent(`
@@ -20,7 +20,7 @@ async function createEditor(kind) {
   await page.evaluate(() => {
     window.browser = {
       runtime: {
-        sendMessage: async (message) => message?.type === "autocorrect:get-rules" ? [] : {},
+        sendMessage: async (message) => message?.type === "autocorrect:get-rules" ? rules : {},
         onMessage: { addListener() {} }
       },
       storage: {
@@ -109,4 +109,51 @@ for (const kind of ["input", "textarea", "contenteditable"]) {
       await browser.close();
     }
   });
+}
+
+
+const tanwinCases = [
+  { trigger: "تقریبا", replace: "تقریباً" },
+  { trigger: "مثلا", replace: "مثلاً" },
+  { trigger: "حتما", replace: "حتماً" }
+];
+
+for (const kind of ["input", "textarea", "contenteditable"]) {
+  for (const { trigger, replace } of tanwinCases) {
+    test(`${kind}: tanwin correction for ${trigger} is independently undoable`, async () => {
+      const { browser, page, editor } = await createEditor(kind, tanwinCases);
+      try {
+        const prefix = "این یک متن آزمایشی است ";
+        await typeText(editor, prefix + trigger);
+        await editor.press("Space");
+        const selector = kind === "contenteditable" ? "#editable" : `#${kind}`;
+        await page.waitForFunction(({ selector, replace }) => {
+          const element = document.querySelector(selector);
+          const value = element.value ?? element.textContent;
+          return value === "این یک متن آزمایشی است " + replace + " ";
+        }, { selector, replace }, { timeout: 5000 });
+
+        const trailingSpace = kind === "contenteditable" ? "\\u00a0" : " ";
+        const corrected = "این یک متن آزمایشی است " + replace + " ";
+        const original = "این یک متن آزمایشی است " + trigger + " ";
+
+        await editor.press("Control+z");
+        const undone = await readText(editor, kind);
+        assert.ok(
+          undone === original || (kind === "contenteditable" && undone === original.slice(0, -1) + trailingSpace),
+          `Undo should restore the original word and preserve preceding text; got: ${JSON.stringify(undone)}`
+        );
+        assert.equal(await caretOffset(page, kind), original.length);
+
+        await editor.press("Control+Shift+z");
+        const redone = await readText(editor, kind);
+        assert.ok(
+          redone === corrected || (kind === "contenteditable" && redone === corrected.slice(0, -1) + trailingSpace),
+          `Redo should restore the corrected word; got: ${JSON.stringify(redone)}`
+        );
+      } finally {
+        await browser.close();
+      }
+    });
+  }
 }
