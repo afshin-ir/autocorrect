@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: prerelease-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   browser-undo:
     name: آزمون Undo در ${{ matrix.browser }}
