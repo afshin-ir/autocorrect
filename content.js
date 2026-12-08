@@ -744,6 +744,8 @@
     const nextCaret = caret + correction.replace.length - (previousEnd - previousStart);
 
     input.setSelectionRange(previousStart, previousEnd);
+    // Deprecated, but currently the available cross-browser way to preserve native undo history.
+    // Input Events exposes history events; it does not provide an API to append scripted edits.
     let inserted = false;
     try {
       inserted = document.execCommand("insertText", false, correction.replace);
@@ -802,6 +804,8 @@
     selection.removeAllRanges();
     selection.addRange(replacementRange);
 
+    // Deprecated, but currently the available cross-browser way to preserve native undo history.
+    // Input Events exposes history events; it does not provide an API to append scripted edits.
     let inserted = false;
     try {
       inserted = document.execCommand("insertText", false, correction.replace);
