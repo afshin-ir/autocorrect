@@ -515,6 +515,13 @@
     return findHalfSpaceMatch(text);
   }
 
+  function getCombiningSuffix(correction, sourceText) {
+    const original = sourceText.slice(correction.start, correction.end);
+    if (!correction.replace.startsWith(original)) return "";
+    const suffix = correction.replace.slice(original.length);
+    return suffix && /^\\p{M}+$/u.test(suffix) ? suffix : "";
+  }
+
   function getDelimiterText(event) {
     if (event.key === "Enter") return "\n";
     if (event.key === " ") return " ";
@@ -741,8 +748,38 @@
     const previousStart = correction.start;
     const previousEnd = correction.end;
     const originalText = input.value;
-    const nextCaret = caret + correction.replace.length - (previousEnd - previousStart);
+    const combiningSuffix = getCombiningSuffix(correction, input.value.slice(0, delimiterStart));
 
+    if (combiningSuffix) {
+      const originalWord = input.value.slice(previousStart, previousEnd);
+      const finalBase = [...originalWord].pop();
+      if (!finalBase) return;
+      const baseStart = delimiterStart - finalBase.length;
+      const nextCaret = caret + combiningSuffix.length;
+      input.setSelectionRange(baseStart, delimiterStart);
+      let inserted = false;
+      try {
+        // Replace only the final base letter with itself plus the combining mark.
+        // The non-collapsed selection is intended to create a distinct undo step.
+        inserted = document.execCommand("insertText", false, finalBase + combiningSuffix);
+      } catch {
+        inserted = false;
+      }
+      if (!inserted) {
+        input.setSelectionRange(caret, caret);
+        return;
+      }
+      input.setSelectionRange(nextCaret, nextCaret);
+      recordCorrection(input, {
+        originalText,
+        correctedText: input.value,
+        originalCaret: caret,
+        correctedCaret: nextCaret
+      });
+      return;
+    }
+
+    const nextCaret = caret + correction.replace.length - (previousEnd - previousStart);
     input.setSelectionRange(previousStart, previousEnd);
     // Deprecated, but currently the available cross-browser way to preserve native undo history.
     // Input Events exposes history events; it does not provide an API to append scripted edits.
@@ -795,9 +832,61 @@
     if (!startPoint || !endPoint) return;
 
     const originalText = editor.textContent;
+    const combiningSuffix = getCombiningSuffix(correction, textBeforeDelimiter);
+    editor.focus({ preventScroll: true });
+
+    if (combiningSuffix) {
+      const originalWord = textBeforeDelimiter.slice(correction.start, correction.end);
+      const finalBase = [...originalWord].pop();
+      if (!finalBase) return;
+      const baseStart = correction.end - finalBase.length;
+      const baseStartPoint = pointAtTextOffset(editor, baseStart);
+      const baseEndPoint = pointAtTextOffset(editor, correction.end);
+      if (!baseStartPoint || !baseEndPoint) return;
+      const markRange = document.createRange();
+      markRange.setStart(baseStartPoint.node, baseStartPoint.offset);
+      markRange.setEnd(baseEndPoint.node, baseEndPoint.offset);
+      selection.removeAllRanges();
+      selection.addRange(markRange);
+      let inserted = false;
+      try {
+        // Replace only the final base letter with itself plus the combining mark.
+        // A selected range may form a separate undo transaction in rich editors.
+        inserted = document.execCommand("insertText", false, finalBase + combiningSuffix);
+      } catch {
+        inserted = false;
+      }
+      if (!inserted) {
+        const originalCaret = pointAtTextOffset(editor, text.length);
+        if (originalCaret) {
+          const restore = document.createRange();
+          restore.setStart(originalCaret.node, originalCaret.offset);
+          restore.collapse(true);
+          selection.removeAllRanges();
+          selection.addRange(restore);
+        }
+        return;
+      }
+      const nextCaret = text.length + combiningSuffix.length;
+      const caretPoint = pointAtTextOffset(editor, nextCaret);
+      if (caretPoint) {
+        const caretRange = document.createRange();
+        caretRange.setStart(caretPoint.node, caretPoint.offset);
+        caretRange.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(caretRange);
+      }
+      recordCorrection(editor, {
+        originalText,
+        correctedText: editor.textContent,
+        originalCaret: text.length,
+        correctedCaret: nextCaret
+      });
+      return;
+    }
+
     const nextCaret = text.length + correction.replace.length -
       (correction.end - correction.start);
-    editor.focus({ preventScroll: true });
     const replacementRange = document.createRange();
     replacementRange.setStart(startPoint.node, startPoint.offset);
     replacementRange.setEnd(endPoint.node, endPoint.offset);
