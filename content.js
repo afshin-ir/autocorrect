@@ -519,7 +519,7 @@
     const original = sourceText.slice(correction.start, correction.end);
     if (!correction.replace.startsWith(original)) return "";
     const suffix = correction.replace.slice(original.length);
-    return suffix && /^\\p{M}+$/u.test(suffix) ? suffix : "";
+    return suffix && /^\p{M}+$/u.test(suffix) ? suffix : "";
   }
 
   function getDelimiterText(event) {
