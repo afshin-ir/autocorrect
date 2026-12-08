@@ -15,7 +15,7 @@ async function createEditor(kind) {
   await page.setContent(`
     <textarea id="textarea"></textarea>
     <input id="input" type="text">
-    <div id="editable" contenteditable="true"><p></p></div>
+    <div id="editable" contenteditable="true"></div>
   `);
   await page.evaluate(() => {
     window.browser = {
