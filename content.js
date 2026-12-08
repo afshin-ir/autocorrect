@@ -630,9 +630,61 @@
   else document.addEventListener("DOMContentLoaded", watchEditableState, { once: true });
   window.addEventListener("pageshow", reportPageState);
 
+  const correctionHistory = new WeakMap();
+
+  // Restore the caret after the browser performs native Undo/Redo. Firefox
+  // may otherwise restore it to the start of the replaced range.
+  function restoreCorrectionCaret(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return false;
+    const key = event.key.toLowerCase();
+    const undo = key === "z" && !event.shiftKey;
+    const redo = (key === "z" && event.shiftKey) || key === "y";
+    if (!undo && !redo) return false;
+
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return false;
+    const editor = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+      ? target
+      : target.closest('[contenteditable="true"], [contenteditable=""]') ||
+        (target.isContentEditable ? target : null);
+    if (!editor) return false;
+
+    const state = correctionHistory.get(editor);
+    if (!state) return false;
+    const currentText = editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement
+      ? editor.value
+      : editor.textContent;
+    if (undo && currentText === state.originalText) {
+      if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+        editor.setSelectionRange(state.originalCaret, state.originalCaret);
+      } else {
+        setEditableCaret(editor, state.originalCaret);
+      }
+    } else if (redo && currentText === state.correctedText) {
+      if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+        editor.setSelectionRange(state.correctedCaret, state.correctedCaret);
+      } else {
+        setEditableCaret(editor, state.correctedCaret);
+      }
+    }
+    return true;
+  }
+
+  function setEditableCaret(editor, offset) {
+    const point = pointAtTextOffset(editor, offset);
+    if (!point) return;
+    const range = document.createRange();
+    range.setStart(point.node, point.offset);
+    range.collapse(true);
+    const selection = document.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
   // Run after the browser has inserted the delimiter. This makes the
   // delimiter its own native edit, followed by one undoable correction.
   function onKeyup(event) {
+    if (restoreCorrectionCaret(event)) return;
     if (autocorrectPaused || !rulesReady || !halfSpaceSettingsReady ||
         event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
     const delimiter = getDelimiterText(event);
@@ -665,6 +717,7 @@
 
     const previousStart = correction.start;
     const previousEnd = correction.end;
+    const originalText = input.value;
     const nextCaret = caret + correction.replace.length - (previousEnd - previousStart);
 
     input.setSelectionRange(previousStart, previousEnd);
@@ -682,6 +735,12 @@
       return;
     }
     input.setSelectionRange(nextCaret, nextCaret);
+    correctionHistory.set(input, {
+      originalText,
+      correctedText: input.value,
+      originalCaret: caret,
+      correctedCaret: nextCaret
+    });
   }
 
   function replaceInEditable(target, delimiter) {
@@ -707,8 +766,10 @@
     const endPoint = pointAtTextOffset(editor, correction.end);
     if (!startPoint || !endPoint) return;
 
+    const originalText = editor.textContent;
     const nextCaret = text.length + correction.replace.length -
       (correction.end - correction.start);
+    editor.focus({ preventScroll: true });
     const replacementRange = document.createRange();
     replacementRange.setStart(startPoint.node, startPoint.offset);
     replacementRange.setEnd(endPoint.node, endPoint.offset);
@@ -742,6 +803,12 @@
       selection.removeAllRanges();
       selection.addRange(caretRange);
     }
+    correctionHistory.set(editor, {
+      originalText,
+      correctedText: editor.textContent,
+      originalCaret: text.length,
+      correctedCaret: nextCaret
+    });
   }
 
   function pointAtTextOffset(root, offset) {
