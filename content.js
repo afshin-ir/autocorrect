@@ -632,6 +632,22 @@
 
   const correctionHistory = new WeakMap();
 
+  function getCorrectionHistory(editor) {
+    let history = correctionHistory.get(editor);
+    if (!history) {
+      history = { records: [], cursor: 0 };
+      correctionHistory.set(editor, history);
+    }
+    return history;
+  }
+
+  function recordCorrection(editor, record) {
+    const history = getCorrectionHistory(editor);
+    history.records = history.records.slice(0, history.cursor);
+    history.records.push(record);
+    history.cursor = history.records.length;
+  }
+
   // Restore the caret after the browser performs native Undo/Redo. Firefox
   // may otherwise restore it to the start of the replaced range.
   function restoreCorrectionCaret(event) {
@@ -649,23 +665,30 @@
         (target.isContentEditable ? target : null);
     if (!editor) return false;
 
-    const state = correctionHistory.get(editor);
-    if (!state) return false;
+    const history = correctionHistory.get(editor);
+    if (!history) return false;
     const currentText = editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement
       ? editor.value
       : editor.textContent;
+    const state = undo
+      ? history.records[history.cursor - 1]
+      : history.records[history.cursor];
+    if (!state) return true;
+
     if (undo && currentText === state.originalText) {
       if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
         editor.setSelectionRange(state.originalCaret, state.originalCaret);
       } else {
         setEditableCaret(editor, state.originalCaret);
       }
+      history.cursor -= 1;
     } else if (redo && currentText === state.correctedText) {
       if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
         editor.setSelectionRange(state.correctedCaret, state.correctedCaret);
       } else {
         setEditableCaret(editor, state.correctedCaret);
       }
+      history.cursor += 1;
     }
     return true;
   }
@@ -735,7 +758,7 @@
       return;
     }
     input.setSelectionRange(nextCaret, nextCaret);
-    correctionHistory.set(input, {
+    recordCorrection(input, {
       originalText,
       correctedText: input.value,
       originalCaret: caret,
@@ -806,7 +829,7 @@
       selection.removeAllRanges();
       selection.addRange(caretRange);
     }
-    correctionHistory.set(editor, {
+    recordCorrection(editor, {
       originalText,
       correctedText: editor.textContent,
       originalCaret: text.length,
