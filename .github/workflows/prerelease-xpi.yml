@@ -2,8 +2,8 @@ name: Build and publish Dasturkhat prerelease
 
 on:
   push:
-    tags:
-      - "V.*pre*"
+    branches:
+      - "release/*"
 
 permissions:
   contents: write
