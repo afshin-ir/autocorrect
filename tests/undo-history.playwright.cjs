@@ -130,7 +130,7 @@ for (const kind of ["input", "textarea", "contenteditable"]) {
         await page.waitForFunction(({ selector, replace }) => {
           const element = document.querySelector(selector);
           const value = element.value ?? element.textContent;
-          return value === "این یک متن آزمایشی است " + replace + " ";
+          return value.startsWith("این یک متن آزمایشی است " + replace) && /[ \\u00a0]$/u.test(value);
         }, { selector, replace }, { timeout: 5000 });
 
         const trailingSpace = kind === "contenteditable" ? "\\u00a0" : " ";
