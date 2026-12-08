@@ -1,0 +1,39 @@
+name: Test native undo behavior
+
+on:
+  push:
+    branches:
+      - feat/undo-autocorrect-history
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  browser-undo:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, chromium, webkit]
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+      - name: راه‌اندازی Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: نصب Playwright
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: بررسی نحو کدها
+        run: |
+          node --check content.js
+          node --check tests/undo-history.playwright.cjs
+      - name: آزمون Undo و Redo در ${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node --test tests/undo-history.playwright.cjs
