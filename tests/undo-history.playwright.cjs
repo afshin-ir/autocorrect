@@ -63,7 +63,8 @@ for (const kind of ["input", "textarea", "contenteditable"]) {
       await editor.press("Space");
       await page.waitForFunction(({ selector }) =>
         (document.querySelector(selector).value ?? document.querySelector(selector).textContent) === "خانه‌ای ",
-        { selector: kind === "contenteditable" ? "#editable" : `#${kind}` }
+        { selector: kind === "contenteditable" ? "#editable" : `#${kind}` },
+        { timeout: 5000 }
       );
       assert.equal(await readText(editor, kind), "خانه‌ای ");
 
