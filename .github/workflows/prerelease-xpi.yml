@@ -75,7 +75,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="$GITHUB_REF_NAME"
+          # The workflow runs from a release branch, so the release tag is explicit.
+          TAG="V.0.3.63pre1"
+          if gh release view "release/0.3.63pre1" >/dev/null 2>&1; then
+            gh release delete "release/0.3.63pre1" --cleanup-tag --yes
+          fi
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
           ## دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۱
