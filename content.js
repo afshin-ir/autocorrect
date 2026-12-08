@@ -515,6 +515,13 @@
     return findHalfSpaceMatch(text);
   }
 
+  function getCombiningSuffix(correction, sourceText) {
+    const original = sourceText.slice(correction.start, correction.end);
+    if (!correction.replace.startsWith(original)) return "";
+    const suffix = correction.replace.slice(original.length);
+    return suffix && /^\\p{M}+$/u.test(suffix) ? suffix : "";
+  }
+
   function getDelimiterText(event) {
     if (event.key === "Enter") return "\n";
     if (event.key === " ") return " ";
@@ -741,8 +748,34 @@
     const previousStart = correction.start;
     const previousEnd = correction.end;
     const originalText = input.value;
-    const nextCaret = caret + correction.replace.length - (previousEnd - previousStart);
+    const combiningSuffix = getCombiningSuffix(correction, input.value.slice(0, delimiterStart));
 
+    if (combiningSuffix) {
+      // A trailing combining mark (such as tanwin) can be inserted on its own.
+      // This avoids replacing the whole word in rich editors with custom history.
+      input.setSelectionRange(delimiterStart, delimiterStart);
+      let insertedMark = false;
+      try {
+        insertedMark = document.execCommand("insertText", false, combiningSuffix);
+      } catch {
+        insertedMark = false;
+      }
+      if (!insertedMark) {
+        input.setSelectionRange(caret, caret);
+        return;
+      }
+      const nextCaret = caret + combiningSuffix.length;
+      input.setSelectionRange(nextCaret, nextCaret);
+      recordCorrection(input, {
+        originalText,
+        correctedText: input.value,
+        originalCaret: caret,
+        correctedCaret: nextCaret
+      });
+      return;
+    }
+
+    const nextCaret = caret + correction.replace.length - (previousEnd - previousStart);
     input.setSelectionRange(previousStart, previousEnd);
     // Deprecated, but currently the available cross-browser way to preserve native undo history.
     // Input Events exposes history events; it does not provide an API to append scripted edits.
@@ -795,9 +828,54 @@
     if (!startPoint || !endPoint) return;
 
     const originalText = editor.textContent;
+    const combiningSuffix = getCombiningSuffix(correction, textBeforeDelimiter);
+    editor.focus({ preventScroll: true });
+
+    if (combiningSuffix) {
+      // Insert only the combining mark at the word boundary, preserving the
+      // editor's existing text nodes and avoiding a full-word replacement.
+      const markRange = document.createRange();
+      markRange.setStart(endPoint.node, endPoint.offset);
+      markRange.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(markRange);
+      let insertedMark = false;
+      try {
+        insertedMark = document.execCommand("insertText", false, combiningSuffix);
+      } catch {
+        insertedMark = false;
+      }
+      if (!insertedMark) {
+        const originalCaret = pointAtTextOffset(editor, text.length);
+        if (originalCaret) {
+          const restore = document.createRange();
+          restore.setStart(originalCaret.node, originalCaret.offset);
+          restore.collapse(true);
+          selection.removeAllRanges();
+          selection.addRange(restore);
+        }
+        return;
+      }
+      const nextCaret = text.length + combiningSuffix.length;
+      const caretPoint = pointAtTextOffset(editor, nextCaret);
+      if (caretPoint) {
+        const caretRange = document.createRange();
+        caretRange.setStart(caretPoint.node, caretPoint.offset);
+        caretRange.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(caretRange);
+      }
+      recordCorrection(editor, {
+        originalText,
+        correctedText: editor.textContent,
+        originalCaret: text.length,
+        correctedCaret: nextCaret
+      });
+      return;
+    }
+
     const nextCaret = text.length + correction.replace.length -
       (correction.end - correction.start);
-    editor.focus({ preventScroll: true });
     const replacementRange = document.createRange();
     replacementRange.setStart(startPoint.node, startPoint.offset);
     replacementRange.setEnd(endPoint.node, endPoint.offset);
