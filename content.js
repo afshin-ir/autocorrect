@@ -756,9 +756,12 @@
     beforeCaret.selectNodeContents(editor);
     beforeCaret.setEnd(selection.anchorNode, selection.anchorOffset);
     const text = beforeCaret.toString();
-    if (!text.endsWith(delimiter)) return;
+    const actualDelimiter = delimiter === " " && text.endsWith("\u00a0")
+      ? "\u00a0"
+      : delimiter;
+    if (!text.endsWith(actualDelimiter)) return;
 
-    const textBeforeDelimiter = text.slice(0, -delimiter.length);
+    const textBeforeDelimiter = text.slice(0, -actualDelimiter.length);
     const correction = findCorrection(textBeforeDelimiter);
     if (!correction || correction.end > textBeforeDelimiter.length) return;
 
