@@ -3,10 +3,10 @@ name: Test native undo behavior
 on:
   push:
     branches:
-      - feat/undo-autocorrect-history
+      - debug/tanwin-mark-insertion-firefox
   pull_request:
     branches:
-      - main
+      - release/0.3.63pre2
 
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox, chromium, webkit]
+        browser: [firefox]
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
