@@ -12,8 +12,12 @@ permissions:
   contents: read
 
 jobs:
-  firefox-undo:
+  browser-undo:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, chromium, webkit]
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
@@ -24,10 +28,12 @@ jobs:
       - name: نصب Playwright
         run: |
           npm install --no-save playwright@1.58.2
-          npx playwright install firefox
+          npx playwright install --with-deps ${{ matrix.browser }}
       - name: بررسی نحو کدها
         run: |
           node --check content.js
           node --check tests/undo-history.playwright.cjs
-      - name: آزمون Undo و Redo در فایرفاکس
+      - name: آزمون Undo و Redo در ${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: node --test tests/undo-history.playwright.cjs
