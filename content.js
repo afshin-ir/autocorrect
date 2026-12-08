@@ -515,8 +515,9 @@
     return findHalfSpaceMatch(text);
   }
 
-  function isDelimiter(event) {
-    return event.key === "Enter" || /^[\s.,;:!?()[\]{}'"…،؛؟]$/u.test(event.key);
+  function getDelimiterText(event) {
+    if (event.key === " ") return " ";
+    return /^[.,;:!?()[\]{}'"…،؛؟]$/u.test(event.key) ? event.key : null;
   }
 
   const pauseStorageKey = "pausedSites";
@@ -628,73 +629,118 @@
   else document.addEventListener("DOMContentLoaded", watchEditableState, { once: true });
   window.addEventListener("pageshow", reportPageState);
 
-  function onKeydown(event) {
-    if (autocorrectPaused) return;
-    if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
+  // Run after the browser has inserted the delimiter. This makes the
+  // delimiter its own native edit, followed by one undoable correction.
+  function onKeyup(event) {
+    if (autocorrectPaused || !rulesReady || !halfSpaceSettingsReady ||
+        event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    const delimiter = getDelimiterText(event);
+    if (!delimiter) return;
+
     const target = event.target;
-    if (!(target instanceof HTMLElement) || target.isContentEditable) {
-      replaceInEditable(target);
-      return;
-    }
     if (target instanceof HTMLTextAreaElement) {
-      replaceInInput(target);
+      replaceInInput(target, delimiter);
       return;
     }
     if (target instanceof HTMLInputElement) {
       const type = (target.type || "text").toLowerCase();
-      if (!["text", "search", "tel"].includes(type)) return;
-      replaceInInput(target);
+      if (["text", "search", "tel"].includes(type)) replaceInInput(target, delimiter);
+      return;
     }
+    if (target instanceof HTMLElement) replaceInEditable(target, delimiter);
   }
 
-  function replaceInInput(input) {
-    if (input.readOnly || input.disabled || input.selectionStart === null || input.selectionEnd === null) return;
-    if (input.selectionStart !== input.selectionEnd) return;
+  function replaceInInput(input, delimiter) {
+    if (input.readOnly || input.disabled ||
+        input.selectionStart === null || input.selectionEnd === null ||
+        input.selectionStart !== input.selectionEnd) return;
+
     const caret = input.selectionStart;
-    const correction = findCorrection(input.value.slice(0, caret));
-    if (!correction) return;
-    input.setRangeText(correction.replace, correction.start, correction.end, "end");
-    input.dispatchEvent(new InputEvent("input", {
-      bubbles: true,
-      inputType: "insertReplacementText",
-      data: correction.replace
-    }));
+    const delimiterStart = caret - delimiter.length;
+    if (delimiterStart < 0 || input.value.slice(delimiterStart, caret) !== delimiter) return;
+
+    const correction = findCorrection(input.value.slice(0, delimiterStart));
+    if (!correction || correction.end > delimiterStart) return;
+
+    const previousStart = correction.start;
+    const previousEnd = correction.end;
+    const nextCaret = caret + correction.replace.length - (previousEnd - previousStart);
+
+    input.setSelectionRange(previousStart, previousEnd);
+    let inserted = false;
+    try {
+      inserted = document.execCommand("insertText", false, correction.replace);
+    } catch {
+      inserted = false;
+    }
+
+    // Never fall back to direct value mutation: that would create a change
+    // which cannot reliably be undone through the editor's native history.
+    if (!inserted) {
+      input.setSelectionRange(caret, caret);
+      return;
+    }
+    input.setSelectionRange(nextCaret, nextCaret);
   }
 
-  function replaceInEditable(target) {
-    if (!(target instanceof HTMLElement)) return;
+  function replaceInEditable(target, delimiter) {
     const editor = target.closest('[contenteditable="true"], [contenteditable=""]') ||
       (target.isContentEditable ? target : null);
     if (!editor) return;
 
     const selection = document.getSelection();
-    if (!selection || !selection.isCollapsed || !selection.anchorNode || !editor.contains(selection.anchorNode)) return;
+    if (!selection || !selection.isCollapsed || !selection.anchorNode ||
+        !editor.contains(selection.anchorNode)) return;
 
     const beforeCaret = document.createRange();
     beforeCaret.selectNodeContents(editor);
     beforeCaret.setEnd(selection.anchorNode, selection.anchorOffset);
     const text = beforeCaret.toString();
-    const correction = findCorrection(text);
-    if (!correction) return;
+    if (!text.endsWith(delimiter)) return;
+
+    const textBeforeDelimiter = text.slice(0, -delimiter.length);
+    const correction = findCorrection(textBeforeDelimiter);
+    if (!correction || correction.end > textBeforeDelimiter.length) return;
 
     const startPoint = pointAtTextOffset(editor, correction.start);
-    if (!startPoint) return;
+    const endPoint = pointAtTextOffset(editor, correction.end);
+    if (!startPoint || !endPoint) return;
 
+    const nextCaret = text.length + correction.replace.length -
+      (correction.end - correction.start);
     const replacementRange = document.createRange();
     replacementRange.setStart(startPoint.node, startPoint.offset);
-    replacementRange.setEnd(selection.anchorNode, selection.anchorOffset);
-    replacementRange.deleteContents();
-    const inserted = document.createTextNode(correction.replace);
-    replacementRange.insertNode(inserted);
-    replacementRange.setStartAfter(inserted);
-    replacementRange.collapse(true);
+    replacementRange.setEnd(endPoint.node, endPoint.offset);
     selection.removeAllRanges();
     selection.addRange(replacementRange);
-    editor.dispatchEvent(new InputEvent("input", {
-      bubbles: true,
-      inputType: "insertReplacementText",
-      data: correction.replace
-    }));
+
+    let inserted = false;
+    try {
+      inserted = document.execCommand("insertText", false, correction.replace);
+    } catch {
+      inserted = false;
+    }
+    if (!inserted) {
+      // Restore the original caret without mutating editor contents.
+      const originalCaret = pointAtTextOffset(editor, text.length);
+      if (originalCaret) {
+        const restore = document.createRange();
+        restore.setStart(originalCaret.node, originalCaret.offset);
+        restore.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(restore);
+      }
+      return;
+    }
+
+    const caretPoint = pointAtTextOffset(editor, nextCaret);
+    if (caretPoint) {
+      const caretRange = document.createRange();
+      caretRange.setStart(caretPoint.node, caretPoint.offset);
+      caretRange.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(caretRange);
+    }
   }
 
   function pointAtTextOffset(root, offset) {
@@ -709,6 +755,6 @@
     return null;
   }
 
-  document.addEventListener("keydown", onKeydown, true);
+  document.addEventListener("keyup", onKeyup, true);
 })();
 
