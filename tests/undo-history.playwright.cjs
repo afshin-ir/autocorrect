@@ -2,12 +2,15 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { firefox } = require("playwright");
+const { firefox, chromium, webkit } = require("playwright");
+
+const browserType = ({ firefox, chromium, webkit })[process.env.BROWSER || "firefox"];
+if (!browserType) throw new Error(`Unsupported BROWSER: ${process.env.BROWSER}`);
 
 const extensionScript = readFileSync(join(__dirname, "..", "content.js"), "utf8");
 
 async function createEditor(kind) {
-  const browser = await firefox.launch({ headless: true });
+  const browser = await browserType.launch({ headless: true });
   const page = await browser.newPage();
   await page.setContent(`
     <textarea id="textarea"></textarea>
