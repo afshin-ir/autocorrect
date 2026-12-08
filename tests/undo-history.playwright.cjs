@@ -17,7 +17,7 @@ async function createEditor(kind, rules = []) {
     <input id="input" type="text">
     <div id="editable" contenteditable="true"></div>
   `);
-  await page.evaluate(() => {
+  await page.evaluate((rules) => {
     window.browser = {
       runtime: {
         sendMessage: async (message) => message?.type === "autocorrect:get-rules" ? rules : {},
@@ -28,7 +28,7 @@ async function createEditor(kind, rules = []) {
         onChanged: { addListener() {} }
       }
     };
-  });
+  }, rules);
   await page.addScriptTag({ content: extensionScript });
   const selector = kind === "contenteditable" ? "#editable" : `#${kind}`;
   return { browser, page, editor: page.locator(selector), kind };
