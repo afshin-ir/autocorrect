@@ -18,7 +18,7 @@ const ZWNJ = "\u200c";
 const LETTER = "[\\p{L}\\p{M}]";
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const EXPLICIT_MARK = new RegExp(
-  BOUNDARY + "(" + LETTER + "+)ه(?:ٔ|ۀ|[ \\u00a0" + ZWNJ + "]*ء|ِ)(?=$|[^\\p{L}\\p{M}\\p{N}_])",
+  BOUNDARY + "(" + LETTER + "+)(?:ۀ|ه(?:ٔ|[ \\u00a0" + ZWNJ + "]*ء|ِ))(?=$|[^\\p{L}\\p{M}\\p{N}_])",
   "gu"
 );
 const SPACED_YEH = new RegExp(
