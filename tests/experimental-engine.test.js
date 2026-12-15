@@ -22,7 +22,7 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
 });
 
 test("runs all experimental rule adapters together using one composed lexicon", () => {
-  const input = "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق";
+  const input = "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق؛ خسته ام";
   const result = analyzeExperimentalText(input, { mode: "review" });
 
   assert.deepEqual(
@@ -33,12 +33,13 @@ test("runs all experimental rule adapters together using one composed lexicon", 
       "fa.halfspace.prefix-bi",
       "fa.halfspace.suffix-comparative",
       "fa.halfspace.prefix-ham",
-      "fa.halfspace.prefix-ham-ambiguous"
+      "fa.halfspace.prefix-ham-ambiguous",
+      "fa.halfspace.verbal-suffix"
     ])
   );
   assert.equal(
     applyFixes(input, result.fixes),
-    "می‌شود؛ آنزیم‌ها؛ بی‌توجه؛ بزرگ‌تر؛ هم‌اتاق؛ هم اتاق"
+    "می‌شود؛ آنزیم‌ها؛ بی‌توجه؛ بزرگ‌تر؛ هم‌اتاق؛ هم اتاق؛ خسته‌ام"
   );
   assert.ok(result.diagnostics.some((item) =>
     item.ruleId === "fa.halfspace.prefix-ham-ambiguous" && item.autoFix === null
@@ -47,7 +48,7 @@ test("runs all experimental rule adapters together using one composed lexicon", 
 
 test("the experimental engine exposes a stable registry of eleven rules", () => {
   assert.equal(experimentalRules.length, 11);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 10);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 11);
 });
 
 test("supports a caller-supplied mode and settings without mutating the shared lexicon", () => {
