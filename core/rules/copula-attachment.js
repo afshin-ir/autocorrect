@@ -71,7 +71,7 @@ function finalHeClass(word, context) {
   if (!lexicon || typeof lexicon.lookup !== "function") return null;
   const values = new Set(lexicon.lookup(word)
     .map((entry) => entry.features && entry.features.finalHe)
-    .filter((value) => value === "silent" || value === "pronounced"));
+    .filter((value) => value === "silent" || value === "pronounced" || value === "ambiguous"));
   return values.size === 1 ? [...values][0] : null;
 }
 
@@ -122,7 +122,7 @@ function afterHeOrYeh(word, ending, next, context) {
   if (ending === "ای" && next === "کاش") return null;
   if (ending === "ای" && /^(آخه|اخه)$/u.test(word)) return null;
   if (word.endsWith("ه")) {
-    if (isPronouncedHe(word, context)) return null;
+    if (finalHeClass(word, context) !== "silent") return null;
   } else if (ending === "ای" &&
       typeof context.isVerbForm === "function" &&
       context.isVerbForm(word) && !isKnown(word, context)) {
@@ -270,6 +270,7 @@ const copulaAttachmentRule = Object.freeze({
             (typeof context.isVerbForm === "function" && context.isVerbForm(word))) continue;
         const last = word[word.length - 1];
         if ("آوءأؤئ".includes(last)) continue;
+        if (last === "ه" && finalHeClass(word, context) !== "silent" && finalHeClass(word, context) !== "pronounced") continue;
         const replacement = last === "ه"
           ? (isPronouncedHe(word, context) ? word + ending : word + ZWNJ + ending)
           : last === "ی" ? word + ZWNJ + ending : word + ending;
