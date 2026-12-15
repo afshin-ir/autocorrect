@@ -61,7 +61,7 @@ const ezafeHeRule = Object.freeze({
     EXPLICIT_MARK.lastIndex = 0;
     for (const match of inputText.matchAll(EXPLICIT_MARK)) {
       const word = match[2] + "ه";
-      if (finalHeClass(word, context) !== "silent") continue;
+      if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "silent") continue;
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
       const replacement = match[2] + "ۀ";
@@ -78,7 +78,7 @@ const ezafeHeRule = Object.freeze({
       pattern.lastIndex = 0;
       for (const match of inputText.matchAll(pattern)) {
         const word = match[2];
-        if (finalHeClass(word, context) !== "silent") continue;
+        if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "silent") continue;
         const start = match.index + match[1].length;
         const end = start + match[0].length - match[1].length;
         const replacement = word.slice(0, -1) + "ۀ";
