@@ -6,6 +6,25 @@ const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const { miHalfSpaceRule } = require("../core/rules/halfspace-mi.js");
 
+
+function legacyScan(inputText) {
+  const results = [];
+  const pattern = /(^|[^\p{L}\p{M}\p{N}_])(نمی|می) +([\p{L}\p{M}\u200c]+)$/u;
+
+  for (let end = 1; end <= inputText.length; end += 1) {
+    const prefix = inputText.slice(0, end);
+    const match = pattern.exec(prefix);
+    if (!match) continue;
+
+    const start = match.index + match[1].length;
+    const text = inputText.slice(start, end);
+    const replacement = match[2] + "\u200c" + match[3];
+    if (text !== replacement) results.push({ start, end, text, replacement });
+  }
+
+  return results;
+}
+
 function run(text, mode = "review") {
   const registry = createRuleRegistry([miHalfSpaceRule]);
   return analyzeText(text, { registry, mode });
@@ -91,6 +110,35 @@ test("honors the registry setting when the rule is disabled", () => {
     settings: { "fa.halfspace.mi": false }
   });
   assert.equal(result.diagnostics.length, 0);
+});
+
+
+test("matches the legacy typing detector across a representative corpus", () => {
+  const corpus = [
+    "می شود",
+    "نمی رود.",
+    "امروز می شود بهتر نوشت.",
+    "می شود و نمی رود؛ سپس می نویسد.",
+    "(می شود)، اما نمی رود!",
+    "کلمه‌می شود",
+    "کلمهمی شود",
+    "کلمه_می شود",
+    "می\u00a0شود",
+    "می\nشود",
+    "می‌شود",
+    "😀 می شود"
+  ];
+
+  for (const input of corpus) {
+    const expected = legacyScan(input);
+    const actual = run(input).diagnostics.map((item) => ({
+      start: item.start,
+      end: item.end,
+      text: item.text,
+      replacement: item.replacements[0]
+    }));
+    assert.deepEqual(actual, expected, input);
+  }
 });
 
 test("returns only diagnostics and fix plans; it never mutates the input", () => {
