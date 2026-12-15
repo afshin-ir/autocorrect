@@ -11,7 +11,7 @@ const PRONOUNCED_HE_WORDS = new Set([
   "انبوه", "اندوه", "ستوه", "فقه", "واله", "سپه"
 ]);
 
-function finalHeClass(word, context = {}) {
+function finalHeClass(word, context = {}, options = {}) {
   if (typeof context.finalHeClass === "function") {
     const value = context.finalHeClass(word);
     if (value === "silent" || value === "pronounced" || value === "ambiguous") return value;
@@ -25,6 +25,10 @@ function finalHeClass(word, context = {}) {
   if (values.size > 1) return null;
   if (PRONOUNCED_HE_WORDS.has(word)) return "pronounced";
   if (word.length >= 3 && word.endsWith("اه") && knownWords.has(word)) return "pronounced";
+  if (options.allowKnownSilentFallback && word.endsWith("ه") && word.length >= 2 && knownWords.has(word)) {
+    const before = word[word.length - 2];
+    if (!"اویآ".includes(before)) return "silent";
+  }
   return null;
 }
 
