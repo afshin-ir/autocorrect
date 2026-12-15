@@ -28,6 +28,7 @@ const EZAFE_MARK_PATTERN = new RegExp(
   "gu"
 );
 const NOT_GAN_PLURAL = new Set(["جزیره"]);
+const SPELLED_OUT = /^(?:[-‐–]|\\.?\\s*(?:آی|اند|ای|ام|کلثوم|آر|اس|تی)(?![\\p{L}\\p{M}]))/u;
 const PAST_STEMS = new Set(["رفته", "شده", "کرده", "گفته", "دیده", "مانده", "نوشته", "ساخته", "برده", "آورده", "داده", "خواسته"]);
 
 const SOURCE = Object.freeze({
@@ -79,6 +80,8 @@ const finalHeRule = Object.freeze({
     SUFFIX_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(SUFFIX_PATTERN)) {
       const word = match[2];
+      const rest = inputText.slice(match.index + match[0].length);
+      if (SPELLED_OUT.test(rest)) continue;
       if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "pronounced") continue;
       const start = match.index + match[1].length;
       const end = start + match[2].length + 1 + match[3].length;
