@@ -68,7 +68,7 @@ function analyzeIndefiniteYa(inputText, context = {}) {
 
     const replacement = finalHe === "pronounced"
       ? stem + "ی"
-      : stem + "\\u200cای";
+      : stem + "\u200cای";
     if (range.text === replacement) continue;
 
     diagnostics.push({
@@ -102,7 +102,7 @@ function analyzeAmbiguousIndefiniteYa(inputText, context = {}) {
       ...range,
       severity: "suggestion",
       message: "تلفظ‌های ثبت‌شده برای این واژه دربارهٔ ملفوظ یا غیرملفوظ بودن هاء پایانی یکسان نیستند؛ اصلاح خودکار انجام نمی‌شود.",
-      replacements: [stem + "\\u200cای", stem + "ی"],
+      replacements: [stem + "\u200cای", stem + "ی"],
       autoFix: null,
       source: PRONUNCIATION_SOURCE
     });
