@@ -37,8 +37,13 @@ collect(ENTRY);
 
 const moduleFactories = [...modules.entries()].map(([id, source]) => {
   const key = "/" + id;
+  // JSON modules must assign their parsed object to module.exports; embedding
+  // raw JSON as a function body would be invalid JavaScript.
+  const body = id.endsWith(".json")
+    ? "module.exports = " + source.trim() + ";"
+    : source;
   return JSON.stringify(key) + ": function(module, exports, require) {\n" +
-    source + "\n}";
+    body + "\n}";
 }).join(",\n");
 
 const bundle = `(function (global) {
