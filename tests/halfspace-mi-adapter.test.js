@@ -13,7 +13,7 @@ function legacyScan(inputText) {
 
   for (let end = 1; end <= inputText.length; end += 1) {
     const nextCharacter = inputText.slice(end, end + 1);
-    if (nextCharacter && /[\\p{L}\\p{N}_]/u.test(nextCharacter)) continue;
+    if (nextCharacter && /[\p{L}\p{N}_]/u.test(nextCharacter)) continue;
     const prefix = inputText.slice(0, end);
     const match = pattern.exec(prefix);
     if (!match) continue;
