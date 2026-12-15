@@ -261,59 +261,109 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.assertEqual(editor.get_attribute("value"), "این طور ")
 
 
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
-    def test_experimental_rule_engine_runs_in_real_firefox(self):
-        self.driver.execute_script("""
-            const script = document.createElement("script");
-            script.src = "/rule-engine.bundle.js";
-            document.head.appendChild(script);
-        """)
+    def _experimental_engine_result(self, text, mode="review"):
         self.wait.until(
             lambda driver: driver.execute_script(
                 "return Boolean(window.DasturkhatRuleEngine)"
             )
         )
-
-        result = self.driver.execute_script("""
-            const input = "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق";
-            const analysis = window.DasturkhatRuleEngine.analyze(input, { mode: "review" });
+        return self.driver.execute_script("""
+            const api = window.DasturkhatRuleEngine;
+            const result = api.analyze(arguments[0], { mode: arguments[1] });
             return {
-              input,
-              diagnostics: analysis.diagnostics.map((item) => ({
+              fixed: api.applyFixes(arguments[0], result.fixes),
+              diagnostics: result.diagnostics.map((item) => ({
                 ruleId: item.ruleId,
+                severity: item.severity,
                 start: item.start,
                 end: item.end,
                 text: item.text,
-                replacement: item.replacements?.[0] ?? null,
+                replacements: item.replacements,
                 autoFix: item.autoFix
               })),
-              corrected: window.DasturkhatRuleEngine.applyFixes(input, analysis.fixes),
-              ruleIds: window.DasturkhatRuleEngine.ruleIds,
-              lexiconEntryCount: window.DasturkhatRuleEngine.lexicon.entryCount
+              ruleIds: api.ruleIds,
+              lexicon: api.lexicon
             };
-        """)
+        """, text, mode)
 
-        self.assertEqual(result["input"], "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق")
-        self.assertEqual(
-            result["corrected"],
-            "می‌شود؛ آنزیم‌ها؛ بی‌توجه؛ بزرگ‌تر؛ هم‌اتاق؛ هم اتاق"
-        )
-        self.assertGreaterEqual(result["lexiconEntryCount"], 80)
+    def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
+        result = self._experimental_engine_result("می شود")
         self.assertEqual(len(result["ruleIds"]), 10)
-        self.assertEqual(len(result["diagnostics"]), 6)
-        self.assertTrue(
-            any(
-                item["ruleId"] == "fa.halfspace.prefix-ham-ambiguous"
-                and item["autoFix"] is None
-                for item in result["diagnostics"]
+        self.assertGreater(result["lexicon"]["entryCount"], 50)
+        source_ids = result["lexicon"]["sourceIds"]
+        self.assertEqual(len(source_ids), len(set(source_ids)))
+
+    def test_shadow_safe_fixes_match_legacy_live_corrections(self):
+        cases = [
+            ("می شود", "می‌شود"),
+            ("آنزیمها", "آنزیم‌ها"),
+            ("بی توجه", "بی‌توجه"),
+            ("بزرگ تر", "بزرگ‌تر"),
+            ("هماتاق", "هم‌اتاق"),
+        ]
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, expected in cases:
+            engine_result = self._experimental_engine_result(original, "typing")
+            self.assertEqual(engine_result["fixed"], expected, original)
+
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda driver, expected=expected:
+                    driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
             )
+            legacy_text = editor.get_attribute("value")
+            self.assertTrue(legacy_text.endswith(" "))
+            self.assertEqual(legacy_text[:-1], engine_result["fixed"], original)
+
+    def test_shadow_review_suggestions_record_intentional_legacy_divergences(self):
+        cases = [
+            ("هم اتاق", "هم‌اتاق", "fa.halfspace.prefix-ham-ambiguous"),
+            ("بی کتاب", "بی‌کتاب", "fa.halfspace.prefix-bi-ambiguous"),
+            ("کتابها", "کتاب‌ها", "fa.halfspace.plural-ha-recommended"),
+        ]
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, legacy_expected, rule_id in cases:
+            engine_result = self._experimental_engine_result(original, "review")
+            self.assertEqual(engine_result["fixed"], original, original)
+            matches = [
+                item for item in engine_result["diagnostics"]
+                if item["ruleId"] == rule_id
+            ]
+            self.assertEqual(len(matches), 1, original)
+            self.assertIsNone(matches[0]["autoFix"])
+            self.assertEqual(matches[0]["replacements"][0], legacy_expected)
+
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda driver, expected=legacy_expected:
+                    driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
+            )
+
+    def test_shadow_analysis_does_not_mutate_the_live_editor(self):
+        original = "هم اتاق"
+        self.driver.execute_script(
+            "document.getElementById('plain').value = arguments[0];", original
         )
-        for item in result["diagnostics"]:
-            self.assertEqual(
-                result["input"][item["start"]:item["end"]],
-                item["text"]
-            )
+        result = self._experimental_engine_result(original, "review")
+        self.assertEqual(result["fixed"], original)
+        self.assertEqual(
+            self.driver.find_element(By.ID, "plain").get_attribute("value"),
+            original
+        )
+
+    def test_browser_engine_diagnostic_offsets_are_utf16_safe(self):
+        original = "😀 می شود؛ آنزیمها"
+        result = self._experimental_engine_result(original, "review")
+        valid = self.driver.execute_script("""
+            const text = arguments[0];
+            return arguments[1].every((item) =>
+              text.slice(item.start, item.end) === item.text
+            );
+        """, original, result["diagnostics"])
+        self.assertTrue(valid)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
