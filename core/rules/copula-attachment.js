@@ -41,6 +41,18 @@ const SOURCE_INDEFINITE = Object.freeze({
   locator: "ص ۴۶، جدول «یای نکره و مصدری و نسبت»",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
+const SOURCE_TIHU_PRONUNCIATION = Object.freeze({
+  title: "دستور خط فارسی (ویراست جدید)؛ همراه با دادهٔ تلفظ Tihu",
+  publisher: "فرهنگستان زبان و ادب فارسی؛ Tihu NLP",
+  locator: "ص ۴۶؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
+  url: SOURCE_INDEFINITE.url,
+  pronunciationSource: Object.freeze({
+    title: "Tihu Persia Dictionary",
+    publisher: "Tihu NLP",
+    license: "GPL-3.0-or-later",
+    url: "https://github.com/tihu-nlp/tihudict/blob/614c2826241c9494793c6645a0917ccf9ea8fa35/tihu.demo.dict"
+  })
+});
 
 const HAMZA_WORDS = new Set(["لوئی", "سوئی", "استثنائی", "اسرائیل", "میکائیل", "عزرائیل", "جبرئیل"]);
 const FINAL_HAMZA = new Set([
@@ -90,6 +102,15 @@ function sourceOf(ending) {
   return ending === "ات" || ending === "اش" || POSSESSIVE_PLURAL.has(ending)
     ? SOURCE_POSSESSIVE
     : SOURCE_COPULA;
+}
+
+function sourceFor(word, context, fallback) {
+  const lexicon = context.lexicon;
+  if (!lexicon || typeof lexicon.lookup !== "function") return fallback;
+  const fromTihu = lexicon.lookup(word).some((entry) =>
+    entry.sourceId === "tihu-persian-pronunciation-dictionary"
+  );
+  return fromTihu ? SOURCE_TIHU_PRONUNCIATION : fallback;
 }
 
 function makeDiagnostic(inputText, start, end, replacement, message, source, options = {}) {
@@ -198,7 +219,10 @@ const copulaAttachmentRule = Object.freeze({
       }
 
       if (!replacement) continue;
-      const source = sourceOf(ending);
+      const fallbackSource = word.endsWith("ه") && ending === "ای"
+        ? SOURCE_INDEFINITE
+        : sourceOf(ending);
+      const source = sourceFor(word, context, fallbackSource);
       const isAmbiguousShan = ending === "شان" && last !== "ه" && last !== "ی";
       pushFix(
         diagnostics, inputText, start, end, replacement,
@@ -234,7 +258,7 @@ const copulaAttachmentRule = Object.freeze({
       pushFix(
         diagnostics, inputText, start, end, word + ZWNJ + "ای",
         "یای نکره پس از «ه» غیرملفوظ یا «ی» به صورت «ای» و با نیم‌فاصله نوشته می‌شود.",
-        SOURCE_INDEFINITE
+        sourceFor(word, context, SOURCE_INDEFINITE)
       );
     }
 
@@ -279,7 +303,7 @@ const copulaAttachmentRule = Object.freeze({
         pushFix(
           diagnostics, inputText, start, end, replacement,
           "ضمیر محاوره‌ای در بافت گفتاری به واژهٔ پیشین می‌پیوندد.",
-          SOURCE_POSSESSIVE,
+          sourceFor(word, context, SOURCE_POSSESSIVE),
           { severity: "suggestion", autoFix: false }
         );
       }
