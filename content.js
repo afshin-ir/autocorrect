@@ -653,12 +653,16 @@
     const caret = input.selectionStart;
     const correction = findCorrection(input.value.slice(0, caret));
     if (!correction) return;
-    input.setRangeText(correction.replace, correction.start, correction.end, "end");
-    input.dispatchEvent(new InputEvent("input", {
-      bubbles: true,
-      inputType: "insertReplacementText",
-      data: correction.replace
-    }));
+    input.setSelectionRange(correction.start, correction.end);
+    const inserted = document.execCommand("insertText", false, correction.replace);
+    if (!inserted) {
+      input.setRangeText(correction.replace, correction.start, correction.end, "end");
+      input.dispatchEvent(new InputEvent("input", {
+        bubbles: true,
+        inputType: "insertReplacementText",
+        data: correction.replace
+      }));
+    }
   }
 
   function replaceInEditable(target) {
@@ -683,18 +687,23 @@
     const replacementRange = document.createRange();
     replacementRange.setStart(startPoint.node, startPoint.offset);
     replacementRange.setEnd(selection.anchorNode, selection.anchorOffset);
-    replacementRange.deleteContents();
-    const inserted = document.createTextNode(correction.replace);
-    replacementRange.insertNode(inserted);
-    replacementRange.setStartAfter(inserted);
-    replacementRange.collapse(true);
     selection.removeAllRanges();
     selection.addRange(replacementRange);
-    editor.dispatchEvent(new InputEvent("input", {
-      bubbles: true,
-      inputType: "insertReplacementText",
-      data: correction.replace
-    }));
+    const inserted = document.execCommand("insertText", false, correction.replace);
+    if (!inserted) {
+      replacementRange.deleteContents();
+      const textNode = document.createTextNode(correction.replace);
+      replacementRange.insertNode(textNode);
+      replacementRange.setStartAfter(textNode);
+      replacementRange.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(replacementRange);
+      editor.dispatchEvent(new InputEvent("input", {
+        bubbles: true,
+        inputType: "insertReplacementText",
+        data: correction.replace
+      }));
+    }
   }
 
   function pointAtTextOffset(root, offset) {
