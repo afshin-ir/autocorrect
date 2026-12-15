@@ -124,6 +124,17 @@ test("corrects the known indefinite-y variants after silent heh", () => {
   assert.equal(result.diagnostics.length, 4);
 });
 
+
+test("keeps optional hamza-mediated forms as non-automatic suggestions", () => {
+  const result = run("دانشجوئی و سوئی");
+  const suggestions = result.diagnostics;
+  assert.equal(suggestions.length, 1);
+  assert.equal(suggestions[0].severity, "suggestion");
+  assert.equal(suggestions[0].autoFix, null);
+  assert.deepEqual(suggestions[0].replacements, ["دانشجویی"]);
+  assert.equal(result.fixes.length, 0);
+});
+
 test("keeps the ambiguous «شان» after a consonant as a suggestion", () => {
   const result = run("کتاب شان");
   assert.equal(result.diagnostics.length, 1);
