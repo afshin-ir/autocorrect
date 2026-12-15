@@ -83,10 +83,10 @@ test("held-out manually labeled ezafe contexts: threshold and calibration report
   const modelData = require("../core/data/ezafe-model.json");
   const rows = ["hand-labels.jsonl", "hand-labels-blog.jsonl"].flatMap(file =>
     readJsonl(file).map(item => {
-      const tokens = item.context.trim().split(/\\s+/);
+      const tokens = item.context.trim().split(" ").filter(Boolean);
       const index = tokens.findIndex(token => token.includes("[") && token.includes("]"));
       assert.ok(index >= 0, `missing bracketed token in ${item.context}`);
-      tokens[index] = tokens[index].replace(/^\\[/, "").replace(/\\]$/, "");
+      tokens[index] = tokens[index].slice(tokens[index].indexOf("[") + 1, tokens[index].indexOf("]"));
       const features = extractFeatures(tokens, index, tagger);
       return {
         z: features.reduce((sum, feature) => sum + Number(modelData.weights[feature] || 0), 0),
