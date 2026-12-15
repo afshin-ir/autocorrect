@@ -157,8 +157,8 @@ test("does not change vocative «ای» after a consonant or «ای کاش»", (
   assert.equal(applyFixes(input, result.fixes), "گفت ای خدا؛ ای کاش خانه‌ای می‌خرید");
 });
 
-test("does not join suffixes to function words or unknown stems", () => {
-  const input = "این ام، کلبه ام، قژقژ ام";
+test("does not join suffixes to function words, verb forms or unknown stems", () => {
+  const input = "این ام، گفت ام، کلبه ام، قژقژ ام";
   assert.equal(run(input).diagnostics.length, 0);
 });
 
