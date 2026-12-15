@@ -45,6 +45,19 @@ function sourceFor(stem, context) {
   return SOURCE;
 }
 
+function isPartOfLexicalizedGiyPhrase(inputText, match, context) {
+  const lexicon = getLexicon(context);
+  if (!lexicon || typeof lexicon.list !== "function") return false;
+  const start = match.index + match[1].length;
+  return lexicon.list().some((entry) => {
+    if (!Object.prototype.hasOwnProperty.call(entry.features, "suffixGiyReplacement")) return false;
+    if (!inputText.startsWith(entry.form, start)) return false;
+    const end = start + entry.form.length;
+    const next = inputText[end];
+    return next === undefined || !/[\\p{L}\\p{M}\\p{N}_]/u.test(next);
+  });
+}
+
 function makeDiagnostic(inputText, match, replacement, source = SOURCE, message) {
   const start = match.index + match[1].length;
   const end = match.index + match[0].length;
@@ -98,6 +111,7 @@ const prefixBiRule = Object.freeze({
     }
 
     for (const match of collectMatches(inputText, SPACED_PATTERN)) {
+      if (isPartOfLexicalizedGiyPhrase(inputText, match, context)) continue;
       const stem = match[2];
       if (hasFeature(stem, "biLexicalized", context)) {
         add(match, "بی" + stem, sourceFor(stem, context), "این واژه به‌صورت پیوسته نوشته می‌شود.");
@@ -143,6 +157,7 @@ const ambiguousPrefixBiRule = Object.freeze({
       end: match.index + match[0].length
     }));
     for (const match of collectMatches(inputText, SPACED_PATTERN)) {
+      if (isPartOfLexicalizedGiyPhrase(inputText, match, context)) continue;
       const start = match.index + match[1].length;
       const end = match.index + match[0].length;
       if (specialRanges.some((range) => overlaps({ start, end }, range))) continue;
