@@ -393,7 +393,7 @@
     }
 
     if (halfSpaceSettings.suffix) {
-      if (/\u200c(?:ایم|ای|ام|اید|اند)$/u.test(text)) return null;
+      if (/\u200c(?:ایم|ام|اید|اند)$/u.test(text)) return null;
 
       const spacedSuffixMatch = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+ه) +(ایم|ای|ام|اید|اند)$/u.exec(text);
       if (spacedSuffixMatch) {
