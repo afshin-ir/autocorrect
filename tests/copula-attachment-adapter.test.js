@@ -113,7 +113,7 @@ test("does not change vocative «ای» after a consonant or «ای کاش»", (
 });
 
 test("does not join suffixes to function words or unknown stems", () => {
-  const input = "این ام، کلبه ام، کتاب ام";
+  const input = "این ام، کلبه ام، ناآشنا ام";
   assert.equal(run(input).diagnostics.length, 0);
 });
 
