@@ -138,7 +138,14 @@ const ambiguousPrefixBiRule = Object.freeze({
   modes: Object.freeze(["review"]),
   analyze(inputText, context = {}) {
     const diagnostics = [];
+    const specialRanges = collectMatches(inputText, CHON_PATTERN).map((match) => ({
+      start: match.index + match[1].length,
+      end: match.index + match[0].length
+    }));
     for (const match of collectMatches(inputText, SPACED_PATTERN)) {
+      const start = match.index + match[1].length;
+      const end = match.index + match[0].length;
+      if (specialRanges.some((range) => overlaps({ start, end }, range))) continue;
       const stem = match[2];
       if (hasFeature(stem, "biLexicalized", context) ||
           hasFeature(stem, "biPrefix", context) ||
