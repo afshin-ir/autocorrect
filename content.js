@@ -638,14 +638,7 @@
     }
     if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
     const target = event.target;
-
-    // Let the browser insert a space as its own native editing operation.
-    // Correct the preceding word only after that insertion, so Undo reverses
-    // the correction while preserving the delimiter and the caret position.
-    if (event.key === " ") {
-      setTimeout(() => replaceAfterSpace(target), 0);
-      return;
-    }
+    if (event.key === " ") return; // Space is handled after the native input event.
 
     if (!(target instanceof HTMLElement) || target.isContentEditable) {
       replaceInEditable(target, event);
@@ -660,6 +653,19 @@
       if (!["text", "search", "tel"].includes(type)) return;
       replaceInInput(target, event);
     }
+  }
+
+  function onInput(event) {
+    // React to the browser's completed native insertion, not keydown timing.
+    // Some editors update their DOM/selection after the keydown task; the
+    // input event guarantees that the delimiter has actually been inserted.
+    if (autocorrectPaused || event.isComposing ||
+        event.inputType !== "insertText" ||
+        (event.data !== " " && event.data !== "\u00a0")) return;
+
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    setTimeout(() => replaceAfterSpace(target), 0);
   }
 
   function restoreCaretAfterUndo(target) {
@@ -881,5 +887,6 @@
   }
 
   document.addEventListener("keydown", onKeydown, true);
+  document.addEventListener("input", onInput, true);
 })();
 

@@ -1,5 +1,6 @@
 import os
 import threading
+import time
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -160,6 +161,37 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.wait.until(lambda d: self._text("editable", d) == "این طور ")
         editor.send_keys(Keys.CONTROL, Keys.SHIFT, "z")
         self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
+
+
+    def test_single_space_correction_survives_a_long_pause_in_input(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.click()
+        editor.send_keys("می شود", Keys.SPACE)
+        time.sleep(1)
+        self.assertEqual(editor.get_attribute("value"), "می‌شود ")
+
+    def test_single_space_correction_survives_a_long_pause_in_textarea(self):
+        editor = self.driver.find_element(By.ID, "multiline")
+        editor.click()
+        editor.send_keys("می شود", Keys.SPACE)
+        time.sleep(1)
+        self.assertEqual(editor.get_attribute("value"), "می‌شود ")
+
+    def test_single_space_correction_survives_a_long_pause_in_contenteditable(self):
+        editor = self.driver.find_element(By.ID, "editable")
+        editor.click()
+        editor.send_keys("می شود", Keys.SPACE)
+        time.sleep(1)
+        self.assertEqual(self._text("editable", self.driver), "می‌شود ")
+
+    def test_second_space_is_not_required_for_correction(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.click()
+        editor.send_keys("می شود", Keys.SPACE)
+        time.sleep(1)
+        self.assertEqual(editor.get_attribute("value"), "می‌شود ")
+        editor.send_keys(Keys.SPACE)
+        self.assertEqual(editor.get_attribute("value"), "می‌شود  ")
 
     def test_mi_prefix_space_undo_restores_original_text_in_plain_input(self):
         editor = self.driver.find_element(By.ID, "plain")
