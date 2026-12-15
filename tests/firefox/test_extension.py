@@ -24,7 +24,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 class DasturkhatFirefoxTests(unittest.TestCase):
     @staticmethod
     def _text(element_id, driver):
-        return driver.find_element(By.ID, element_id).get_attribute("textContent").replace("\\u00a0", " ")
+        return driver.find_element(By.ID, element_id).get_attribute("textContent").replace(chr(160), " ")
 
     @classmethod
     def setUpClass(cls):
@@ -80,18 +80,18 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor = self.driver.find_element(By.ID, "multinode")
         editor.click()
         editor.send_keys(Keys.END, Keys.SPACE)
-        self.wait.until(lambda d: d.find_element(By.ID, "multinode").text == "این‌طور ")
+        self.wait.until(lambda d: self._text("multinode", d) == "این‌طور ")
         self.assertEqual(self._text("multinode", self.driver), "این‌طور ")
 
     def test_undo_and_redo_restore_original_and_corrected_text(self):
         editor = self.driver.find_element(By.ID, "editable")
         editor.click()
         editor.send_keys("این طور", Keys.SPACE)
-        self.wait.until(lambda d: d.find_element(By.ID, "editable").get_attribute("textContent") == "این‌طور ")
+        self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: d.find_element(By.ID, "editable").get_attribute("textContent") == "این طور")
+        self.wait.until(lambda d: self._text("editable", d) == "این طور")
         editor.send_keys(Keys.CONTROL, Keys.SHIFT, "z")
-        self.wait.until(lambda d: d.find_element(By.ID, "editable").text == "این‌طور ")
+        self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
 
 
 if __name__ == "__main__":
