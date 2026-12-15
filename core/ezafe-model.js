@@ -21,7 +21,7 @@ const HAMZA_ABOVE = "\u0654";
 const MARKS = /[\u064b-\u0653\u0655-\u065f\u0670]/g;
 const TOKEN = new RegExp(
   "[ء-غف-ئً-ٰٟٱ-ۓەۀیکگپچژ" + ZWNJ + "]+|[0-9۰-۹]+|[A-Za-z]+|\\S",
-  "g"
+  "gu"
 );
 const WORD = new RegExp("^[ء-غف-يٱ-ۓەیکگپچژ" + ZWNJ + "]+$");
 
@@ -270,8 +270,7 @@ function createEzafeModel(config = {}) {
   const notEzafe = config.notEzafe ? new Set(config.notEzafe) : NOT_EZAFE;
 
   function candidates(text, options = {}) {
-    const normalized = normalize(text);
-    const raw = tokenize(normalized);
+    const raw = tokenize(text);
     const folded = foldTokens(raw);
     const includeMarked = Boolean(options.includeMarked);
     const result = [];
