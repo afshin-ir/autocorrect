@@ -16,8 +16,8 @@ const sources = Object.freeze([
     title: "فرهنگ املایی خط فارسی بر اساس دستور خط فارسی",
     license: "Copyrighted reference; only short exception forms and factual orthographic classifications are independently encoded",
     url: "https://afshin-ir.github.io/emla/dictionary.html",
-    version: "۱۳۹۴",
-    attribution: "علی‌اشرف صادقی و زهرا زندی‌مقدم؛ فرهنگستان زبان و ادب فارسی"
+    version: "۱۳۹۲",
+    attribution: "علی‌اشرف صادقی و زهرا زندی‌مقدم؛ فرهنگستان زبان و ادب فارسی. فرادادهٔ واژه‌نامهٔ دیجیتال Emla منشأ داده را «فرهنگ املایی خط فارسی، ۱۳۹۲» اعلام می‌کند."
   },
   {
     id: "legacy-project-rule",
