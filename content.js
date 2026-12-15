@@ -638,6 +638,7 @@
     }
     if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
     const target = event.target;
+    if (event.key === " ") return; // Space is handled after the native input event.
 
     if (!(target instanceof HTMLElement) || target.isContentEditable) {
       replaceInEditable(target, event);
