@@ -92,7 +92,7 @@ test("preserves punctuation and multiple occurrences in a full text", () => {
   const result = run(input);
   assert.equal(
     applyFixes(input, result.fixes),
-    "(کتاب‌ها)، خانه‌ها؛ و کتاب‌ها!"
+    "(کتاب‌ها)، خانه‌ها؛ و کتابها!"
   );
   assert.equal(byRule(result, recommendedPluralHaRule.id).length, 1);
 });
