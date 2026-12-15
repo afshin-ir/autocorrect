@@ -6,6 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from selenium import webdriver
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.firefox.options import Options
@@ -55,15 +56,38 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.wait.until(lambda d: d.find_element(By.ID, "plain"))
         time.sleep(1)  # allow the content script to load rules and local settings
 
+    def _diagnostic_state(self, element_id):
+        return self.driver.execute_script("""
+            const element = document.getElementById(arguments[0]);
+            const selection = window.getSelection();
+            return {
+              activeElement: document.activeElement?.id || document.activeElement?.tagName,
+              innerHTML: element?.innerHTML ?? null,
+              textContent: element?.textContent ?? null,
+              isContentEditable: element?.isContentEditable ?? null,
+              selectionCollapsed: selection?.isCollapsed ?? null,
+              anchorNode: selection?.anchorNode?.nodeName ?? null,
+              anchorNodeValue: selection?.anchorNode?.nodeValue ?? null,
+              anchorOffset: selection?.anchorOffset ?? null,
+              events: window.__dasturkhatKeyEvents || []
+            };
+        """, element_id)
+
     def _type_and_wait_for_correction(self, element_id):
         element = self.driver.find_element(By.ID, element_id)
         element.click()
         element.send_keys("این طور", Keys.SPACE)
-        self.wait.until(
-            lambda d: d.find_element(By.ID, element_id).get_attribute("value") == "این‌طور "
-            if element_id != "editable" and element_id != "multinode"
-            else self._text(element_id, d) == "این‌طور "
-        )
+        try:
+            self.wait.until(
+                lambda d: d.find_element(By.ID, element_id).get_attribute("value") == "این‌طور "
+                if element_id != "editable" and element_id != "multinode"
+                else self._text(element_id, d) == "این‌طور "
+            )
+        except TimeoutException as error:
+            self.fail(
+                f"Firefox did not correct {element_id}. "
+                f"Browser state: {self._diagnostic_state(element_id)!r}"
+            )
         return element
 
     def test_text_input_is_corrected_in_real_firefox(self):
@@ -82,7 +106,13 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor = self.driver.find_element(By.ID, "multinode")
         editor.click()
         editor.send_keys(Keys.END, Keys.SPACE)
-        self.wait.until(lambda d: self._text("multinode", d) == "این‌طور ")
+        try:
+            self.wait.until(lambda d: self._text("multinode", d) == "این‌طور ")
+        except TimeoutException:
+            self.fail(
+                "Firefox did not correct the multi-node editor. "
+                f"Browser state: {self._diagnostic_state('multinode')!r}"
+            )
         self.assertEqual(self._text("multinode", self.driver), "این‌طور ")
 
     def test_undo_and_redo_restore_original_and_corrected_text(self):
