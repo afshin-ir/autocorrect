@@ -10,7 +10,8 @@ const { prefixBiRules } = require("./rules/prefix-bi.js");
 const { suffixComparativeRules } = require("./rules/suffix-comparative.js");
 const { prefixHamRules } = require("./rules/prefix-ham.js");
 const { verbalSuffixRule } = require("./rules/verbal-suffix.js");
-const { indefiniteYaAfterHehRule } = require("./rules/indefinite-ya.js");
+const { indefiniteYaRules } = require("./rules/indefinite-ya.js");
+const { suffixGiyRule } = require("./rules/suffix-giy.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
@@ -19,7 +20,8 @@ const experimentalRules = Object.freeze([
   ...suffixComparativeRules,
   ...prefixHamRules,
   verbalSuffixRule,
-  indefiniteYaAfterHehRule
+  ...indefiniteYaRules,
+  suffixGiyRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
