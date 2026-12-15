@@ -14,6 +14,8 @@
  * lexical knowledge. Spoken-register detection is deliberately opt-in.
  */
 
+const { knownWords } = require("../data/known-words.js");
+
 const ZWNJ = "\u200c";
 const LETTER = /[\p{L}\p{M}]/u;
 const TOKEN_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+) +(ایم|اید|اند|ام|ای|ات|اش|مان|تان|شان)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
@@ -70,8 +72,16 @@ const LONG_VOWELS = new Set(["ا", "و", "ی", "آ"]);
 function isKnown(word, context) {
   if (typeof context.isKnown === "function" && context.isKnown(word)) return true;
   const lexicon = context.lexicon;
-  if (!lexicon || typeof lexicon.has !== "function") return false;
-  return lexicon.has(word) || (word.endsWith("ی") && lexicon.has(word.slice(0, -1)));
+  if (lexicon && typeof lexicon.has === "function" &&
+      (lexicon.has(word) || (word.endsWith("ی") && lexicon.has(word.slice(0, -1))))) {
+    return true;
+  }
+  const compact = word.replace(/\u200c+/gu, "");
+  const forms = [word, compact];
+  if (word.endsWith("ی")) {
+    forms.push(word.slice(0, -1), compact.endsWith("ی") ? compact.slice(0, -1) : compact);
+  }
+  return forms.some((form) => knownWords.has(form));
 }
 
 function finalHeClass(word, context) {
