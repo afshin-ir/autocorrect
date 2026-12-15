@@ -300,6 +300,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("بی توجه", "بی‌توجه"),
             ("بزرگ تر", "بزرگ‌تر"),
             ("هماتاق", "هم‌اتاق"),
+            ("خسته ام", "خسته‌ام"),
         ]
         editor = self.driver.find_element(By.ID, "plain")
         for original, expected in cases:
