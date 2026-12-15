@@ -4,11 +4,184 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
 const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
-const start = source.indexOf("  function isDelimiter(event) {");
-const end = source.indexOf("\n  document.addEventListener(\"keydown\", onKeydown, true);", start);
-assert.notEqual(start, -1, "event handlers must exist in content.js");
-assert.notEqual(end, -1, "event handlers must have a clear end boundary");
-const productionHandlers = source.slice(start, end);
+function extractBetween(startMarker, endMarker) {
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, "missing handler: " + startMarker);
+  const end = source.indexOf(endMarker, start);
+  assert.notEqual(end, -1, "missing handler boundary: " + endMarker);
+  return source.slice(start, end);
+}
+
+const productionHandlers = [
+  extractBetween("  function isDelimiter(event) {", "\\n\\n  const pauseStorageKey"),
+  extractBetween("  function onKeydown(event) {", "\\n\\n  function replaceInInput"),
+  extractBetween("  function replaceInInput(input) {", "\\n\\n  function replaceInEditable"),
+  extractBetween("  function replaceInEditable(target) {", "\\n\\n  function pointAtTextOffset"),
+  extractBetween("  function pointAtTextOffset(root, offset) {", "\\n  document.addEventListener")
+].join("\\n\\n");
+
+class FakeHTMLElement {
+  constructor() {
+    this.isContentEditable = false;
+    this.isConnected = true;
+    this.disabled = false;
+    this.readOnly = false;
+    this.events = [];
+  }
+  dispatchEvent(event) {
+    this.events.push(event);
+    return true;
+  }
+}
+
+class FakeInputEvent {
+  constructor(type, init = {}) {
+    this.type = type;
+    Object.assign(this, init);
+  }
+}
+
+class FakeInput extends FakeHTMLElement {
+  constructor(value, type = "text", caret = value.length) {
+    super();
+    this.value = value;
+    this.type = type;
+    this.selectionStart = caret;
+    this.selectionEnd = caret;
+  }
+  setRangeText(replacement, start, end, selectionMode) {
+    this.value = this.value.slice(0, start) + replacement + this.value.slice(end);
+    const caret = start + replacement.length;
+    if (selectionMode === "end") {
+      this.selectionStart = caret;
+      this.selectionEnd = caret;
+    }
+  }
+}
+
+class FakeTextArea extends FakeInput {}
+
+class FakeTextNode {
+  constructor(value) {
+    this.nodeValue = value;
+  }
+}
+
+class FakeRange {
+  constructor() {
+    this.startContainer = null;
+    this.startOffset = 0;
+    this.endContainer = null;
+    this.endOffset = 0;
+    this.isCollapsed = false;
+  }
+  selectNodeContents(root) {
+    this.root = root;
+    this.startContainer = root.textNode;
+    this.startOffset = 0;
+    this.endContainer = root.textNode;
+    this.endOffset = root.textNode.nodeValue.length;
+  }
+  setEnd(node, offset) {
+    this.endContainer = node;
+    this.endOffset = offset;
+  }
+  setStart(node, offset) {
+    this.startContainer = node;
+    this.startOffset = offset;
+  }
+  toString() {
+    if (this.startContainer === this.endContainer) {
+      return this.startContainer.nodeValue.slice(this.startOffset, this.endOffset);
+    }
+    return "";
+  }
+  deleteContents() {
+    if (this.startContainer !== this.endContainer) throw new Error("multi-node range not supported by this focused fixture");
+    const node = this.startContainer;
+    node.nodeValue = node.nodeValue.slice(0, this.startOffset) + node.nodeValue.slice(this.endOffset);
+    this.endOffset = this.startOffset;
+  }
+  insertNode(node) {
+    const target = this.startContainer;
+    target.nodeValue = target.nodeValue.slice(0, this.startOffset) +
+      node.nodeValue + target.nodeValue.slice(this.startOffset);
+    this.insertedLength = node.nodeValue.length;
+  }
+  setStartAfter() {
+    this.startOffset += this.insertedLength || 0;
+  }
+  collapse(toStart) {
+    this.isCollapsed = true;
+    if (toStart) this.endOffset = this.startOffset;
+    else this.endOffset = this.startOffset;
+  }
+}
+
+class FakeEditor extends FakeHTMLElement {
+  constructor(value) {
+    super();
+    this.isContentEditable = true;
+    this.textNode = new FakeTextNode(value);
+  }
+  contains(node) {
+    return node === this.textNode;
+  }
+  closest() {
+    return this;
+  }
+  dispatchEvent(event) {
+    this.events.push(event);
+    return true;
+  }
+}
+
+function createHarness(options = {}) {
+  const selection = options.selection || { isCollapsed: true, anchorNode: null, anchorOffset: 0 };
+  const document = {
+    getSelection: () => selection,
+    createRange: () => new FakeRange(),
+    createTreeWalker: (root) => {
+      let visited = false;
+      return {
+        nextNode() {
+          if (visited) return null;
+          visited = true;
+          return root.textNode || null;
+        }
+      };
+    }
+  };
+  const findCorrection = (text) => {
+    const trigger = options.trigger || "اشتباه";
+    if (!text.endsWith(trigger)) return null;
+    return {
+      start: text.length - trigger.length,
+      end: text.length,
+      replace: options.replacement || "درست"
+    };
+  };
+  const generated = `let autocorrectPaused = initialPaused;\nlet rulesReady = initialRulesReady;\nlet halfSpaceSettingsReady = initialSettingsReady;\n${productionHandlers}\nreturn { onKeydown, replaceInInput, replaceInEditable, pointAtTextOffset };`const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+
+const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
+function extractBetween(startMarker, endMarker) {
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, "missing handler: " + startMarker);
+  const end = source.indexOf(endMarker, start);
+  assert.notEqual(end, -1, "missing handler boundary: " + endMarker);
+  return source.slice(start, end);
+}
+
+const productionHandlers = [
+  extractBetween("  function isDelimiter(event) {", "\\n\\n  const pauseStorageKey"),
+  extractBetween("  function onKeydown(event) {", "\\n\\n  function replaceInInput"),
+  extractBetween("  function replaceInInput(input) {", "\\n\\n  function replaceInEditable"),
+  extractBetween("  function replaceInEditable(target) {", "\\n\\n  function pointAtTextOffset"),
+  extractBetween("  function pointAtTextOffset(root, offset) {", "\\n  document.addEventListener")
+].join("\\n\\n");
 
 class FakeHTMLElement {
   constructor() {
