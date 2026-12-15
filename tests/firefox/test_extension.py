@@ -167,8 +167,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys("می شود", Keys.SPACE)
         self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "می‌شود ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "می شود")
-        self.assertEqual(editor.get_attribute("value"), "می شود")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "می شود ")
+        self.assertEqual(editor.get_attribute("value"), "می شود ")
 
     def test_mi_prefix_space_undo_restores_original_text_in_textarea(self):
         editor = self.driver.find_element(By.ID, "multiline")
@@ -176,8 +176,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys("می شود", Keys.SPACE)
         self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "می‌شود ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "می شود")
-        self.assertEqual(editor.get_attribute("value"), "می شود")
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "می شود ")
+        self.assertEqual(editor.get_attribute("value"), "می شود ")
 
     def test_mi_prefix_space_undo_restores_original_text_in_contenteditable(self):
         editor = self.driver.find_element(By.ID, "editable")
@@ -185,8 +185,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys("می شود", Keys.SPACE)
         self.wait.until(lambda d: self._text("editable", d) == "می‌شود ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: self._text("editable", d) == "می شود")
-        self.assertEqual(self._text("editable", self.driver), "می شود")
+        self.wait.until(lambda d: self._text("editable", d) == "می شود ")
+        self.assertEqual(self._text("editable", self.driver), "می شود ")
 
     def test_space_undo_restores_original_text_in_plain_input(self):
         editor = self.driver.find_element(By.ID, "plain")
