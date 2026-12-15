@@ -28,7 +28,7 @@ const EZAFE_MARK_PATTERN = new RegExp(
   "gu"
 );
 const NOT_GAN_PLURAL = new Set(["جزیره"]);
-const SPELLED_OUT = /^(?:[-‐–]|\\.?\\s*(?:آی|اند|ای|ام|کلثوم|آر|اس|تی)(?![\\p{L}\\p{M}]))/u;
+const SPELLED_OUT = /^(?:[-‐–]|\.?\s*(?:آی|اند|ای|ام|کلثوم|آر|اس|تی)(?![\p{L}\p{M}]))/u;
 const PAST_STEMS = new Set(["رفته", "شده", "کرده", "گفته", "دیده", "مانده", "نوشته", "ساخته", "برده", "آورده", "داده", "خواسته"]);
 
 const SOURCE = Object.freeze({
