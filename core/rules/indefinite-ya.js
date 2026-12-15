@@ -22,7 +22,7 @@ const PRONUNCIATION_SOURCE = Object.freeze({
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const WORD = "[\\p{L}\\p{M}\\u200c]+";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
-const SPACED_YA_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ") +ای" + END);
+const SPACED_YA_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ") +ای" + END, "gu");
 
 function getLexicon(context) {
   const lexicon = context && context.lexicon;
