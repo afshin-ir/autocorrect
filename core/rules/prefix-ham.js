@@ -3,7 +3,7 @@
 const SOURCE = Object.freeze({
   title: "دستور خط فارسی (ویرایش جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۳۹، بخش پیشوند «هم»",
+  locator: "ص ۴۰، بخش پیشوند «هم»",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 
