@@ -51,3 +51,14 @@ The word list is used only as a conservative known-word gate for the Vajban-deri
 - Required Notice: `Required Notice: Copyright (c) 2026 Navid Berahmand (https://berahmand.com)`
 
 The module adapts tokenization, silent-heh candidate detection, contextual feature extraction, written/spoken verb tagging, and logistic scoring. Its weights are injected by the caller; no Vajban model weights, training corpus, or blog/forum data are included. The code remains separately licensed under PolyForm Noncommercial 1.0.0 and is not relicensed under this repository's MPL-2.0 license. The required notice and license URL are preserved in `licenses/vajban/LICENSE`.
+
+\n## Vajban ezafe model weights
+
+- Project: [Vajban](https://github.com/NavidBerahmand/vajban), version 1.24.0
+- Upstream file: `packages/textlint-rule-preset-farhangestan/src/dict/ezafe-model.json`
+- Upstream commit: `9c40ace8a4a21fbabf018c7bb49790b491c9ccba`
+- Included file: `core/data/ezafe-model.json`
+- Declared training sources in the upstream model: Persian Wikipedia (CC BY-SA) and Persian blogs that consistently mark ezafe.
+- The upstream training script reports blog/forum material from 314 domains. The repository snapshot does not clearly document permissions for all of those sources. The weights are included in this experimental branch at the maintainer's direction, with this provenance warning; inclusion here is not a representation that every upstream training source has a verified redistribution license.
+- The raw blog/forum corpus is not included.
+- The upstream JSON contains 37,437 feature weights plus a bias and Platt calibration parameters.
