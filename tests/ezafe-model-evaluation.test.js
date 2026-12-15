@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const modelData = require("../core/data/ezafe-model.json");
+const { extractFeatures, makeTagger } = require("../core/ezafe-model.js");
 
 function readJsonl(name) {
   return fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8")
@@ -76,14 +76,25 @@ function metrics(rows, a, b, threshold) {
 }
 
 test("held-out manually labeled ezafe contexts: threshold and calibration report", () => {
-  // The upstream hand-labels file includes precomputed feature vectors. Use
-  // those vectors consistently here; blog labels are retained separately for
-  // follow-up evaluation because they store contexts but no feature vectors.
-  const rows = readJsonl("hand-labels.jsonl").map(item => ({
-    z: item.features.reduce((sum, feature) => sum + Number(modelData.weights[feature] || 0), 0),
-    y: Number(item.label),
-    context: item.context
-  }));
+  // Reconstruct features from the labelled context using the current JS
+  // extractor, as upstream calibrate.py does. This covers both written and
+  // blog/forum contexts rather than relying on stale serialized features.
+  const tagger = makeTagger({});
+  const modelData = require("../core/data/ezafe-model.json");
+  const rows = ["hand-labels.jsonl", "hand-labels-blog.jsonl"].flatMap(file =>
+    readJsonl(file).map(item => {
+      const tokens = item.context.trim().split(/\\s+/);
+      const index = tokens.findIndex(token => token.startsWith("["));
+      assert.ok(index >= 0, `missing bracketed token in ${item.context}`);
+      tokens[index] = tokens[index].replace(/^\\[/, "").replace(/\\]$/, "");
+      const features = extractFeatures(tokens, index, tagger);
+      return {
+        z: features.reduce((sum, feature) => sum + Number(modelData.weights[feature] || 0), 0),
+        y: Number(item.label),
+        context: item.context
+      };
+    })
+  );
 
   const train = rows.filter(row => hash(row.context) % 4 !== 0);
   const holdout = rows.filter(row => hash(row.context) % 4 === 0);
