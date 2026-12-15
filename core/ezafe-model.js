@@ -73,7 +73,7 @@ function normalize(text) {
 }
 
 function tokenize(text) {
-  const re = new RegExp(TOKEN.source, "g");
+  const re = new RegExp(TOKEN.source, "gu");
   const out = [];
   let match;
   while ((match = re.exec(text)) !== null) {
