@@ -67,3 +67,18 @@ test("spoken and written verb tags are injectable through the existing Hazm verb
   const features = model.features("خانه می‌رود");
   assert.ok(features.includes("w1t=V"));
 });
+
+test("bundled Vajban weights and Platt calibration score candidates by default", () => {
+  const model = createEzafeModel();
+  const result = model.candidates("خانه بزرگ");
+  assert.equal(result.length, 1);
+  assert.equal(typeof result[0].probability, "number");
+  assert.ok(result[0].probability >= 0 && result[0].probability <= 1);
+  assert.equal(model.score("خانه بزرگ", 0).length, 1);
+});
+
+test("bundled Hazm POS data is used by the default feature tagger", () => {
+  const model = createEzafeModel();
+  const features = model.features("خانه کتاب");
+  assert.ok(features.includes("w1t=N"));
+});
