@@ -7,6 +7,7 @@ const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const { copulaAttachmentRule } = require("../core/rules/copula-attachment.js");
+const { experimentalLexicon } = require("../core/data/experimental-lexicon.js");
 
 const source = {
   id: "test-orthography",
@@ -87,6 +88,18 @@ test("uses the pronounced-heh form and leaves ambiguous words unchanged", () => 
   const result = run(input);
   assert.equal(applyFixes(input, result.fixes), "گرهی و کوه ام و روزه ای");
   assert.equal(result.diagnostics.length, 1);
+});
+
+
+test("uses Tihu final-heh classifications and preserves their source attribution", () => {
+  const input = "توجیه ای، گروه ای، فرمانده ای";
+  const result = run(input, { lexicon: experimentalLexicon });
+  assert.equal(applyFixes(input, result.fixes), "توجیهی، گروهی، فرماندهی");
+  assert.equal(result.diagnostics.length, 3);
+  assert.ok(result.diagnostics.every((item) =>
+    item.source.pronunciationSource &&
+    item.source.pronunciationSource.license === "GPL-3.0-or-later"
+  ));
 });
 
 test("does not infer a final-heh class for an unknown word", () => {
