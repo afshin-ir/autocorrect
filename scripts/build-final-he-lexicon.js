@@ -96,11 +96,12 @@ function buildEntries(raw) {
     left.sourceId.localeCompare(right.sourceId)
   );
 
+  const tihuEntries = entries.filter((entry) => entry.sourceId === TIHU_SOURCE && entry.features.finalHe);
   const counts = {
     total: groups.size,
-    pronounced: entries.filter((entry) => entry.features.finalHe === "pronounced").length,
-    silent: entries.filter((entry) => entry.features.finalHe === "silent").length,
-    ambiguous: entries.filter((entry) => entry.features.finalHe === "ambiguous").length
+    pronounced: tihuEntries.filter((entry) => entry.features.finalHe === "pronounced").length,
+    silent: tihuEntries.filter((entry) => entry.features.finalHe === "silent").length,
+    ambiguous: tihuEntries.filter((entry) => entry.features.finalHe === "ambiguous").length
   };
   if (lines.length !== 2264 || counts.total !== 290 ||
       counts.pronounced !== 35 || counts.silent !== 253 || counts.ambiguous !== 2) {
