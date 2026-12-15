@@ -288,7 +288,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 10)
+        self.assertEqual(len(result["ruleIds"]), 11)
         self.assertGreater(result["lexicon"]["entryCount"], 50)
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))
@@ -300,6 +300,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("بی توجه", "بی‌توجه"),
             ("بزرگ تر", "بزرگ‌تر"),
             ("هماتاق", "هم‌اتاق"),
+            ("خسته ام", "خسته‌ام"),
         ]
         editor = self.driver.find_element(By.ID, "plain")
         for original, expected in cases:
