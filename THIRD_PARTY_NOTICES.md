@@ -77,3 +77,8 @@ The module adapts tokenization, silent-heh candidate detection, contextual featu
 - Included as test-only fixtures under `tests/fixtures/`.
 - These contain manually labelled contexts (300 Wikipedia-derived and 143 blog/forum examples), not the raw blog/forum corpus. The evaluation reconstructs current JavaScript feature vectors from all 443 contexts (300 Wikipedia-derived and 143 blog/forum) using the same context-window logic as upstream calibration, then applies a deterministic held-out split and fits its Platt scaler only on the training partition.
 - Upstream used these labels during calibration, so the holdout is a reproducible diagnostic of the transferred model, not an entirely independent external benchmark. The serialized feature vectors also predate some later feature additions, so the results must not be treated as final production metrics.
+
+\n## Evaluation report
+
+- Detailed diagnostic results: `docs/ezafe-model-evaluation.md`
+- The report uses 443 manually labelled contexts, a deterministic 335/108 split, and Platt recalibration fitted on the 335-example training partition. This is diagnostic only, not a fully independent benchmark, because the upstream project also used the same labels for calibration.
