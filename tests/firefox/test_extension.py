@@ -109,6 +109,22 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             )
         return element
 
+
+    def test_vajban_copula_adapter_runs_in_real_firefox(self):
+        result = self.driver.execute_script("""
+            const input = "خسته ام؛ خانه ای؛ کتاب اش؛ گفتی ای دوست؛ کشتی ای";
+            const analysis = window.DasturkhatRuleEngine.analyze(input, { mode: "review" });
+            return {
+              output: window.DasturkhatRuleEngine.applyFixes(input, analysis.fixes),
+              ruleIds: [...new Set(analysis.diagnostics.map((item) => item.ruleId))]
+            };
+        """)
+        self.assertEqual(
+            result["output"],
+            "خسته‌ام؛ خانه‌ای؛ کتابش؛ گفتی ای دوست؛ کشتی‌ای"
+        )
+        self.assertIn("fa.vajban.copula-attachment", result["ruleIds"])
+
     def test_text_input_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("plain")
         self.assertEqual(self.driver.find_element(By.ID, "plain").get_attribute("value"), "این‌طور ")
