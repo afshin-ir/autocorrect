@@ -9,14 +9,14 @@ const sources = Object.freeze([
     license: "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
     url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
     version: "۱۴۰۱",
-    attribution: "فرهنگستان زبان و ادب فارسی؛ صفحهٔ چاپی ۴۰، بخش پیشوند «هم»"
+    attribution: "فرهنگستان زبان و ادب فارسی"
   },
   {
     id: "legacy-project-rule",
     title: "رفتار پیشین افزونهٔ دستورخط",
     license: "Original project rule data",
     url: null,
-    attribution: "فهرست‌های hamCompoundWords و hamExceptionWords در content.js؛ برای ردیابی رفتار قبلی"
+    attribution: "قواعد و استثناهای ثبت‌شده در content.js؛ برای ردیابی سازگاری"
   }
 ]);
 
