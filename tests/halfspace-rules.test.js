@@ -71,6 +71,7 @@ const cases = [
   ["indefinite ya / non-heh ending", "کتاب ای", null, { indefiniteYa: true }],
   ["indefinite ya / exact lexical correction", "خانه گی", "خانگی", { indefiniteYa: true }],
   ["verbal suffix / spaced form", "رفته ام", "رفته‌ام", { suffix: true }],
+  ["verbal suffix / indefinite ya handled by its own rule", "رفته ای", "رفته‌ای", { indefiniteYa: true, suffix: false }],
   ["verbal suffix / already canonical", "رفته‌ام", null, { suffix: true }],
   ["fixed compound / spaced form", "این طور", "این‌طور", { fixedCompounds: true }],
   ["fixed compound / attached form", "اینطور", "این‌طور", { fixedCompounds: true }],
@@ -95,6 +96,7 @@ const disabledCases = [
   ["comparative", "بزرگ تر", { comparative: false }],
   ["ham", "هم بازی", { ham: false }],
   ["indefinite ya lexical correction", "خانه گی", { indefiniteYa: false }],
+  ["indefinite ya / ambiguous verbal-looking form", "رفته ای", { indefiniteYa: false, suffix: true }],
   ["verbal suffix", "رفته ام", { suffix: false }],
   ["fixed compounds", "این طور", { fixedCompounds: false }]
 ];
