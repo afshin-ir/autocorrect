@@ -22,6 +22,10 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 class DasturkhatFirefoxTests(unittest.TestCase):
+    @staticmethod
+    def _text(element_id, driver):
+        return driver.find_element(By.ID, element_id).get_attribute("textContent").replace("\\u00a0", " ")
+
     @classmethod
     def setUpClass(cls):
         handler = lambda *args, **kwargs: QuietHandler(
@@ -56,7 +60,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.wait.until(
             lambda d: d.find_element(By.ID, element_id).get_attribute("value") == "این‌طور "
             if element_id != "editable" and element_id != "multinode"
-            else d.find_element(By.ID, element_id).get_attribute("textContent") == "این‌طور "
+            else self._text(element_id, d) == "این‌طور "
         )
         return element
 
@@ -70,19 +74,16 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_contenteditable_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("editable")
-        self.assertEqual(self.driver.find_element(By.ID, "editable").get_attribute("textContent"), "این‌طور ")
+        self.assertEqual(self._text("editable", self.driver), "این‌طور ")
 
     def test_correction_crosses_inline_nodes_in_contenteditable(self):
         editor = self.driver.find_element(By.ID, "multinode")
         editor.click()
         editor.send_keys(Keys.END, Keys.SPACE)
         self.wait.until(lambda d: d.find_element(By.ID, "multinode").text == "این‌طور ")
-        self.assertEqual(self.driver.find_element(By.ID, "multinode").get_attribute("textContent"), "این‌طور ")
+        self.assertEqual(self._text("multinode", self.driver), "این‌طور ")
 
-    @unittest.expectedFailure
     def test_undo_and_redo_restore_original_and_corrected_text(self):
-        # This is deliberately an expected failure until the extension's
-        # programmatic replacement is integrated with Firefox's undo manager.
         editor = self.driver.find_element(By.ID, "editable")
         editor.click()
         editor.send_keys("این طور", Keys.SPACE)
