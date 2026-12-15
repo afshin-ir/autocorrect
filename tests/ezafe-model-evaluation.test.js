@@ -84,7 +84,7 @@ test("held-out manually labeled ezafe contexts: threshold and calibration report
   const rows = ["hand-labels.jsonl", "hand-labels-blog.jsonl"].flatMap(file =>
     readJsonl(file).map(item => {
       const tokens = item.context.trim().split(/\\s+/);
-      const index = tokens.findIndex(token => token.startsWith("["));
+      const index = tokens.findIndex(token => token.includes("[") && token.includes("]"));
       assert.ok(index >= 0, `missing bracketed token in ${item.context}`);
       tokens[index] = tokens[index].replace(/^\\[/, "").replace(/\\]$/, "");
       const features = extractFeatures(tokens, index, tagger);
