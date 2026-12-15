@@ -14,7 +14,7 @@ const sources = Object.freeze([
 ]);
 
 const entries = Object.freeze([
-  ...["آنزیم", "پوزیتویست", "فرمالیست", "مارکسیالیست", "ویتامین"].map((form) => ({
+  ...["آنزیم", "پوزیتویست", "فرمالیست", "مرکانتیلیست", "ویتامین"].map((form) => ({
     form, sourceId: "academy-orthography-1401",
     features: { pluralHaRequired: true, pluralHaReason: "foreign-example", foreignExample: true }
   })),
@@ -26,18 +26,14 @@ const entries = Object.freeze([
     form, sourceId: "academy-orthography-1401",
     features: { pluralHaRequired: true, pluralHaReason: "proper-name-example", properNameExample: true }
   })),
-  ...["خانه", "میوه", "پله", "سفینه"].map((form) => ({
+  ...["خانه", "میوه"].map((form) => ({
     form, sourceId: "academy-orthography-1401",
     features: { pluralHaRequired: true, pluralHaReason: "silent-he", finalHe: "silent" }
   })),
-  {
-    form: "فقیه", sourceId: "academy-orthography-1401",
+  ...["پیه", "به", "سفیه", "فقیه"].map((form) => ({
+    form, sourceId: "academy-orthography-1401",
     features: { pluralHaRequired: true, pluralHaReason: "pronounced-he-example", finalHe: "pronounced" }
-  },
-  {
-    form: "بمب", sourceId: "academy-orthography-1401",
-    features: { pluralHaRequired: true, pluralHaReason: "explicit-example" }
-  },
+  })),
   ...["خط‌مشی", "زردپی", "نی"].map((form) => ({
     form, sourceId: "academy-orthography-1401",
     features: { pluralHaRequired: true, pluralHaReason: "final-ya" }
