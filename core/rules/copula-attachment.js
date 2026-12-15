@@ -87,7 +87,6 @@ function isNonJoining(character) {
 }
 
 function sourceOf(ending) {
-  if (ending === "ای") return SOURCE_INDEFINITE;
   return ending === "ات" || ending === "اش" || POSSESSIVE_PLURAL.has(ending)
     ? SOURCE_POSSESSIVE
     : SOURCE_COPULA;
