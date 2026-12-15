@@ -674,7 +674,7 @@
     if (!history?.length) return;
     const currentText = editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement
       ? editor.value
-      : editor.textContent.replace(/\\u00a0/gu, " ");
+      : editor.textContent.replace(/\u00a0/gu, " ");
     let matchIndex = -1;
     for (let i = history.length - 1; i >= 0; i--) {
       if (history[i].value === currentText) { matchIndex = i; break; }
@@ -749,7 +749,7 @@
     const textBeforeCaret = beforeCaret.toString();
     if (!/[ \u00a0]$/u.test(textBeforeCaret)) return;
 
-    const originalValue = editor.textContent.replace(/\\u00a0/gu, " ");
+    const originalValue = editor.textContent.replace(/\u00a0/gu, " ");
     const originalCaret = textBeforeCaret.length;
     const textBeforeSpace = textBeforeCaret.slice(0, -1);
     const correction = findCorrection(textBeforeSpace);
