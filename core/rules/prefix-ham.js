@@ -73,18 +73,6 @@ const prefixHamRule = Object.freeze({
     if (!getLexicon(context)) return [];
     const diagnostics = [];
 
-    for (const match of collectMatches(inputText, SPACED_PATTERN)) {
-      const stem = match[2];
-      if (!hasFeature(stem, "hamPrefixRequired", context)) continue;
-      const report = makeDiagnostic(
-        inputText,
-        match,
-        "هم‌" + stem,
-        "پیشوند «هم» در این ترکیب با نیم‌فاصله نوشته می‌شود."
-      );
-      if (report) diagnostics.push(report);
-    }
-
     for (const match of collectMatches(inputText, HALF_SPACED_PATTERN)) {
       const stem = match[2];
       const replacement = lexicalizedReplacement(stem, context);
@@ -114,6 +102,43 @@ const prefixHamRule = Object.freeze({
   }
 });
 
+const ambiguousSpacedHamRule = Object.freeze({
+  id: "fa.halfspace.prefix-ham-ambiguous",
+  category: "orthography",
+  defaultEnabled: true,
+  defaultSeverity: "suggestion",
+  source: SOURCE,
+  autoFixPolicy: "never",
+  modes: Object.freeze(["review"]),
+  analyze(inputText, context = {}) {
+    if (!getLexicon(context)) return [];
+    const diagnostics = [];
+    for (const match of collectMatches(inputText, SPACED_PATTERN)) {
+      const stem = match[2];
+      const replacement = hasFeature(stem, "hamPrefixRequired", context)
+        ? "هم‌" + stem
+        : lexicalizedReplacement(stem, context);
+      if (!replacement) continue;
+      const start = match.index + match[1].length;
+      const end = match.index + match[0].length;
+      diagnostics.push({
+        start,
+        end,
+        text: inputText.slice(start, end),
+        message: "نقش «هم» روشن نیست؛ ممکن است پیشوندِ یک واژه باشد یا به‌صورت مستقل و تأکیدی به کار رفته باشد.",
+        replacements: [replacement],
+        autoFix: null,
+        source: SOURCE
+      });
+    }
+    return diagnostics;
+  }
+});
+
+const prefixHamRules = Object.freeze([prefixHamRule, ambiguousSpacedHamRule]);
+
 module.exports = {
-  prefixHamRule
+  prefixHamRules,
+  prefixHamRule,
+  ambiguousSpacedHamRule
 };
