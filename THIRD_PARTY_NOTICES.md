@@ -40,3 +40,14 @@ The adapter uses the existing Tihu-derived pronunciation classifications only th
 
 The word list is used only as a conservative known-word gate for the Vajban-derived copula adapter. The list is distributed unchanged; the MIT copyright and permission notice are retained. The Vajban-derived rule code remains separately licensed under PolyForm Noncommercial 1.0.0.
 
+## Vajban-derived ezafe model engine
+
+- Project: [Vajban](https://github.com/NavidBerahmand/vajban), version 1.24.0
+- Upstream files: `packages/textlint-rule-preset-farhangestan/src/util/ezafe-model.ts` and `packages/textlint-rule-preset-farhangestan/scripts/ezafe-model/features.py`
+- Upstream commit: `9c40ace8a4a21fbabf018c7bb49790b491c9ccba`
+- Adapted file: `core/ezafe-model.js`
+- Copyright: Copyright (c) 2026 Navid Berahmand (https://berahmand.com)
+- License: PolyForm Noncommercial 1.0.0
+- Required Notice: `Required Notice: Copyright (c) 2026 Navid Berahmand (https://berahmand.com)`
+
+The module adapts tokenization, silent-heh candidate detection, contextual feature extraction, written/spoken verb tagging, and logistic scoring. Its weights are injected by the caller; no Vajban model weights, training corpus, or blog/forum data are included. The code remains separately licensed under PolyForm Noncommercial 1.0.0 and is not relicensed under this repository's MPL-2.0 license. The required notice and license URL are preserved in `licenses/vajban/LICENSE`.
