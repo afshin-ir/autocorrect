@@ -26,9 +26,9 @@ jobs:
       - name: بررسی نحو JavaScript
         run: |
           set -euo pipefail
-          for file in *.js tests/*.js; do
-            node --check "$file"
-          done
+          find . -type f -name '*.js' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
+      - name: بررسی بازتولیدپذیری واژه‌نامهٔ تلفظ
+        run: node scripts/build-final-he-lexicon.js --check
       - name: بررسی فایل‌های JSON
         run: |
           set -euo pipefail

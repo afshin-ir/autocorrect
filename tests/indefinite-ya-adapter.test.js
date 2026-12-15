@@ -6,11 +6,16 @@ const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const { indefiniteYaLexicon } = require("../core/data/indefinite-ya-lexicon.js");
-const { indefiniteYaAfterHehRule } = require("../core/rules/indefinite-ya.js");
+const { experimentalLexicon } = require("../core/data/experimental-lexicon.js");
+const {
+  indefiniteYaRules,
+  indefiniteYaAfterHehRule,
+  indefiniteYaAmbiguousRule
+} = require("../core/rules/indefinite-ya.js");
 
 function run(inputText, mode = "review", enabled = true, lexicon = indefiniteYaLexicon) {
   return analyzeText(inputText, {
-    registry: createRuleRegistry([indefiniteYaAfterHehRule]),
+    registry: createRuleRegistry(indefiniteYaRules),
     mode,
     settings: { [indefiniteYaAfterHehRule.id]: enabled },
     context: { lexicon }
@@ -39,18 +44,8 @@ test("does not guess for an unlisted word ending in heh", () => {
 test("does not guess when lexical sources disagree about final heh", () => {
   const conflict = createLexicon({
     sources: [
-      {
-        id: "source-a",
-        title: "Source A",
-        license: "Research-only",
-        url: null
-      },
-      {
-        id: "source-b",
-        title: "Source B",
-        license: "Research-only",
-        url: null
-      }
+      { id: "source-a", title: "Source A", license: "Research-only", url: null },
+      { id: "source-b", title: "Source B", license: "Research-only", url: null }
     ],
     entries: [
       { form: "کلبه", sourceId: "source-a", features: { finalHe: "silent" } },
@@ -89,4 +84,53 @@ test("uses the current Academy orthography as its source", () => {
   assert.equal(item.source.title, "دستور خط فارسی (ویرایش جدید)");
   assert.match(item.source.locator, /ص ۴۶/u);
   assert.equal(item.autoFix.policy, "safe-only");
+});
+
+test("uses Tihu pronunciation evidence for additional pronounced-heh words", () => {
+  const input = "توجیه ای، گروه ای، فرمانده ای";
+  const result = run(input, "review", true, experimentalLexicon);
+  assert.equal(applyFixes(input, result.fixes), "توجیهی، گروهی، فرماندهی");
+  assert.equal(result.diagnostics.length, 3);
+  assert.ok(result.diagnostics.every((item) =>
+    item.source.pronunciationSource &&
+    item.source.pronunciationSource.license === "GPL-3.0-or-later"
+  ));
+});
+
+test("keeps conflicting Tihu pronunciations in review-only suggestions", () => {
+  const input = "روزه ای و نه ای";
+  const review = run(input, "review", true, experimentalLexicon);
+  const suggestions = review.diagnostics.filter((item) =>
+    item.ruleId === indefiniteYaAmbiguousRule.id
+  );
+  assert.equal(suggestions.length, 2);
+  assert.equal(review.fixes.length, 0);
+  assert.deepEqual(suggestions.map((item) => item.replacements), [
+    ["روزه‌ای", "روزهی"],
+    ["نه‌ای", "نهی"]
+  ]);
+  assert.ok(suggestions.every((item) => item.autoFix === null));
+  assert.equal(run(input, "typing", true, experimentalLexicon).diagnostics.length, 0);
+});
+
+test("does not infer a final-he class for words absent from the Tihu subset", () => {
+  assert.equal(experimentalLexicon.has("ژرفه"), false);
+  assert.equal(run("ژرفه ای", "review", true, experimentalLexicon).diagnostics.length, 0);
+});
+
+test("Tihu-derived final-he classifications preserve every pronunciation variant", () => {
+  const entries = experimentalLexicon.list().filter((entry) =>
+    entry.sourceId === "tihu-persian-pronunciation-dictionary" &&
+    Object.prototype.hasOwnProperty.call(entry.features, "finalHe")
+  );
+  assert.equal(entries.length, 290);
+  assert.equal(entries.filter((entry) => entry.features.finalHe === "pronounced").length, 35);
+  assert.equal(entries.filter((entry) => entry.features.finalHe === "silent").length, 253);
+  assert.equal(entries.filter((entry) => entry.features.finalHe === "ambiguous").length, 2);
+});
+
+test("keeps ambiguous review suggestions separate from safe automatic fixes", () => {
+  assert.equal(indefiniteYaAfterHehRule.autoFixPolicy, "safe-only");
+  assert.equal(indefiniteYaAmbiguousRule.autoFixPolicy, "never");
+  assert.deepEqual(indefiniteYaAmbiguousRule.modes, ["review"]);
 });
