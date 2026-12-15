@@ -97,6 +97,7 @@ test("returns stable ordering independent of input order", () => {
       { form: "الف", sourceId: "editorial" }
     ]
   });
+  assert.ok(Object.isFrozen(lexicon.list()));
   assert.deepEqual(
     lexicon.list().map((entry) => [entry.form, entry.sourceId]),
     [["الف", "academy"], ["الف", "editorial"], ["ب", "editorial"]]
