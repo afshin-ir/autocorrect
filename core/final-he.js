@@ -1,5 +1,16 @@
 "use strict";
 
+const { knownWords } = require("./data/known-words.js");
+
+// Closed pronounced-heh set adapted from Vajban 1.24.0 / غلط ننویسیم.
+const PRONOUNCED_HE_WORDS = new Set([
+  "به", "مه", "ده", "ره", "شه", "که", "گره", "زره", "بزه", "فربه", "توجه", "متوجه",
+  "منزه", "مشتبه", "مشبه", "تنبه", "متنبه", "فرمانده", "بازده", "سپهبد", "وجه", "شبه",
+  "مشابه", "متشابه", "مواجه", "مرفه", "فقیه", "سفیه", "شبیه", "کریه", "وجیه", "نزیه",
+  "تنبیه", "تشبیه", "توجیه", "تنزیه", "موجه", "ابله", "مکروه", "کوه", "گروه", "شکوه",
+  "انبوه", "اندوه", "ستوه", "فقه", "واله", "سپه"
+]);
+
 function finalHeClass(word, context = {}) {
   if (typeof context.finalHeClass === "function") {
     const value = context.finalHeClass(word);
@@ -10,7 +21,11 @@ function finalHeClass(word, context = {}) {
   const values = new Set(lexicon.lookup(word)
     .map((entry) => entry.features && entry.features.finalHe)
     .filter((value) => value === "silent" || value === "pronounced" || value === "ambiguous"));
-  return values.size === 1 ? [...values][0] : null;
+  if (values.size === 1) return [...values][0];
+  if (values.size > 1) return null;
+  if (PRONOUNCED_HE_WORDS.has(word)) return "pronounced";
+  if (word.length >= 3 && word.endsWith("اه") && knownWords.has(word)) return "pronounced";
+  return null;
 }
 
 function isPronouncedHe(word, context = {}) {
