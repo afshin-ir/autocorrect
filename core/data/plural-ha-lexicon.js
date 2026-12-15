@@ -9,7 +9,7 @@ const sources = Object.freeze([
     license: "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
     url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
     version: "۱۴۰۱",
-    attribution: "فرهنگستان زبان و ادب فارسی؛ بخش «ها (نشانهٔ جمع)»، صفحات چاپی ۴۰ و ۴۱"
+    attribution: "فرهنگستان زبان و ادب فارسی"
   }
 ]);
 
