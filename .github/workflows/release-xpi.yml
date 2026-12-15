@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - "restore/release-0.3.62-asset"
     paths:
       - "manifest.json"
       - "background.js"
