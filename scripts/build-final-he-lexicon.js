@@ -91,9 +91,10 @@ function buildEntries(raw) {
     });
   }
 
+  const compareText = (left, right) => left < right ? -1 : left > right ? 1 : 0;
   entries.sort((left, right) =>
-    left.form.localeCompare(right.form, "fa") ||
-    left.sourceId.localeCompare(right.sourceId)
+    compareText(left.form, right.form) ||
+    compareText(left.sourceId, right.sourceId)
   );
 
   const tihuEntries = entries.filter((entry) => entry.sourceId === TIHU_SOURCE && entry.features.finalHe);
