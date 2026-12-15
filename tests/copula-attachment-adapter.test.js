@@ -1,0 +1,154 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createLexicon } = require("../core/lexicon.js");
+const { createRuleRegistry } = require("../core/rule-registry.js");
+const { analyzeText } = require("../core/engine.js");
+const { applyFixes } = require("../core/diagnostics.js");
+const { copulaAttachmentRule } = require("../core/rules/copula-attachment.js");
+
+const source = {
+  id: "test-orthography",
+  title: "Test orthography lexicon",
+  license: "Test data authored for this test suite",
+  url: null
+};
+const lexicon = createLexicon({
+  sources: [source],
+  entries: [
+    { form: "خانه", sourceId: source.id, features: { finalHe: "silent" } },
+    { form: "خسته", sourceId: source.id, features: { finalHe: "silent" } },
+    { form: "گره", sourceId: source.id, features: { finalHe: "pronounced" } },
+    { form: "کوه", sourceId: source.id, features: { finalHe: "pronounced" } },
+    { form: "کتاب", sourceId: source.id },
+    { form: "برادر", sourceId: source.id },
+    { form: "پاک", sourceId: source.id },
+    { form: "خشنود", sourceId: source.id },
+    { form: "پا", sourceId: source.id },
+    { form: "عمو", sourceId: source.id },
+    { form: "دانشجو", sourceId: source.id },
+    { form: "ایران", sourceId: source.id },
+    { form: "ایرانی", sourceId: source.id },
+    { form: "روزه", sourceId: source.id, features: { finalHe: "ambiguous" } }
+  ]
+});
+
+function run(inputText, options = {}) {
+  return analyzeText(inputText, {
+    registry: createRuleRegistry([copulaAttachmentRule]),
+    mode: options.mode || "review",
+    settings: { [copulaAttachmentRule.id]: options.enabled !== false },
+    context: {
+      lexicon: options.lexicon || lexicon,
+      isVerbForm: options.isVerbForm,
+      isSpokenAt: options.isSpokenAt,
+      isSpokenWord: options.isSpokenWord
+    }
+  });
+}
+
+test("unifies the current verbal-suffix and indefinite-ya adapters", () => {
+  const input = "خسته ام؛ خانه ای؛ ایرانی اند";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "خسته‌ام؛ خانه‌ای؛ ایرانی‌اند");
+  assert.deepEqual(new Set(result.diagnostics.map((item) => item.ruleId)), new Set([copulaAttachmentRule.id]));
+});
+
+test("handles possessive and object suffixes after known consonant-final words", () => {
+  const input = "کتاب اش و برادر ام";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "کتابش و برادرم");
+  assert.equal(result.diagnostics.length, 2);
+});
+
+test("uses the mediating yeh after alef and attaches a separately typed yeh", () => {
+  const input = "پا ام و پا یم و عمو یش";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "پایم و پایم و عمویش");
+  assert.equal(result.diagnostics.length, 3);
+});
+
+test("uses the joining-letter distinction for the suffix «اند»", () => {
+  const input = "پاک اند و خشنود اند";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "پاک‌اند و خشنودند");
+});
+
+test("does not mistake the copula «است» for an attached suffix", () => {
+  const input = "خسته است و شده‌است";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "خسته است و شده است");
+  assert.equal(result.diagnostics.length, 1);
+});
+
+test("uses the pronounced-heh form and leaves ambiguous words unchanged", () => {
+  const input = "گره ای و کوه ام و روزه ای";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "گرهی و کوه ام و روزه ای");
+  assert.equal(result.diagnostics.length, 1);
+});
+
+test("does not infer a final-heh class for an unknown word", () => {
+  assert.equal(run("کلبه ای").diagnostics.length, 0);
+});
+
+test("corrects the known indefinite-y variants after silent heh", () => {
+  const input = "خانه یی، خانه ئی، خانه ایی، خانه‌ایی";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "خانه‌ای، خانه‌ای، خانه‌ای، خانه‌ای");
+  assert.equal(result.diagnostics.length, 4);
+});
+
+test("keeps the ambiguous «شان» after a consonant as a suggestion", () => {
+  const result = run("کتاب شان");
+  assert.equal(result.diagnostics.length, 1);
+  assert.equal(result.diagnostics[0].severity, "suggestion");
+  assert.equal(result.diagnostics[0].autoFix, null);
+  assert.equal(result.fixes.length, 0);
+});
+
+test("does not change vocative «ای» after a consonant or «ای کاش»", () => {
+  const input = "گفت ای خدا؛ ای کاش خانه ای می‌خرید";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "گفت ای خدا؛ ای کاش خانه‌ای می‌خرید");
+});
+
+test("does not join suffixes to function words or unknown stems", () => {
+  const input = "این ام، کلبه ام، ناآشنا ام";
+  assert.equal(run(input).diagnostics.length, 0);
+});
+
+test("supports opt-in spoken-register suffix handling as suggestions only", () => {
+  const input = "کتاب شون";
+  const result = run(input, {
+    isSpokenAt: () => true,
+    isSpokenWord: (word) => word === "کتاب"
+  });
+  assert.equal(result.diagnostics.length, 1);
+  assert.equal(result.diagnostics[0].severity, "suggestion");
+  assert.equal(result.diagnostics[0].autoFix, null);
+  assert.equal(result.fixes.length, 0);
+});
+
+test("preserves punctuation, repeated matches and exact UTF-16 offsets", () => {
+  const input = "😀 (خسته ام)، سپس خانه ای!";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "😀 (خسته‌ام)، سپس خانه‌ای!");
+  for (const diagnostic of result.diagnostics) {
+    assert.equal(input.slice(diagnostic.start, diagnostic.end), diagnostic.text);
+  }
+});
+
+test("reports the Academy source and keeps automatic fixes within safe-only policy", () => {
+  const result = run("خانه ای");
+  assert.equal(result.diagnostics[0].source.title, "دستور خط فارسی (ویراست جدید)");
+  assert.match(result.diagnostics[0].source.locator, /ص ۴۶/u);
+  assert.equal(result.diagnostics[0].autoFix.policy, "safe-only");
+});
+
+test("respects rule settings and does not mutate the source text", () => {
+  const input = "خانه ای";
+  assert.equal(run(input, { enabled: false }).diagnostics.length, 0);
+  assert.equal(input, "خانه ای");
+});
