@@ -200,7 +200,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
                 range.selectNodeContents(document.getElementById("editable"));
                 range.setEnd(selection.anchorNode, selection.anchorOffset);
                 return range.toString();
-            """)
+            """).replace(chr(160), " ")
         try:
             self.wait.until(lambda d: caret_text(d) == "می شود ")
         except TimeoutException:
