@@ -7,7 +7,7 @@ const sources = Object.freeze([
     id: "academy-orthography-1401",
     title: "دستور خط فارسی (ویرایش جدید)",
     license: "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
-    url: "https://motamem.org/wp-content/uploads/2025/10/Dastour-e-Khat-1402.pdf",
+    url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
     version: "۱۴۰۱",
     attribution: "فرهنگستان زبان و ادب فارسی؛ بخش «ها (نشانهٔ جمع)»، صفحات چاپی ۴۰ و ۴۱"
   }
