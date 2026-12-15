@@ -64,9 +64,9 @@ test("runs all experimental rule adapters together using one composed lexicon", 
   );
 });
 
-test("the experimental engine exposes a stable registry of thirteen rules", () => {
-  assert.equal(experimentalRules.length, 13);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 13);
+test("the experimental engine exposes a stable registry of fifteen rules", () => {
+  assert.equal(experimentalRules.length, 15);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 15);
 });
 
 test("ambiguous final-he pronunciation is review-only and never auto-applied", () => {
