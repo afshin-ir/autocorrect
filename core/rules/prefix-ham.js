@@ -28,6 +28,18 @@ function hasFeature(stem, feature, context) {
   return Boolean(lexicon && lexicon.hasFeature(stem, feature, true));
 }
 
+function lexicalizedReplacement(stem, context) {
+  const lexicon = getLexicon(context);
+  if (!lexicon) return null;
+  if (typeof lexicon.lookup === "function") {
+    const entry = lexicon.lookup(stem).find((item) =>
+      Object.prototype.hasOwnProperty.call(item.features, "hamLexicalizedReplacement")
+    );
+    if (entry) return entry.features.hamLexicalizedReplacement;
+  }
+  return lexicon.hasFeature("هم" + stem, "hamLexicalized", true) ? "هم" + stem : null;
+}
+
 function collectMatches(inputText, pattern) {
   pattern.lastIndex = 0;
   return [...inputText.matchAll(pattern)];
@@ -75,11 +87,12 @@ const prefixHamRule = Object.freeze({
 
     for (const match of collectMatches(inputText, HALF_SPACED_PATTERN)) {
       const stem = match[2];
-      if (!hasFeature("هم" + stem, "hamLexicalized", context)) continue;
+      const replacement = lexicalizedReplacement(stem, context);
+      if (!replacement) continue;
       const report = makeDiagnostic(
         inputText,
         match,
-        "هم" + stem,
+        replacement,
         "این واژه به‌صورت پیوسته نوشته می‌شود."
       );
       if (report) diagnostics.push(report);
