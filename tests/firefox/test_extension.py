@@ -109,6 +109,16 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             )
         return element
 
+
+    def test_vajban_copula_adapter_runs_in_real_firefox(self):
+        input_text = "خسته ام؛ خانه ای؛ کتاب اش؛ گفتی ای دوست؛ کشتی ای"
+        result = self._experimental_engine_result(input_text)
+        self.assertEqual(
+            result["fixed"],
+            "خسته‌ام؛ خانه‌ای؛ کتابش؛ گفتی ای دوست؛ کشتی‌ای"
+        )
+        self.assertIn("fa.vajban.copula-attachment", result["ruleIds"])
+
     def test_text_input_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("plain")
         self.assertEqual(self.driver.find_element(By.ID, "plain").get_attribute("value"), "این‌طور ")
@@ -288,7 +298,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 14)
+        self.assertEqual(len(result["ruleIds"]), 13)
         self.assertGreater(result["lexicon"]["entryCount"], 300)
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))

@@ -37,8 +37,13 @@ collect(ENTRY);
 
 const moduleFactories = [...modules.entries()].map(([id, source]) => {
   const key = "/" + id;
+  // JSON modules must assign their parsed object to module.exports; embedding
+  // raw JSON as a function body would be invalid JavaScript.
+  const body = id.endsWith(".json")
+    ? "module.exports = " + source.trim() + ";"
+    : source;
   return JSON.stringify(key) + ": function(module, exports, require) {\n" +
-    source + "\n}";
+    body + "\n}";
 }).join(",\n");
 
 const bundle = `(function (global) {
@@ -58,7 +63,7 @@ function resolve(fromId, specifier) {
     else normalized.push(part);
   }
   let id = "/" + normalized.join("/");
-  if (!id.endsWith(".js")) id += ".js";
+  if (!id.endsWith(".js") && !id.endsWith(".json")) id += ".js";
   return id;
 }
 
@@ -85,6 +90,8 @@ global.DasturkhatRuleEngine = Object.freeze({
 })(globalThis);
 `;
 
+// Fail the build immediately if a bundled module contains invalid JavaScript.
+new Function(bundle);
 fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
 fs.writeFileSync(OUTPUT, bundle, "utf8");
 process.stdout.write("Built Firefox rule-engine test bundle with " + modules.size + " modules.\n");
