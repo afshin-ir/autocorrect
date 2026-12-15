@@ -81,7 +81,11 @@ test("held-out manually labeled ezafe contexts: threshold and calibration report
   // blog/forum contexts rather than relying on stale serialized features.
   const tagger = makeTagger({});
   const modelData = require("../core/data/ezafe-model.json");
-  const rows = ["hand-labels.jsonl", "hand-labels-blog.jsonl"].flatMap(file =>
+  const sources = [
+    ["hand-labels.jsonl", "wiki/manual"],
+    ["hand-labels-blog.jsonl", "blog/manual"]
+  ];
+  const rows = sources.flatMap(([file, source]) =>
     readJsonl(file).map(item => {
       const tokens = item.context.trim().split(" ").filter(Boolean);
       const index = tokens.findIndex(token => token.includes("[") && token.includes("]"));
@@ -91,7 +95,8 @@ test("held-out manually labeled ezafe contexts: threshold and calibration report
       return {
         z: features.reduce((sum, feature) => sum + Number(modelData.weights[feature] || 0), 0),
         y: Number(item.label),
-        context: item.context
+        context: item.context,
+        source
       };
     })
   );
@@ -111,6 +116,15 @@ test("held-out manually labeled ezafe contexts: threshold and calibration report
     sigmoid(calibration.a * row.z + calibration.b) >= 0.8).map(row => row.context);
   const falseNegatives = holdout.filter(row => row.y === 1 &&
     sigmoid(calibration.a * row.z + calibration.b) < 0.8).map(row => row.context);
+  const perSource = ["wiki/manual", "blog/manual"].map(source => {
+    const subset = holdout.filter(row => row.source === source);
+    return {
+      source,
+      count: subset.length,
+      positiveRate: Number((subset.reduce((sum, row) => sum + row.y, 0) / Math.max(subset.length, 1)).toFixed(3)),
+      at08: metrics(subset, calibration.a, calibration.b, 0.8)
+    };
+  });
   console.log("\nEZAFE HELD-OUT EVALUATION (443 upstream manually labeled contexts)");
   console.log(JSON.stringify({
     total: rows.length,
@@ -121,6 +135,7 @@ test("held-out manually labeled ezafe contexts: threshold and calibration report
     brier,
     thresholds: report,
     upstreamCalibrationThresholds: defaultReport,
+    perSource,
     errorsAt08: { falsePositives, falseNegatives }
   }, null, 2));
 
