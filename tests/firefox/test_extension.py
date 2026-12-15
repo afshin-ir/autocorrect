@@ -116,9 +116,9 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.click()
         editor.send_keys("این طور", Keys.ENTER)
         self.wait.until(
-            lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این‌طور\\n"
+            lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این‌طور\n"
         )
-        self.assertEqual(editor.get_attribute("value"), "این‌طور\\n")
+        self.assertEqual(editor.get_attribute("value"), "این‌طور\n")
 
     def test_contenteditable_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("editable")
