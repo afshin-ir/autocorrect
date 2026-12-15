@@ -17,6 +17,7 @@
  */
 
 const { knownWords } = require("../data/known-words.js");
+const { finalHeClass, isPronouncedHe } = require("../final-he.js");
 const hazmVerbs = require("../data/hazm-verbs.json");
 
 const PRESENT_VERBS = new Set(hazmVerbs.present);
@@ -107,25 +108,6 @@ function isVerbForm(word) {
   return false;
 }
 
-function finalHeClass(word, context) {
-  if (typeof context.finalHeClass === "function") {
-    const value = context.finalHeClass(word);
-    if (value === "silent" || value === "pronounced") return value;
-  }
-  const lexicon = context.lexicon;
-  if (!lexicon || typeof lexicon.lookup !== "function") return null;
-  const values = new Set(lexicon.lookup(word)
-    .map((entry) => entry.features && entry.features.finalHe)
-    .filter((value) => value === "silent" || value === "pronounced" || value === "ambiguous"));
-  return values.size === 1 ? [...values][0] : null;
-}
-
-function isPronouncedHe(word, context) {
-  const explicit = finalHeClass(word, context);
-  if (explicit) return explicit === "pronounced";
-  const before = word[word.length - 2];
-  return LONG_VOWELS.has(before) || word.length <= 2;
-}
 
 function isNonJoining(character) {
   return "اآدذرزژو".includes(character);

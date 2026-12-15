@@ -1,5 +1,7 @@
 "use strict";
 
+const { finalHeClass } = require("../final-he.js");
+
 const SOURCE = Object.freeze({
   title: "دستور خط فارسی (ویرایش جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
@@ -27,15 +29,7 @@ function getEntries(stem, context) {
   return lexicon.lookup(stem);
 }
 
-function getFinalHeClass(stem, context) {
-  const known = getEntries(stem, context)
-    .map((entry) => entry.features && entry.features.finalHe)
-    .filter((value) =>
-      value === "silent" || value === "pronounced" || value === "ambiguous"
-    );
-  const distinct = new Set(known);
-  return distinct.size === 1 ? known[0] : null;
-}
+const getFinalHeClass = finalHeClass;
 
 function sourceFor(stem, context) {
   return getEntries(stem, context).some((entry) =>

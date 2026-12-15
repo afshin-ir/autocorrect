@@ -12,6 +12,8 @@ const { prefixHamRules } = require("./rules/prefix-ham.js");
 const { indefiniteYaAmbiguousRule } = require("./rules/indefinite-ya.js");
 const { copulaAttachmentRule } = require("./rules/copula-attachment.js");
 const { suffixGiyRule } = require("./rules/suffix-giy.js");
+const { finalHeRule } = require("./rules/final-he.js");
+const { ezafeHeRule } = require("./rules/ezafe-he.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
@@ -21,7 +23,9 @@ const experimentalRules = Object.freeze([
   ...prefixHamRules,
   copulaAttachmentRule,
   indefiniteYaAmbiguousRule,
-  suffixGiyRule
+  suffixGiyRule,
+  finalHeRule,
+  ezafeHeRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
