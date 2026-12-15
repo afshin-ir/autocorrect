@@ -133,6 +133,16 @@ class FakeEditor extends FakeHTMLElement {
 
 function createHarness(options = {}) {
   const selection = options.selection || { isCollapsed: true, anchorNode: null, anchorOffset: 0 };
+  selection.removeAllRanges = function () {
+    this.anchorNode = null;
+    this.anchorOffset = 0;
+    this.isCollapsed = true;
+  };
+  selection.addRange = function (range) {
+    this.anchorNode = range.startContainer;
+    this.anchorOffset = range.startOffset;
+    this.isCollapsed = range.isCollapsed;
+  };
   const document = {
     getSelection: () => selection,
     createRange: () => new FakeRange(),
