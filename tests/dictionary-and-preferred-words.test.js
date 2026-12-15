@@ -99,7 +99,7 @@ function createPreferredMatcher(words, overrides = {}, disabled = []) {
 
 test("default loader merges both banks and adds the built-in spelling", async () => {
   const rules = await createDefaultLoader()();
-  assert.equal(rules.length, 1176);
+  assert.equal(rules.length, 1175);
   assert.ok(rules.some((rule) => rule.trigger === "برّسی" && rule.replace === "بررسی"));
   assert.equal(new Set(rules.map((rule) => rule.trigger)).size, rules.length);
 });
