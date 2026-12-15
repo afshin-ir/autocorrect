@@ -57,6 +57,11 @@ test("does not guess at unknown or syntactically ambiguous هم phrases", () => 
   assert.equal(run(input).diagnostics.length, 0);
 });
 
+test("preserves هم as an independent emphatic particle", () => {
+  const input = "هم می‌دانم، هم نیست اندردوزخ جایگاه کافران را";
+  assert.equal(run(input).diagnostics.length, 0);
+});
+
 test("does not guess when no lexicon is supplied", () => {
   assert.equal(run("هم اتاق و هم راه", "review", true, null).diagnostics.length, 0);
 });
