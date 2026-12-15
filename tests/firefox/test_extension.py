@@ -157,7 +157,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys("این طور", Keys.SPACE)
         self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: self._text("editable", d) == "این طور")
+        self.wait.until(lambda d: self._text("editable", d) == "این طور ")
         editor.send_keys(Keys.CONTROL, Keys.SHIFT, "z")
         self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
 
@@ -169,6 +169,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys(Keys.CONTROL, "z")
         self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "می شود ")
         self.assertEqual(editor.get_attribute("value"), "می شود ")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_property("selectionStart") == len("می شود "))
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_property("selectionStart") == len("می شود "))
         self.assertEqual(editor.get_property("selectionStart"), len("می شود "))
         editor.send_keys("ادامه")
         self.assertEqual(editor.get_attribute("value"), "می شود ادامه")
@@ -199,6 +201,13 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             range.setEnd(selection.anchorNode, selection.anchorOffset);
             return range.toString();
         """)
+        self.wait.until(lambda d: d.execute_script("""
+            const selection = getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(document.getElementById("editable"));
+            range.setEnd(selection.anchorNode, selection.anchorOffset);
+            return range.toString();
+        """) == "می شود ")
         self.assertEqual(caret_text, "می شود ")
         editor.send_keys("ادامه")
         self.assertEqual(self._text("editable", self.driver), "می شود ادامه")
@@ -211,6 +220,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys(Keys.CONTROL, "z")
         self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این طور ")
         self.assertEqual(editor.get_attribute("value"), "این طور ")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_property("selectionStart") == len("این طور "))
         self.assertEqual(editor.get_property("selectionStart"), len("این طور "))
 
     def test_space_undo_restores_original_text_in_textarea(self):
