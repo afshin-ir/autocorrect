@@ -70,6 +70,9 @@ test("normalizes the documented compound بی‌چون‌وچرا", () => {
     assert.equal(applyFixes(input, result.fixes), "بی‌چون‌وچرا", input);
   }
   assert.equal(run("بی‌چون‌وچرا").diagnostics.length, 0);
+  const review = run("بی چون و چرا");
+  assert.equal(review.diagnostics.length, 1);
+  assert.equal(byRule(review, ambiguousPrefixBiRule.id).length, 0);
 });
 
 test("does not guess the role of an unknown بی phrase", () => {
