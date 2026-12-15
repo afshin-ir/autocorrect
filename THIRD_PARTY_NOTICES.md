@@ -50,7 +50,7 @@ The word list is used only as a conservative known-word gate for the Vajban-deri
 - License: PolyForm Noncommercial 1.0.0
 - Required Notice: `Required Notice: Copyright (c) 2026 Navid Berahmand (https://berahmand.com)`
 
-The module adapts tokenization, silent-heh candidate detection, contextual feature extraction, written/spoken verb tagging, and logistic scoring. Its weights are injected by the caller; no Vajban model weights, training corpus, or blog/forum data are included. The code remains separately licensed under PolyForm Noncommercial 1.0.0 and is not relicensed under this repository's MPL-2.0 license. The required notice and license URL are preserved in `licenses/vajban/LICENSE`.
+The module adapts tokenization, silent-heh candidate detection, contextual feature extraction, written/spoken verb tagging, and logistic scoring. The model weights are bundled separately in `core/data/ezafe-model.json`; the raw training corpus is not included. The code remains separately licensed under PolyForm Noncommercial 1.0.0 and is not relicensed under this repository's MPL-2.0 license. The required notice and license URL are preserved in `licenses/vajban/LICENSE`.
 
 \n## Vajban ezafe model weights
 
