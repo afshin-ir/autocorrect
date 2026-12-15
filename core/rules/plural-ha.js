@@ -4,7 +4,7 @@ const SOURCE = Object.freeze({
   title: "دستور خط فارسی (ویرایش جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۴۰–۴۱، بخش «ها (نشانهٔ جمع)»",
-  url: "https://motamem.org/wp-content/uploads/2025/10/Dastour-e-Khat-1402.pdf"
+  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const LETTERS = "[\\p{L}\\p{M}\\u200c]+";
