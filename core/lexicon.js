@@ -119,12 +119,16 @@ function createLexicon({ sources = [], entries = [] } = {}) {
     }
   }
 
-  const allEntries = [...byForm.values()].flat().sort((left, right) =>
+  for (const [form, formEntries] of byForm) {
+    byForm.set(form, Object.freeze(formEntries));
+  }
+
+  const allEntries = Object.freeze([...byForm.values()].flat().sort((left, right) =>
     left.form < right.form ? -1 :
       left.form > right.form ? 1 :
         left.sourceId < right.sourceId ? -1 :
           left.sourceId > right.sourceId ? 1 : 0
-  );
+  ));
 
   return Object.freeze({
     has(form) {
@@ -146,9 +150,9 @@ function createLexicon({ sources = [], entries = [] } = {}) {
       return allEntries;
     },
     sources() {
-      return [...sourceMap.values()].sort((left, right) =>
+      return Object.freeze([...sourceMap.values()].sort((left, right) =>
         left.id < right.id ? -1 : left.id > right.id ? 1 : 0
-      );
+      ));
     }
   });
 }
