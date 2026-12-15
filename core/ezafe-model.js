@@ -355,6 +355,7 @@ module.exports = {
   tokenize,
   endsWithSilentHe,
   extractFeatures,
+  makeTagger,
   NOT_EZAFE,
   PRONOUNCED_HE,
   PRONOUNCED_HE_WORDS
