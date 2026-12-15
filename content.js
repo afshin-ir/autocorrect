@@ -633,35 +633,46 @@
     if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
     const target = event.target;
     if (!(target instanceof HTMLElement) || target.isContentEditable) {
-      replaceInEditable(target);
+      replaceInEditable(target, event);
       return;
     }
     if (target instanceof HTMLTextAreaElement) {
-      replaceInInput(target);
+      replaceInInput(target, event);
       return;
     }
     if (target instanceof HTMLInputElement) {
       const type = (target.type || "text").toLowerCase();
       if (!["text", "search", "tel"].includes(type)) return;
-      replaceInInput(target);
+      replaceInInput(target, event);
     }
   }
 
-  function replaceInInput(input) {
+  function replaceInInput(input, event) {
     if (input.readOnly || input.disabled || input.selectionStart === null || input.selectionEnd === null) return;
     if (input.selectionStart !== input.selectionEnd) return;
     const caret = input.selectionStart;
     const correction = findCorrection(input.value.slice(0, caret));
     if (!correction) return;
-    input.setRangeText(correction.replace, correction.start, correction.end, "end");
-    input.dispatchEvent(new InputEvent("input", {
-      bubbles: true,
-      inputType: "insertReplacementText",
-      data: correction.replace
-    }));
+    const delimiter = getInlineDelimiter(event.key);
+    const replacementText = correction.replace + delimiter;
+    let inserted = false;
+    if (typeof input.setSelectionRange === "function" &&
+        typeof document.execCommand === "function") {
+      input.setSelectionRange(correction.start, correction.end);
+      inserted = document.execCommand("insertText", false, replacementText);
+    }
+    if (inserted && delimiter) event.preventDefault();
+    if (!inserted) {
+      input.setRangeText(correction.replace, correction.start, correction.end, "end");
+      input.dispatchEvent(new InputEvent("input", {
+        bubbles: true,
+        inputType: "insertReplacementText",
+        data: correction.replace
+      }));
+    }
   }
 
-  function replaceInEditable(target) {
+  function replaceInEditable(target, event) {
     if (!(target instanceof HTMLElement)) return;
     const editor = target.closest('[contenteditable="true"], [contenteditable=""]') ||
       (target.isContentEditable ? target : null);
@@ -683,18 +694,32 @@
     const replacementRange = document.createRange();
     replacementRange.setStart(startPoint.node, startPoint.offset);
     replacementRange.setEnd(selection.anchorNode, selection.anchorOffset);
-    replacementRange.deleteContents();
-    const inserted = document.createTextNode(correction.replace);
-    replacementRange.insertNode(inserted);
-    replacementRange.setStartAfter(inserted);
-    replacementRange.collapse(true);
     selection.removeAllRanges();
     selection.addRange(replacementRange);
-    editor.dispatchEvent(new InputEvent("input", {
-      bubbles: true,
-      inputType: "insertReplacementText",
-      data: correction.replace
-    }));
+    const delimiter = getInlineDelimiter(event.key);
+    const replacementText = correction.replace + delimiter;
+    const inserted = typeof document.execCommand === "function"
+      ? document.execCommand("insertText", false, replacementText)
+      : false;
+    if (inserted && delimiter) event.preventDefault();
+    if (!inserted) {
+      replacementRange.deleteContents();
+      const textNode = document.createTextNode(correction.replace);
+      replacementRange.insertNode(textNode);
+      replacementRange.setStartAfter(textNode);
+      replacementRange.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(replacementRange);
+      editor.dispatchEvent(new InputEvent("input", {
+        bubbles: true,
+        inputType: "insertReplacementText",
+        data: correction.replace
+      }));
+    }
+  }
+
+  function getInlineDelimiter(key) {
+    return key === " " || /^[.,;:!?()[\]{}'"…،؛؟]$/u.test(key) ? key : "";
   }
 
   function pointAtTextOffset(root, offset) {

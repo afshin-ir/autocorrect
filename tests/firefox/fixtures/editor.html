@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>آزمون مرورگری دستورخط</title>
+  <script>
+    window.__dasturkhatKeyEvents = [];
+    window.addEventListener("keydown", (event) => {
+      const selection = window.getSelection();
+      const target = event.target;
+      window.__dasturkhatKeyEvents.push({
+        key: event.key,
+        targetTag: target?.tagName || target?.nodeName,
+        targetId: target?.id || target?.parentElement?.id || "",
+        isContentEditable: Boolean(target?.isContentEditable),
+        activeElementId: document.activeElement?.id || "",
+        selectionCollapsed: selection?.isCollapsed ?? null,
+        anchorNodeType: selection?.anchorNode?.nodeType ?? null,
+        anchorNodeValue: selection?.anchorNode?.nodeValue ?? null,
+        anchorOffset: selection?.anchorOffset ?? null,
+        editorText: document.getElementById("editable")?.textContent ?? ""
+      });
+    }, true);
+  </script>
+</head>
+<body>
+  <label for="plain">ورودی</label>
+  <input id="plain" type="text">
+  <label for="multiline">متن چندخطی</label>
+  <textarea id="multiline"></textarea>
+  <label for="editable">ویرایشگر</label>
+  <div id="editable" contenteditable="true"></div>
+  <label for="multinode">ویرایشگر چندبخشی</label>
+  <div id="multinode" contenteditable="true"><span>این </span><strong>طور</strong></div>
+</body>
+</html>

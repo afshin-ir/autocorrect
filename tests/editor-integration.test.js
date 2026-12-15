@@ -16,8 +16,9 @@ function extractBetween(startMarker, endMarker) {
 const productionHandlers = [
   extractBetween("  function isDelimiter(event) {", "\n\n  const pauseStorageKey"),
   extractBetween("  function onKeydown(event) {", "\n\n  function replaceInInput"),
-  extractBetween("  function replaceInInput(input) {", "\n\n  function replaceInEditable"),
-  extractBetween("  function replaceInEditable(target) {", "\n\n  function pointAtTextOffset"),
+  extractBetween("  function replaceInInput(input, event) {", "\n\n  function replaceInEditable"),
+  extractBetween("  function replaceInEditable(target, event) {", "\n\n  function getInlineDelimiter"),
+  extractBetween("  function getInlineDelimiter(key) {", "\n\n  function pointAtTextOffset"),
   extractBetween("  function pointAtTextOffset(root, offset) {", "\n  document.addEventListener")
 ];
 

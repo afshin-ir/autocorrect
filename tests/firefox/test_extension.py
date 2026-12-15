@@ -1,0 +1,166 @@
+import os
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from selenium import webdriver
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.support.ui import WebDriverWait
+
+
+ROOT = Path(__file__).resolve().parent
+FIXTURES = ROOT / "fixtures"
+EXTENSION = Path(os.environ["DASTURKHAT_XPI"]).resolve()
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+
+class DasturkhatFirefoxTests(unittest.TestCase):
+    @staticmethod
+    def _text(element_id, driver):
+        return driver.find_element(By.ID, element_id).get_attribute("textContent").replace(chr(160), " ")
+
+    @classmethod
+    def setUpClass(cls):
+        handler = lambda *args, **kwargs: QuietHandler(
+            *args, directory=str(FIXTURES), **kwargs
+        )
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        cls.server_thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.server_thread.start()
+
+        options = Options()
+        options.add_argument("-headless")
+        cls.driver = webdriver.Firefox(options=options)
+        cls.driver.install_addon(str(EXTENSION), temporary=True)
+        cls.wait = WebDriverWait(cls.driver, 8)
+        cls.driver.get(f"http://127.0.0.1:{cls.server.server_port}/editor.html")
+
+    @classmethod
+    def tearDownClass(cls):
+        if hasattr(cls, "driver"):
+            cls.driver.quit()
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def setUp(self):
+        self.driver.refresh()
+        probe = self.wait.until(lambda d: d.find_element(By.ID, "plain"))
+        probe.click()
+
+        # The content script loads its rules and settings asynchronously after
+        # navigation. Retry a real correction probe until the extension is ready
+        # instead of failing when the first keystroke arrives too early.
+        def extension_is_ready(driver):
+            field = driver.find_element(By.ID, "plain")
+            field.clear()
+            field.send_keys("این طور", Keys.SPACE)
+            return field.get_attribute("value") == "این‌طور "
+
+        try:
+            WebDriverWait(self.driver, 20, poll_frequency=0.25).until(extension_is_ready)
+        except TimeoutException:
+            self.fail(
+                "Firefox extension did not become ready after refresh. "
+                f"Browser state: {self._diagnostic_state('plain')!r}"
+            )
+
+        probe.clear()
+
+    def _diagnostic_state(self, element_id):
+        return self.driver.execute_script("""
+            const element = document.getElementById(arguments[0]);
+            const selection = window.getSelection();
+            return {
+              activeElement: document.activeElement?.id || document.activeElement?.tagName,
+              innerHTML: element?.innerHTML ?? null,
+              textContent: element?.textContent ?? null,
+              isContentEditable: element?.isContentEditable ?? null,
+              selectionCollapsed: selection?.isCollapsed ?? null,
+              anchorNode: selection?.anchorNode?.nodeName ?? null,
+              anchorNodeValue: selection?.anchorNode?.nodeValue ?? null,
+              anchorOffset: selection?.anchorOffset ?? null,
+              events: window.__dasturkhatKeyEvents || []
+            };
+        """, element_id)
+
+    def _type_and_wait_for_correction(self, element_id):
+        element = self.driver.find_element(By.ID, element_id)
+        element.click()
+        element.send_keys("این طور", Keys.SPACE)
+        try:
+            self.wait.until(
+                lambda d: d.find_element(By.ID, element_id).get_attribute("value") == "این‌طور "
+                if element_id != "editable" and element_id != "multinode"
+                else self._text(element_id, d) == "این‌طور "
+            )
+        except TimeoutException as error:
+            self.fail(
+                f"Firefox did not correct {element_id}. "
+                f"Browser state: {self._diagnostic_state(element_id)!r}"
+            )
+        return element
+
+    def test_text_input_is_corrected_in_real_firefox(self):
+        self._type_and_wait_for_correction("plain")
+        self.assertEqual(self.driver.find_element(By.ID, "plain").get_attribute("value"), "این‌طور ")
+
+    def test_textarea_is_corrected_in_real_firefox(self):
+        self._type_and_wait_for_correction("multiline")
+        self.assertEqual(self.driver.find_element(By.ID, "multiline").get_attribute("value"), "این‌طور ")
+
+    def test_punctuation_delimiter_is_preserved_in_real_firefox(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.click()
+        editor.send_keys("این طور", ",")
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این‌طور,"
+        )
+        self.assertEqual(editor.get_attribute("value"), "این‌طور,")
+
+    def test_enter_delimiter_is_preserved_in_real_firefox(self):
+        editor = self.driver.find_element(By.ID, "multiline")
+        editor.click()
+        editor.send_keys("این طور", Keys.ENTER)
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این‌طور\n"
+        )
+        self.assertEqual(editor.get_attribute("value"), "این‌طور\n")
+
+    def test_contenteditable_is_corrected_in_real_firefox(self):
+        self._type_and_wait_for_correction("editable")
+        self.assertEqual(self._text("editable", self.driver), "این‌طور ")
+
+    def test_correction_crosses_inline_nodes_in_contenteditable(self):
+        editor = self.driver.find_element(By.ID, "multinode")
+        editor.click()
+        editor.send_keys(Keys.END, Keys.SPACE)
+        try:
+            self.wait.until(lambda d: self._text("multinode", d) == "این‌طور ")
+        except TimeoutException:
+            self.fail(
+                "Firefox did not correct the multi-node editor. "
+                f"Browser state: {self._diagnostic_state('multinode')!r}"
+            )
+        self.assertEqual(self._text("multinode", self.driver), "این‌طور ")
+
+    def test_undo_and_redo_restore_original_and_corrected_text(self):
+        editor = self.driver.find_element(By.ID, "editable")
+        editor.click()
+        editor.send_keys("این طور", Keys.SPACE)
+        self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
+        editor.send_keys(Keys.CONTROL, "z")
+        self.wait.until(lambda d: self._text("editable", d) == "این طور")
+        editor.send_keys(Keys.CONTROL, Keys.SHIFT, "z")
+        self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
