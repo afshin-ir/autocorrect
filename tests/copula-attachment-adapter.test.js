@@ -8,6 +8,7 @@ const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const { copulaAttachmentRule } = require("../core/rules/copula-attachment.js");
 const { experimentalLexicon } = require("../core/data/experimental-lexicon.js");
+const { knownWords } = require("../core/data/known-words.js");
 
 const source = {
   id: "test-orthography",
@@ -59,6 +60,16 @@ test("unifies the current verbal-suffix and indefinite-ya adapters", () => {
 test("handles possessive and object suffixes after known consonant-final words", () => {
   const input = "کتاب اش و برادر ام";
   const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "کتابش و برادرم");
+  assert.equal(result.diagnostics.length, 2);
+});
+
+
+test("uses the licensed Hazm word list for common consonant-final stems", () => {
+  assert.equal(knownWords.has("کتاب"), true);
+  assert.equal(knownWords.has("برادر"), true);
+  const input = "کتاب اش و برادر ام";
+  const result = run(input, { lexicon: createLexicon() });
   assert.equal(applyFixes(input, result.fixes), "کتابش و برادرم");
   assert.equal(result.diagnostics.length, 2);
 });
