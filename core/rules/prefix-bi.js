@@ -54,7 +54,7 @@ function isPartOfLexicalizedGiyPhrase(inputText, match, context) {
     if (!inputText.startsWith(entry.form, start)) return false;
     const end = start + entry.form.length;
     const next = inputText[end];
-    return next === undefined || !/[\\p{L}\\p{M}\\p{N}_]/u.test(next);
+    return next === undefined || !/[\p{L}\p{M}\p{N}_]/u.test(next);
   });
 }
 
