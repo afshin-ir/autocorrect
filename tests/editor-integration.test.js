@@ -151,7 +151,7 @@ function createHarness(options = {}) {
       replace: options.replacement || "درست"
     };
   };
-  const generated = "let autocorrectPaused = initialPaused;\\nlet rulesReady = initialRulesReady;\\nlet halfSpaceSettingsReady = initialSettingsReady;\\n" + productionHandlers + "\\nreturn { onKeydown, replaceInInput, replaceInEditable, pointAtTextOffset };";
+  const generated = "let autocorrectPaused = initialPaused;\nlet rulesReady = initialRulesReady;\nlet halfSpaceSettingsReady = initialSettingsReady;\n" + productionHandlers + "\nreturn { onKeydown, replaceInInput, replaceInEditable, pointAtTextOffset };";
   const handlers = new Function(
     "findCorrection", "initialPaused", "initialRulesReady", "initialSettingsReady",
     "HTMLElement", "HTMLTextAreaElement", "HTMLInputElement", "InputEvent", "document", generated
