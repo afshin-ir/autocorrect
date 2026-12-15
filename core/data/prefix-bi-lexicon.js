@@ -16,7 +16,7 @@ const sources = Object.freeze([
     title: "رفتار پیشین افزونهٔ دستورخط",
     license: "Original project rule data",
     url: null,
-    attribution: "فهرست biPrefixWords در content.js؛ برای سازگاری و ردیابی رفتار قبلی"
+    attribution: "قواعد و استثناهای ثبت‌شده در content.js؛ برای ردیابی سازگاری"
   }
 ]);
 
