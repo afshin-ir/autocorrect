@@ -53,8 +53,8 @@ test("scoring accepts injected weights and Platt calibration without bundling we
   assert.ok(Math.abs(result[0].probability - expected) < 1e-12);
 });
 
-test("scoring fails explicitly when no model weights are supplied", () => {
-  const model = createEzafeModel();
+test("scoring fails explicitly when default model use is disabled", () => {
+  const model = createEzafeModel({ useDefaultModel: false });
   assert.throws(() => model.score("خانه بزرگ"), /weights have not been supplied/);
 });
 
