@@ -632,6 +632,15 @@
     if (autocorrectPaused) return;
     if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
     const target = event.target;
+
+    // Let the browser insert a space as its own native editing operation.
+    // Correct the preceding word only after that insertion, so Undo reverses
+    // the correction while preserving the delimiter and the caret position.
+    if (event.key === " ") {
+      setTimeout(() => replaceAfterSpace(target), 0);
+      return;
+    }
+
     if (!(target instanceof HTMLElement) || target.isContentEditable) {
       replaceInEditable(target, event);
       return;
@@ -644,6 +653,93 @@
       const type = (target.type || "text").toLowerCase();
       if (!["text", "search", "tel"].includes(type)) return;
       replaceInInput(target, event);
+    }
+  }
+
+  function replaceAfterSpace(target) {
+    if (!(target instanceof HTMLElement)) return;
+
+    if (target instanceof HTMLTextAreaElement ||
+        (target instanceof HTMLInputElement &&
+         ["text", "search", "tel"].includes((target.type || "text").toLowerCase()))) {
+      if (target.readOnly || target.disabled ||
+          target.selectionStart === null || target.selectionEnd === null ||
+          target.selectionStart !== target.selectionEnd) return;
+
+      const caret = target.selectionStart;
+      if (caret < 1 || target.value[caret - 1] !== " ") return;
+      const correction = findCorrection(target.value.slice(0, caret - 1));
+      if (!correction) return;
+
+      const replacementLength = correction.replace.length;
+      const replacedLength = correction.end - correction.start;
+      target.setSelectionRange(correction.start, correction.end);
+      const inserted = typeof document.execCommand === "function" &&
+        document.execCommand("insertText", false, correction.replace);
+      if (!inserted) {
+        target.setRangeText(correction.replace, correction.start, correction.end, "end");
+        target.dispatchEvent(new InputEvent("input", {
+          bubbles: true,
+          inputType: "insertReplacementText",
+          data: correction.replace
+        }));
+      }
+
+      const nextCaret = caret + replacementLength - replacedLength;
+      target.setSelectionRange(nextCaret, nextCaret);
+      return;
+    }
+
+    const editor = target.closest('[contenteditable="true"], [contenteditable=""]') ||
+      (target.isContentEditable ? target : null);
+    if (!editor) return;
+
+    const selection = document.getSelection();
+    if (!selection || !selection.isCollapsed || !selection.anchorNode ||
+        !editor.contains(selection.anchorNode)) return;
+
+    const beforeCaret = document.createRange();
+    beforeCaret.selectNodeContents(editor);
+    beforeCaret.setEnd(selection.anchorNode, selection.anchorOffset);
+    const textBeforeCaret = beforeCaret.toString();
+    if (!textBeforeCaret.endsWith(" ")) return;
+
+    const textBeforeSpace = textBeforeCaret.slice(0, -1);
+    const correction = findCorrection(textBeforeSpace);
+    if (!correction) return;
+
+    const startPoint = pointAtTextOffset(editor, correction.start);
+    const endPoint = pointAtTextOffset(editor, textBeforeSpace.length);
+    if (!startPoint || !endPoint) return;
+
+    const replacementRange = document.createRange();
+    replacementRange.setStart(startPoint.node, startPoint.offset);
+    replacementRange.setEnd(endPoint.node, endPoint.offset);
+    selection.removeAllRanges();
+    selection.addRange(replacementRange);
+
+    const inserted = typeof document.execCommand === "function" &&
+      document.execCommand("insertText", false, correction.replace);
+    if (!inserted) {
+      replacementRange.deleteContents();
+      const textNode = document.createTextNode(correction.replace);
+      replacementRange.insertNode(textNode);
+      editor.dispatchEvent(new InputEvent("input", {
+        bubbles: true,
+        inputType: "insertReplacementText",
+        data: correction.replace
+      }));
+    }
+
+    const nextCaretOffset = textBeforeSpace.length +
+      correction.replace.length - (correction.end - correction.start) + 1;
+    const nextPoint = pointAtTextOffset(editor, nextCaretOffset);
+    if (nextPoint) {
+      const caretRange = document.createRange();
+      caretRange.setStart(nextPoint.node, nextPoint.offset);
+      caretRange.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(caretRange);
     }
   }
 
