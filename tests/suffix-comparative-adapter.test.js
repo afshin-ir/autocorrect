@@ -60,13 +60,19 @@ test("uses the orthographic dictionary for lexicalized superlative forms", () =>
   assert.equal(applyFixes(input, result.fixes), "بهترین، بیشترین و کمترین");
 });
 
-test("requires diacritics to select the archaic مه and که exceptions", () => {
-  const input = "مِه تر، کِه ترین؛ اما مه تر و که ترین";
+test("recognizes unvowelled مهتر and کهتر as current Academy exceptions", () => {
+  const input = "مِه تر، کِه ترین؛ مه تر و که ترین";
   const result = run(input);
   assert.equal(
     applyFixes(input, result.fixes),
-    "مِهتر، کِهترین؛ اما مه‌تر و که‌ترین"
+    "مِهتر، کِهترین؛ مهتر و کهترین"
   );
+  const unvowelled = byRule(result, suffixComparativeRule.id).filter((item) =>
+    item.text.startsWith("مه") || item.text.startsWith("که")
+  );
+  assert.ok(unvowelled.every((item) =>
+    item.source.title === "دستور خط فارسی (ویرایش جدید)"
+  ));
 });
 
 test("does not automatically resolve the ambiguous stem کلان", () => {
@@ -85,12 +91,12 @@ test("keeps the lexicalized noun کلانتر and accepts explicit کلان‌ت
 });
 
 test("corrects attached superlative forms but not lexicalized exceptions", () => {
-  const input = "بزرگترین، زیباترین، کلانترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین و نسترین";
+  const input = "بزرگترین، زیباترین، کلانترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین، مهترین، کهترین و نسترین";
   const result = run(input);
   assert.equal(byRule(result, suffixComparativeRule.id).length, 2);
   assert.equal(
     applyFixes(input, result.fixes),
-    "بزرگ‌ترین، زیباترین، کلان‌ترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین و نسترین"
+    "بزرگ‌ترین، زیباترین، کلان‌ترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین، مهترین، کهترین و نسترین"
   );
 });
 
