@@ -653,8 +653,12 @@
     const caret = input.selectionStart;
     const correction = findCorrection(input.value.slice(0, caret));
     if (!correction) return;
-    input.setSelectionRange(correction.start, correction.end);
-    const inserted = document.execCommand("insertText", false, correction.replace);
+    let inserted = false;
+    if (typeof input.setSelectionRange === "function" &&
+        typeof document.execCommand === "function") {
+      input.setSelectionRange(correction.start, correction.end);
+      inserted = document.execCommand("insertText", false, correction.replace);
+    }
     if (!inserted) {
       input.setRangeText(correction.replace, correction.start, correction.end, "end");
       input.dispatchEvent(new InputEvent("input", {
@@ -689,7 +693,9 @@
     replacementRange.setEnd(selection.anchorNode, selection.anchorOffset);
     selection.removeAllRanges();
     selection.addRange(replacementRange);
-    const inserted = document.execCommand("insertText", false, correction.replace);
+    const inserted = typeof document.execCommand === "function"
+      ? document.execCommand("insertText", false, correction.replace)
+      : false;
     if (!inserted) {
       replacementRange.deleteContents();
       const textNode = document.createTextNode(correction.replace);
