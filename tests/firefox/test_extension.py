@@ -288,10 +288,11 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 10)
-        self.assertGreater(result["lexicon"]["entryCount"], 50)
+        self.assertEqual(len(result["ruleIds"]), 13)
+        self.assertGreater(result["lexicon"]["entryCount"], 300)
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))
+        self.assertIn("tihu-persian-pronunciation-dictionary", source_ids)
 
     def test_shadow_safe_fixes_match_legacy_live_corrections(self):
         cases = [
@@ -300,6 +301,9 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("بی توجه", "بی‌توجه"),
             ("بزرگ تر", "بزرگ‌تر"),
             ("هماتاق", "هم‌اتاق"),
+            ("خانه ای", "خانه‌ای"),
+            ("گره ای", "گرهی"),
+            ("بی علاقه گی", "بی‌علاقگی"),
         ]
         editor = self.driver.find_element(By.ID, "plain")
         for original, expected in cases:
@@ -363,6 +367,41 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             );
         """, original, result["diagnostics"])
         self.assertTrue(valid)
+
+    def test_pronunciation_lexicon_improves_legacy_final_he_heuristic(self):
+        original = "توجیه ای"
+        engine_result = self._experimental_engine_result(original, "review")
+        self.assertEqual(engine_result["fixed"], "توجیهی")
+
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys(original, Keys.SPACE)
+        self.wait.until(
+            lambda driver:
+                driver.find_element(By.ID, "plain").get_attribute("value") == "توجیه‌ای "
+        )
+
+    def test_ambiguous_pronunciation_is_review_only_in_real_firefox(self):
+        original = "روزه ای"
+        review = self._experimental_engine_result(original, "review")
+        self.assertEqual(review["fixed"], original)
+        matches = [
+            item for item in review["diagnostics"]
+            if item["ruleId"] == "fa.halfspace.indefinite-ya-ambiguous"
+        ]
+        self.assertEqual(len(matches), 1)
+        self.assertIsNone(matches[0]["autoFix"])
+
+        typing = self._experimental_engine_result(original, "typing")
+        self.assertEqual(typing["diagnostics"], [])
+
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys(original, Keys.SPACE)
+        self.wait.until(
+            lambda driver:
+                driver.find_element(By.ID, "plain").get_attribute("value") == "روزه‌ای "
+        )
 
 
 if __name__ == "__main__":
