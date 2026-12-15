@@ -80,5 +80,5 @@ test("bundled Vajban weights and Platt calibration score candidates by default",
 test("bundled Hazm POS data is used by the default feature tagger", () => {
   const model = createEzafeModel();
   const features = model.features("خانه کتاب");
-  assert.ok(features.includes("w1t=N"));
+  assert.ok(features.includes("w1t=N,AJ,RES"));
 });
