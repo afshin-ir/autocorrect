@@ -30,7 +30,7 @@ test("corrects spaced forms of documented هم compounds", () => {
 test("corrects attached forms of documented هم compounds", () => {
   const input = "هماتاق، همبازی، همپایه، همقدم، همگروه، هم‌نسل، هم‌نگاشت، هم‌مخرج و هموطن";
   const result = run(input);
-  assert.equal(result.diagnostics.length, 5);
+  assert.equal(result.diagnostics.length, 6);
   assert.equal(
     applyFixes(input, result.fixes),
     "هم‌اتاق، هم‌بازی، هم‌پایه، هم‌قدم، هم‌گروه، هم‌نسل، هم‌نگاشت، هم‌مخرج و هم‌وطن"
@@ -38,7 +38,7 @@ test("corrects attached forms of documented هم compounds", () => {
 });
 
 test("removes half-spaces from lexicalized هم exceptions", () => {
-  const input = "هم‌اره، هم‌ان، هم‌اورد، هم‌آهنگ، هم‌آیش، هم‌باز، هم‌تا، هم‌چنان، هم‌چنین، هم‌چو، هم‌چون، هم‌دل، هم‌دم، هم‌دیگر، هم‌راه، هم‌زن، هم‌سان، هم‌سایه، هم‌سر، هم‌شهری، هم‌شیره، هم‌کار، هم‌کرد، هم‌کف، هم‌گن، هم‌گون، هم‌و، هم‌وار، هم‌واره، هم‌وند، هم‌یدون و هم‌ین";
+  const input = "هم‌اره، هم‌ان، هم‌اورد، هم‌اهنگ، هم‌ایش، هم‌باز، هم‌تا، هم‌چنان، هم‌چنین، هم‌چو، هم‌چون، هم‌دل، هم‌دم، هم‌دیگر، هم‌راه، هم‌زن، هم‌سان، هم‌سایه، هم‌سر، هم‌شهری، هم‌شیره، هم‌کار، هم‌کرد، هم‌کف، هم‌گن، هم‌گون، هم‌و، هم‌وار، هم‌واره، هم‌وند، هم‌یدون و هم‌ین";
   const result = run(input);
   assert.equal(result.diagnostics.length, 32);
   assert.equal(
