@@ -29,3 +29,14 @@ The rule refers to *دستور خط فارسی (ویراست جدید)*, فره�
 
 The adapter uses the existing Tihu-derived pronunciation classifications only through the already documented `final-he-lexicon.js` data. Those entries remain GPL-3.0-or-later as stated above; diagnostics that rely on them carry the Tihu attribution.
 
+## Hazm known-word data
+
+- Project: [Hazm](https://github.com/roshan-research/hazm)
+- Upstream source: Vajban 1.24.0, `packages/textlint-rule-preset-farhangestan/src/dict/hazm-words.json`
+- Upstream commit: `9c40ace8a4a21fbabf018c7bb49790b491c9ccba`
+- Included file: `core/data/hazm-words.json` (27,071 word forms)
+- Copyright: Copyright (c) 2013 Alireza Nourian
+- License: MIT; full text in `LICENSES/Hazm-MIT.txt`
+
+The word list is used only as a conservative known-word gate for the Vajban-derived copula adapter. The list is distributed unchanged; the MIT copyright and permission notice are retained. The Vajban-derived rule code remains separately licensed under PolyForm Noncommercial 1.0.0.
+
