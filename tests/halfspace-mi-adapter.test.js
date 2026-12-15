@@ -57,8 +57,14 @@ test("preserves punctuation and surrounding text outside the diagnostic range", 
   assert.equal(applyFixes(input, result.fixes), "(می‌شود)، اما نمی‌رود!");
 });
 
-test("does not match inside a larger word or across non-ASCII whitespace", () => {
-  for (const input of ["کلمه‌می شود", "کلمه‌نمی رود", "می\u00a0شود", "می\nشود"]) {
+test("matches the legacy boundary rule, including ZWNJ as a boundary", () => {
+  const zwnjInput = "کلمه‌می شود";
+  const zwnjResult = run(zwnjInput);
+  assert.equal(zwnjResult.diagnostics.length, 1);
+  assert.equal(zwnjResult.diagnostics[0].text, "می شود");
+  assert.equal(applyFixes(zwnjInput, zwnjResult.fixes), "کلمه‌می‌شود");
+
+  for (const input of ["کلمهمی شود", "کلمه_می شود", "می\u00a0شود", "می\nشود"]) {
     assert.equal(run(input).diagnostics.length, 0, input);
   }
 });
