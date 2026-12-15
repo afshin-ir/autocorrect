@@ -82,9 +82,11 @@ test("does not mistake the copula «است» for an attached suffix", () => {
   assert.equal(result.diagnostics.length, 1);
 });
 
-test("keeps pronounced and ambiguous final-heh words unchanged", () => {
+test("uses the pronounced-heh form and leaves ambiguous words unchanged", () => {
   const input = "گره ای و کوه ام و روزه ای";
-  assert.equal(run(input).diagnostics.length, 0);
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "گرهی و کوه ام و روزه ای");
+  assert.equal(result.diagnostics.length, 1);
 });
 
 test("does not infer a final-heh class for an unknown word", () => {
