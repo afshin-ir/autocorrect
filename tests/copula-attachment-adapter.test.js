@@ -94,6 +94,14 @@ test("does not mistake the copula «است» for an attached suffix", () => {
   assert.equal(result.diagnostics.length, 1);
 });
 
+
+test("distinguishes a verb followed by vocative «ای» from a lexical noun", () => {
+  const input = "گفتی ای دوست؛ کشتی ای در دریا دیدم";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "گفتی ای دوست؛ کشتی‌ای در دریا دیدم");
+  assert.equal(result.diagnostics.length, 1);
+});
+
 test("uses the pronounced-heh form and leaves ambiguous words unchanged", () => {
   const input = "گره ای و کوه ام و روزه ای";
   const result = run(input);
