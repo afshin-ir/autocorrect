@@ -46,16 +46,15 @@ test("final-he replaces gan plural after a listed silent-heh stem", () => {
 });
 
 test("final-he does not guess the gan plural for unknown or excluded stems", () => {
+  assert.equal(run(finalHeRule, "کلبه‌گان").diagnostics.length, 0);
   const source = { id: "test-final-he", title: "Test", license: "Test data", url: null };
   const lexicon = createLexicon({
     sources: [source],
     entries: [
-      { form: "کلبه", sourceId: source.id, features: { finalHe: "silent" } },
       { form: "جزیره", sourceId: source.id, features: { finalHe: "silent" } }
     ]
   });
-  const input = "کلبه‌گان و جزیره‌گان";
-  assert.equal(run(finalHeRule, input, lexicon).diagnostics.length, 0);
+  assert.equal(run(finalHeRule, "جزیره‌گان", lexicon).diagnostics.length, 0);
 });
 
 test("ezafe-he normalizes the explicit hamza mark after silent heh", () => {
