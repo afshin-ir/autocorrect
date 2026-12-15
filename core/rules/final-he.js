@@ -20,7 +20,7 @@ const SUFFIX_PATTERN = new RegExp(
   "gu"
 );
 const GAN_PATTERN = new RegExp(
-  BOUNDARY + "(" + LETTER + "{2,}ه)(" + ZWNJ + "| )گان(?=$|[^\\p{L}\\p{M}\\p{N}_])",
+  BOUNDARY + "(" + LETTER + "+(?:" + ZWNJ + LETTER + "+)*ه)(" + ZWNJ + "| )گان(?=$|[^\\p{L}\\p{M}\\p{N}_])",
   "gu"
 );
 const EZAFE_MARK_PATTERN = new RegExp(
