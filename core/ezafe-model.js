@@ -15,6 +15,18 @@
  */
 
 const DEFAULT_VERBS = require("./data/hazm-verbs.json");
+const DEFAULT_MODEL = require("./data/ezafe-model.json");
+const DEFAULT_POS_DATA = require("./data/ezafe-pos.json");
+
+function buildPosTags(tags) {
+  const result = Object.create(null);
+  for (const [tag, words] of Object.entries(tags || {})) {
+    for (const word of words.split(" ")) result[word] = tag;
+  }
+  return result;
+}
+
+const DEFAULT_POS_TAGS = buildPosTags(DEFAULT_POS_DATA.tags);
 
 const ZWNJ = "\u200c";
 const HAMZA_ABOVE = "\u0654";
@@ -99,7 +111,7 @@ function endsWithSilentHe(word) {
 }
 
 function makeTagger(options) {
-  const pos = options.posTags || {};
+  const pos = options.posTags || DEFAULT_POS_TAGS;
   const past = new Set(options.pastVerbs || DEFAULT_VERBS.past);
   const present = new Set(options.presentVerbs || DEFAULT_VERBS.present);
   const pastEnd = ["یم", "ید", "ند", "م", "ی", ""];
@@ -264,8 +276,10 @@ function sigmoid(value) {
 }
 
 function createEzafeModel(config = {}) {
-  const weights = config.weights || null;
-  const calibration = config.calibration || { a: 1, b: 0 };
+  const weights = Object.prototype.hasOwnProperty.call(config, "weights")
+    ? config.weights
+    : (config.useDefaultModel === false ? null : DEFAULT_MODEL.weights);
+  const calibration = config.calibration || DEFAULT_MODEL.calibration || { a: 1, b: 0 };
   const tagger = makeTagger(config);
   const notEzafe = config.notEzafe ? new Set(config.notEzafe) : NOT_EZAFE;
 
