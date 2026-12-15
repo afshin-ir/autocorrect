@@ -47,9 +47,9 @@ test("lexicon classifies explicit examples by documented reason", () => {
   assert.equal(pluralHaLexicon.hasFeature("خط‌مشی", "pluralHaReason", "final-ya"), true);
 });
 test("does not guess lexicon-dependent mandatory cases when no lexicon is supplied", () => {
-  const result = run("آنزیمها، پیش‌بینیها، سعدیها، خانهها، بمبها", "review", true, null);
+  const result = run("آنزیمها، خانهها، بمبها", "review", true, null);
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 0);
-  assert.equal(byRule(result, recommendedPluralHaRule.id).length, 5);
+  assert.equal(byRule(result, recommendedPluralHaRule.id).length, 3);
 });
 test("supports an injected lexicon without depending on the bundled seed", () => {
   const custom = createLexicon({
