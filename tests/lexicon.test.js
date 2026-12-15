@@ -78,6 +78,17 @@ test("rejects malformed entries and feature values", () => {
   }), /feature names/);
 });
 
+test("rejects malformed source metadata and non-finite feature values", () => {
+  assert.throws(() => createLexicon({
+    sources: [{ id: "x", title: "Source", license: "MIT", version: {} }],
+    entries: []
+  }), /version/);
+  assert.throws(() => createLexicon({
+    sources,
+    entries: [{ form: "واژه", sourceId: "academy", features: { score: Infinity } }]
+  }), /finite scalar/);
+});
+
 test("returns immutable entries and source metadata", () => {
   const lexicon = createLexicon({
     sources,
