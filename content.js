@@ -524,6 +524,7 @@
   const pageSiteKey = currentHostname.startsWith("www.") ? currentHostname.slice(4) : currentHostname;
   let autocorrectPaused = false;
   let lastReportedPageState = null;
+  const recentSpaceCorrections = new WeakMap();
 
   function reportPageState() {
     const state = {
@@ -630,6 +631,11 @@
 
   function onKeydown(event) {
     if (autocorrectPaused) return;
+    if (event.ctrlKey && !event.shiftKey && !event.metaKey && !event.altKey &&
+        event.key.toLowerCase() === "z") {
+      setTimeout(() => restoreCaretAfterUndo(event.target), 0);
+      return;
+    }
     if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
     const target = event.target;
 
@@ -654,6 +660,41 @@
       if (!["text", "search", "tel"].includes(type)) return;
       replaceInInput(target, event);
     }
+  }
+
+  function restoreCaretAfterUndo(target) {
+    if (!(target instanceof HTMLElement)) return;
+    const editor = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+      ? target
+      : (target.closest('[contenteditable="true"], [contenteditable=""]') ||
+         (target.isContentEditable ? target : null));
+    if (!editor) return;
+
+    const history = recentSpaceCorrections.get(editor);
+    if (!history?.length) return;
+    const currentText = editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement
+      ? editor.value
+      : editor.textContent;
+    let matchIndex = -1;
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].value === currentText) { matchIndex = i; break; }
+    }
+    if (matchIndex === -1) return;
+
+    const [entry] = history.splice(matchIndex, 1);
+    if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+      editor.setSelectionRange(entry.caret, entry.caret);
+      return;
+    }
+
+    const point = pointAtTextOffset(editor, entry.caret);
+    if (!point) return;
+    const range = document.createRange();
+    range.setStart(point.node, point.offset);
+    range.collapse(true);
+    const selection = document.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
   }
 
   function replaceAfterSpace(target) {
@@ -687,6 +728,9 @@
 
       const nextCaret = caret + replacementLength - replacedLength;
       target.setSelectionRange(nextCaret, nextCaret);
+      const history = recentSpaceCorrections.get(target) || [];
+      history.push({ value: target.value, caret: nextCaret });
+      recentSpaceCorrections.set(target, history);
       return;
     }
 
@@ -702,7 +746,7 @@
     beforeCaret.selectNodeContents(editor);
     beforeCaret.setEnd(selection.anchorNode, selection.anchorOffset);
     const textBeforeCaret = beforeCaret.toString();
-    if (!textBeforeCaret.endsWith(" ")) return;
+    if (!/[ \u00a0]$/u.test(textBeforeCaret)) return;
 
     const textBeforeSpace = textBeforeCaret.slice(0, -1);
     const correction = findCorrection(textBeforeSpace);
@@ -740,6 +784,9 @@
       caretRange.collapse(true);
       selection.removeAllRanges();
       selection.addRange(caretRange);
+      const history = recentSpaceCorrections.get(editor) || [];
+      history.push({ value: editor.textContent, caret: nextCaretOffset });
+      recentSpaceCorrections.set(editor, history);
     }
   }
 
