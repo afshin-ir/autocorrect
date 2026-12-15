@@ -46,7 +46,7 @@ test("final-he replaces gan plural after a listed silent-heh stem", () => {
 });
 
 test("final-he does not guess the gan plural for unknown or excluded stems", () => {
-  assert.equal(run(finalHeRule, "کلبه‌گان").diagnostics.length, 0);
+  assert.equal(run(finalHeRule, "ژرفه‌گان").diagnostics.length, 0);
   const source = { id: "test-final-he", title: "Test", license: "Test data", url: null };
   const lexicon = createLexicon({
     sources: [source],
@@ -72,7 +72,7 @@ test("ezafe-he converts the spaced yeh forms to the canonical ezafe mark", () =>
 });
 
 test("ezafe-he does not rewrite pronounced, ambiguous or unknown final heh", () => {
-  const input = "فرماندهٔ سپاه و روزهٔ من و کلبهٔ او";
+  const input = "فرماندهٔ سپاه و روزهٔ من و ژرفهٔ او";
   assert.equal(run(ezafeHeRule, input).diagnostics.length, 0);
 });
 
