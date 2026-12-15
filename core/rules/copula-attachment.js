@@ -3,6 +3,8 @@
 /*
  * Adapted from Vajban 1.24.0:
  * packages/textlint-rule-preset-farhangestan/src/rules/copula-attachment.ts
+ * Verb-form disambiguation is adapted from:
+ * packages/textlint-rule-preset-farhangestan/src/rules/mi-prefix.ts
  * Upstream commit: 9c40ace8a4a21fbabf018c7bb49790b491c9ccba
  *
  * Copyright (c) 2026 Navid Berahmand (https://berahmand.com)
