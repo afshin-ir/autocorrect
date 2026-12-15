@@ -42,7 +42,7 @@ test("marked ezafe forms are recognized but omitted from unmarked candidates", (
   assert.ok(marked.every(item => item.marked));
 });
 
-test("scoring accepts injected weights and Platt calibration without bundling weights", () => {
+test("scoring accepts injected weights and Platt calibration", () => {
   const model = createEzafeModel({
     weights: { b: 1 },
     calibration: { a: 1.185, b: 0.601 }
