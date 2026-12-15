@@ -22,7 +22,7 @@ function isException(stem, suffix) {
 function makeDiagnostic(inputText, match, stem, suffix) {
   const cleanStem = stem.replace(/\u200c+$/u, "");
   const start = match.index + match[1].length;
-  const end = start + match[2].length + match[3].length;
+  const end = match.index + match[0].length;
   const original = inputText.slice(start, end);
   const replacement = cleanStem + "\u200c" + suffix;
 
