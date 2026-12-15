@@ -201,7 +201,10 @@ class DasturkhatFirefoxTests(unittest.TestCase):
                 range.setEnd(selection.anchorNode, selection.anchorOffset);
                 return range.toString();
             """)
-        self.wait.until(lambda d: caret_text(d) == "می شود ")
+        try:
+            self.wait.until(lambda d: caret_text(d) == "می شود ")
+        except TimeoutException:
+            self.fail(f"contenteditable caret was not restored: {self._diagnostic_state('editable')!r}; caret text={caret_text(self.driver)!r}")
         editor.send_keys("ادامه")
         self.assertEqual(self._text("editable", self.driver), "می شود ادامه")
 
