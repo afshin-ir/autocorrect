@@ -26,6 +26,11 @@ const entries = Object.freeze([
     sourceId: "academy-orthography-1401",
     features: { hamPrefixRequired: true }
   })),
+  {
+    form: "آهنگ",
+    sourceId: "academy-orthography-1401",
+    features: { hamLexicalized: true, hamLexicalizedReplacement: "هماهنگ" }
+  },
   ...[
     "هماره", "همان", "هماورد", "هماهنگ", "همایش", "همباز", "همتا",
     "همچنان", "همچنین", "همچو", "همچون", "همدل", "همدم", "همدیگر",
