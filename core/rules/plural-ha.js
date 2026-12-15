@@ -18,7 +18,7 @@ const NON_PLURAL_WORDS = new Set([
   "گرانبها", "خونبها", "کمبها", "پربها"
 ]);
 const NON_JOINING = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و", "أ", "إ", "ؤ", "ٱ"]);
-function cleanStem(stem) { return stem.replace(/\\u200c+$/u, ""); }
+function cleanStem(stem) { return stem.replace(/\u200c+$/u, ""); }
 function joinWithHalfSpace(stem, suffix = "ها") {
   const clean = cleanStem(stem);
   const last = [...clean].pop() || "";
