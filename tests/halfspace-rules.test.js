@@ -94,7 +94,7 @@ const disabledCases = [
   ["bi", "بی توجه", { bi: false }],
   ["comparative", "بزرگ تر", { comparative: false }],
   ["ham", "هم بازی", { ham: false }],
-  ["indefinite ya", "خانه ای", { indefiniteYa: false }],
+  ["indefinite ya lexical correction", "خانه گی", { indefiniteYa: false }],
   ["verbal suffix", "رفته ام", { suffix: false }],
   ["fixed compounds", "این طور", { fixedCompounds: false }]
 ];
