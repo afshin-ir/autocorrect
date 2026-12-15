@@ -161,6 +161,24 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys(Keys.CONTROL, Keys.SHIFT, "z")
         self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
 
+    def test_space_undo_restores_original_text_in_plain_input(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.click()
+        editor.send_keys("این طور", Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این‌طور ")
+        editor.send_keys(Keys.CONTROL, "z")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این طور")
+        self.assertEqual(editor.get_attribute("value"), "این طور")
+
+    def test_space_undo_restores_original_text_in_textarea(self):
+        editor = self.driver.find_element(By.ID, "multiline")
+        editor.click()
+        editor.send_keys("این طور", Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این‌طور ")
+        editor.send_keys(Keys.CONTROL, "z")
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این طور")
+        self.assertEqual(editor.get_attribute("value"), "این طور")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
