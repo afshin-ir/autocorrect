@@ -73,7 +73,7 @@ const finalHeRule = Object.freeze({
     SUFFIX_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(SUFFIX_PATTERN)) {
       const word = match[2];
-      if (finalHeClass(word, context) !== "pronounced") continue;
+      if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "pronounced") continue;
       const start = match.index + match[1].length;
       const end = start + match[2].length + 1 + match[3].length;
       const replacement = word + match[3].slice(1);
@@ -89,7 +89,7 @@ const finalHeRule = Object.freeze({
     GAN_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(GAN_PATTERN)) {
       const stem = match[2];
-      if (finalHeClass(stem, context) !== "silent" || NOT_GAN_PLURAL.has(stem)) continue;
+      if (finalHeClass(stem, context, { allowKnownSilentFallback: true }) !== "silent" || NOT_GAN_PLURAL.has(stem)) continue;
       if (!(known(stem, context) || PAST_STEMS.has(stem.slice(0, -1)))) continue;
       if (match[3] === " " && !/(?:نده|ده|ته)$/u.test(stem)) continue;
       const start = match.index + match[1].length;
@@ -106,7 +106,7 @@ const finalHeRule = Object.freeze({
     EZAFE_MARK_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(EZAFE_MARK_PATTERN)) {
       const word = match[2] + "ه";
-      if (finalHeClass(word, context) !== "pronounced") continue;
+      if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "pronounced") continue;
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
       const replacement = word + "ِ";
