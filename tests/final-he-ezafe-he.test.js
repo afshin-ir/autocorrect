@@ -39,15 +39,23 @@ test("final-he corrects the ezafe mark after pronounced heh to kasra", () => {
 });
 
 test("final-he replaces gan plural after a listed silent-heh stem", () => {
-  const input = "نماینده‌گان و دست‌نشانده‌گان";
+  const input = "کننده‌گان و گرفته‌گان";
   const result = run(finalHeRule, input);
-  assert.equal(applyFixes(input, result.fixes), "نمایندگان و دست‌نشاندگان");
+  assert.equal(applyFixes(input, result.fixes), "کنندگان و گرفتگان");
   assert.equal(result.diagnostics.length, 2);
 });
 
 test("final-he does not guess the gan plural for unknown or excluded stems", () => {
+  const source = { id: "test-final-he", title: "Test", license: "Test data", url: null };
+  const lexicon = createLexicon({
+    sources: [source],
+    entries: [
+      { form: "کلبه", sourceId: source.id, features: { finalHe: "silent" } },
+      { form: "جزیره", sourceId: source.id, features: { finalHe: "silent" } }
+    ]
+  });
   const input = "کلبه‌گان و جزیره‌گان";
-  assert.equal(run(finalHeRule, input).diagnostics.length, 0);
+  assert.equal(run(finalHeRule, input, lexicon).diagnostics.length, 0);
 });
 
 test("ezafe-he normalizes the explicit hamza mark after silent heh", () => {
