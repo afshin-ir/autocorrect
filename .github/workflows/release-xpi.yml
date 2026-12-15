@@ -1,23 +1,9 @@
 name: Build and publish Dasturkhat XPI
-# Release metadata for version 0.3.62 is maintained in this workflow.
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - "manifest.json"
-      - "background.js"
-      - "content.js"
-      - "dictionary.json"
-      - "book-variants.json"
-      - "preferred-words.json"
-      - "options.js"
-      - "options.html"
-      - "options.css"
-      - "icons/**"
-      - ".github/workflows/release-xpi.yml"
-  workflow_dispatch:
+    tags:
+      - "V.*"
 
 permissions:
   contents: write
@@ -34,7 +20,8 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.62"
+          TAG="V.${VERSION}"
+          test "${GITHUB_REF_NAME}" = "${TAG}"
           for file in *.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -46,8 +33,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="$(node -p "require('./manifest.json').version")"
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.62.xpi" \
+          zip -qr "dist/Dasturkhat-${VERSION}.xpi" \
             manifest.json background.js content.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
@@ -58,22 +46,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="V.0.3.62"
-          ASSET="dist/Dasturkhat-0.3.62.xpi"
-          NOTES="$(mktemp)"
-          cat > "$NOTES" <<'EOF'
-          ## نسخهٔ ۰٫۳٫۶۲
-
-          - محدودشدن اصلاح خودکار یای نکره به واژه‌های مختوم به «ه»؛ برای نمونه «خانه ای» به «خانه‌ای» تبدیل می‌شود، اما عبارت‌هایی مانند «ویتامین ای» دست‌نخورده می‌مانند.
-          - به‌روزرسانی توضیحات این قاعده در صفحهٔ تنظیمات و README.
-          - افزودن آزمون‌های رگرسیون برای اطمینان از حفظ رفتار درست قاعده.
-          EOF
+          VERSION="$(node -p "require('./manifest.json').version")"
+          TAG="V.${VERSION}"
+          ASSET="dist/Dasturkhat-${VERSION}.xpi"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "دستورخط ۰٫۳٫۶۲" --notes-file "$NOTES"
             gh release upload "$TAG" "$ASSET" --clobber
           else
             gh release create "$TAG" "$ASSET" \
               --target "$GITHUB_SHA" \
-              --title "دستورخط ۰٫۳٫۶۲" \
-              --notes-file "$NOTES"
+              --title "دستورخط ${VERSION}" \
+              --generate-notes
           fi
