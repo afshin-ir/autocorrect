@@ -4,6 +4,7 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
 const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
+
 function extractBetween(startMarker, endMarker) {
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, "missing handler: " + startMarker);
@@ -18,7 +19,7 @@ const productionHandlers = [
   extractBetween("  function replaceInInput(input) {", "\n\n  function replaceInEditable"),
   extractBetween("  function replaceInEditable(target) {", "\n\n  function pointAtTextOffset"),
   extractBetween("  function pointAtTextOffset(root, offset) {", "\n  document.addEventListener")
-].join("\n\n");
+];
 
 class FakeHTMLElement {
   constructor() {
@@ -76,7 +77,6 @@ class FakeRange {
     this.isCollapsed = false;
   }
   selectNodeContents(root) {
-    this.root = root;
     this.startContainer = root.textNode;
     this.startOffset = 0;
     this.endContainer = root.textNode;
@@ -97,7 +97,7 @@ class FakeRange {
     return "";
   }
   deleteContents() {
-    if (this.startContainer !== this.endContainer) throw new Error("multi-node range not supported by this focused fixture");
+    if (this.startContainer !== this.endContainer) throw new Error("multi-node fixture not supported");
     const node = this.startContainer;
     node.nodeValue = node.nodeValue.slice(0, this.startOffset) + node.nodeValue.slice(this.endOffset);
     this.endOffset = this.startOffset;
@@ -111,10 +111,9 @@ class FakeRange {
   setStartAfter() {
     this.startOffset += this.insertedLength || 0;
   }
-  collapse(toStart) {
+  collapse() {
     this.isCollapsed = true;
-    if (toStart) this.endOffset = this.startOffset;
-    else this.endOffset = this.startOffset;
+    this.endOffset = this.startOffset;
   }
 }
 
@@ -130,10 +129,6 @@ class FakeEditor extends FakeHTMLElement {
   closest() {
     return this;
   }
-  dispatchEvent(event) {
-    this.events.push(event);
-    return true;
-  }
 }
 
 function createHarness(options = {}) {
@@ -141,6 +136,7 @@ function createHarness(options = {}) {
   const document = {
     getSelection: () => selection,
     createRange: () => new FakeRange(),
+    createTextNode: (value) => new FakeTextNode(value),
     createTreeWalker: (root) => {
       let visited = false;
       return {
@@ -161,177 +157,17 @@ function createHarness(options = {}) {
       replace: options.replacement || "درست"
     };
   };
-  const generated = `let autocorrectPaused = initialPaused;\nlet rulesReady = initialRulesReady;\nlet halfSpaceSettingsReady = initialSettingsReady;\n${productionHandlers}\nreturn { onKeydown, replaceInInput, replaceInEditable, pointAtTextOffset };`const test = require("node:test");
-const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
-
-const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
-function extractBetween(startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  assert.notEqual(start, -1, "missing handler: " + startMarker);
-  const end = source.indexOf(endMarker, start);
-  assert.notEqual(end, -1, "missing handler boundary: " + endMarker);
-  return source.slice(start, end);
-}
-
-const productionHandlers = [
-  extractBetween("  function isDelimiter(event) {", "\n\n  const pauseStorageKey"),
-  extractBetween("  function onKeydown(event) {", "\n\n  function replaceInInput"),
-  extractBetween("  function replaceInInput(input) {", "\n\n  function replaceInEditable"),
-  extractBetween("  function replaceInEditable(target) {", "\n\n  function pointAtTextOffset"),
-  extractBetween("  function pointAtTextOffset(root, offset) {", "\n  document.addEventListener")
-].join("\n\n");
-
-class FakeHTMLElement {
-  constructor() {
-    this.isContentEditable = false;
-    this.isConnected = true;
-    this.disabled = false;
-    this.readOnly = false;
-    this.events = [];
-  }
-  dispatchEvent(event) {
-    this.events.push(event);
-    return true;
-  }
-}
-
-class FakeInputEvent {
-  constructor(type, init = {}) {
-    this.type = type;
-    Object.assign(this, init);
-  }
-}
-
-class FakeInput extends FakeHTMLElement {
-  constructor(value, type = "text", caret = value.length) {
-    super();
-    this.value = value;
-    this.type = type;
-    this.selectionStart = caret;
-    this.selectionEnd = caret;
-  }
-  setRangeText(replacement, start, end, selectionMode) {
-    this.value = this.value.slice(0, start) + replacement + this.value.slice(end);
-    const caret = start + replacement.length;
-    if (selectionMode === "end") {
-      this.selectionStart = caret;
-      this.selectionEnd = caret;
-    }
-  }
-}
-
-class FakeTextArea extends FakeInput {}
-
-class FakeTextNode {
-  constructor(value) {
-    this.nodeValue = value;
-  }
-}
-
-class FakeRange {
-  constructor() {
-    this.startContainer = null;
-    this.startOffset = 0;
-    this.endContainer = null;
-    this.endOffset = 0;
-    this.isCollapsed = false;
-  }
-  selectNodeContents(root) {
-    this.root = root;
-    this.startContainer = root.textNode;
-    this.startOffset = 0;
-    this.endContainer = root.textNode;
-    this.endOffset = root.textNode.nodeValue.length;
-  }
-  setEnd(node, offset) {
-    this.endContainer = node;
-    this.endOffset = offset;
-  }
-  setStart(node, offset) {
-    this.startContainer = node;
-    this.startOffset = offset;
-  }
-  toString() {
-    if (this.startContainer === this.endContainer) {
-      return this.startContainer.nodeValue.slice(this.startOffset, this.endOffset);
-    }
-    return "";
-  }
-  deleteContents() {
-    if (this.startContainer !== this.endContainer) throw new Error("multi-node range not supported by this focused fixture");
-    const node = this.startContainer;
-    node.nodeValue = node.nodeValue.slice(0, this.startOffset) + node.nodeValue.slice(this.endOffset);
-    this.endOffset = this.startOffset;
-  }
-  insertNode(node) {
-    const target = this.startContainer;
-    target.nodeValue = target.nodeValue.slice(0, this.startOffset) +
-      node.nodeValue + target.nodeValue.slice(this.startOffset);
-    this.insertedLength = node.nodeValue.length;
-  }
-  setStartAfter() {
-    this.startOffset += this.insertedLength || 0;
-  }
-  collapse(toStart) {
-    this.isCollapsed = true;
-    if (toStart) this.endOffset = this.startOffset;
-    else this.endOffset = this.startOffset;
-  }
-}
-
-class FakeEditor extends FakeHTMLElement {
-  constructor(value) {
-    super();
-    this.isContentEditable = true;
-    this.textNode = new FakeTextNode(value);
-  }
-  contains(node) {
-    return node === this.textNode;
-  }
-  closest() {
-    return this;
-  }
-  dispatchEvent(event) {
-    this.events.push(event);
-    return true;
-  }
-}
-
-function createHarness(options = {}) {
-  const selection = options.selection || { isCollapsed: true, anchorNode: null, anchorOffset: 0 };
-  const document = {
-    getSelection: () => selection,
-    createRange: () => new FakeRange(),
-    createTreeWalker: (root) => {
-      let visited = false;
-      return {
-        nextNode() {
-          if (visited) return null;
-          visited = true;
-          return root.textNode || null;
-        }
-      };
-    }
-  };
-  const findCorrection = (text) => {
-    const trigger = options.trigger || "اشتباه";
-    if (!text.endsWith(trigger)) return null;
-    return {
-      start: text.length - trigger.length,
-      end: text.length,
-      replace: options.replacement || "درست"
-    };
-  };
-  const generated = `let autocorrectPaused = initialPaused;
-let rulesReady = initialRulesReady;
-let halfSpaceSettingsReady = initialSettingsReady;
-${productionHandlers}
-return { onKeydown, replaceInInput, replaceInEditable, pointAtTextOffset };`
+  const generated = [
+    "let autocorrectPaused = initialPaused;",
+    "let rulesReady = initialRulesReady;",
+    "let halfSpaceSettingsReady = initialSettingsReady;",
+    ...productionHandlers,
+    "return { onKeydown, replaceInInput, replaceInEditable, pointAtTextOffset };"
+  ].join("\n");
   const handlers = new Function(
     "findCorrection", "initialPaused", "initialRulesReady", "initialSettingsReady",
-    "HTMLElement", "HTMLTextAreaElement", "HTMLInputElement", "InputEvent", "document", generated
+    "HTMLElement", "HTMLTextAreaElement", "HTMLInputElement", "InputEvent", "document", "NodeFilter",
+    generated
   )(
     findCorrection,
     options.paused === true,
@@ -341,7 +177,8 @@ return { onKeydown, replaceInInput, replaceInEditable, pointAtTextOffset };`
     FakeTextArea,
     FakeInput,
     FakeInputEvent,
-    document
+    document,
+    { SHOW_TEXT: 4 }
   );
   return { ...handlers, selection, document };
 }
@@ -406,7 +243,7 @@ test("ignores unsupported input types and non-delimiter keys", () => {
   assert.equal(ordinaryKey.value, "اشتباه");
 });
 
-test("waits until rules and settings have loaded", () => {
+test("waits until rules and settings have loaded and skips paused sites", () => {
   for (const options of [{ rulesReady: false }, { settingsReady: false }, { paused: true }]) {
     const input = new FakeInput("اشتباه");
     createHarness(options).onKeydown(keydown(input));
@@ -418,8 +255,7 @@ test("waits until rules and settings have loaded", () => {
 test("corrects a contenteditable text node and restores the caret", () => {
   const editor = new FakeEditor("اشتباه ادامه");
   const selection = { isCollapsed: true, anchorNode: editor.textNode, anchorOffset: "اشتباه".length };
-  const harness = createHarness({ selection });
-  harness.onKeydown(keydown(editor));
+  createHarness({ selection }).onKeydown(keydown(editor));
   assert.equal(editor.textNode.nodeValue, "درست ادامه");
   assert.equal(selection.anchorNode, editor.textNode);
   assert.equal(selection.anchorOffset, "درست".length);
