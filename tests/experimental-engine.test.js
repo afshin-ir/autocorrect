@@ -45,8 +45,8 @@ test("runs all experimental rule adapters together using one composed lexicon", 
   ));
 });
 
-test("the experimental engine exposes a stable registry of ten rules", () => {
-  assert.equal(experimentalRules.length, 10);
+test("the experimental engine exposes a stable registry of eleven rules", () => {
+  assert.equal(experimentalRules.length, 11);
   assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 10);
 });
 
