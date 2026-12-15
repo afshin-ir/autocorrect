@@ -264,3 +264,56 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+    def test_experimental_rule_engine_runs_in_real_firefox(self):
+        self.driver.execute_script("""
+            const script = document.createElement("script");
+            script.src = "/rule-engine.bundle.js";
+            document.head.appendChild(script);
+        """)
+        self.wait.until(
+            lambda driver: driver.execute_script(
+                "return Boolean(window.DasturkhatRuleEngine)"
+            )
+        )
+
+        result = self.driver.execute_script("""
+            const input = "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق";
+            const analysis = window.DasturkhatRuleEngine.analyze(input, { mode: "review" });
+            return {
+              input,
+              diagnostics: analysis.diagnostics.map((item) => ({
+                ruleId: item.ruleId,
+                start: item.start,
+                end: item.end,
+                text: item.text,
+                replacement: item.replacements?.[0] ?? null,
+                autoFix: item.autoFix
+              })),
+              corrected: window.DasturkhatRuleEngine.applyFixes(input, analysis.fixes),
+              ruleIds: window.DasturkhatRuleEngine.ruleIds,
+              lexiconEntryCount: window.DasturkhatRuleEngine.lexicon.entryCount
+            };
+        """)
+
+        self.assertEqual(result["input"], "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق")
+        self.assertEqual(
+            result["corrected"],
+            "می‌شود؛ آنزیم‌ها؛ بی‌توجه؛ بزرگ‌تر؛ هم‌اتاق؛ هم اتاق"
+        )
+        self.assertGreaterEqual(result["lexiconEntryCount"], 80)
+        self.assertEqual(len(result["ruleIds"]), 10)
+        self.assertEqual(len(result["diagnostics"]), 6)
+        self.assertTrue(
+            any(
+                item["ruleId"] == "fa.halfspace.prefix-ham-ambiguous"
+                and item["autoFix"] is None
+                for item in result["diagnostics"]
+            )
+        )
+        for item in result["diagnostics"]:
+            self.assertEqual(
+                result["input"][item["start"]:item["end"]],
+                item["text"]
+            )
