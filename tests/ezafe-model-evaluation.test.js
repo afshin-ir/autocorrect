@@ -104,16 +104,24 @@ test("held-out manually labeled ezafe contexts: threshold and calibration report
 
   const calibration = fitPlatt(train);
   const report = [0.5, 0.7, 0.8, 0.9, 0.95].map(t => metrics(holdout, calibration.a, calibration.b, t));
+  const defaultReport = [0.5, 0.7, 0.8, 0.9].map(t =>
+    metrics(holdout, modelData.calibration.a, modelData.calibration.b, t));
   const brier = metrics(holdout, calibration.a, calibration.b, 0.5).brier;
-  console.log("\nEZAFE HELD-OUT EVALUATION (300 upstream manually labeled contexts)");
+  const falsePositives = holdout.filter(row => row.y === 0 &&
+    sigmoid(calibration.a * row.z + calibration.b) >= 0.8).map(row => row.context);
+  const falseNegatives = holdout.filter(row => row.y === 1 &&
+    sigmoid(calibration.a * row.z + calibration.b) < 0.8).map(row => row.context);
+  console.log("\nEZAFE HELD-OUT EVALUATION (443 upstream manually labeled contexts)");
   console.log(JSON.stringify({
     total: rows.length,
     train: train.length,
     holdout: holdout.length,
     positiveRate: Number((holdout.reduce((s, r) => s + r.y, 0) / holdout.length).toFixed(3)),
-    platt: { a: Number(calibration.a.toFixed(4)), b: Number(calibration.b.toFixed(4)) },
+    fittedPlatt: { a: Number(calibration.a.toFixed(4)), b: Number(calibration.b.toFixed(4)) },
     brier,
-    thresholds: report
+    thresholds: report,
+    upstreamCalibrationThresholds: defaultReport,
+    errorsAt08: { falsePositives, falseNegatives }
   }, null, 2));
 
   assert.ok(Number.isFinite(brier) && brier >= 0 && brier <= 1);
