@@ -197,8 +197,8 @@ function applyFixes(inputText, fixes) {
     assert(fix.start >= 0 && fix.end >= fix.start && fix.end <= inputText.length, "fix range is invalid");
     assert(typeof fix.text === "string" && inputText.slice(fix.start, fix.end) === fix.text, "fix text does not match its input range");
     assert(typeof fix.replacement === "string", "fix replacement must be a string");
-    if (index > 0) {
-      assert(!rangesOverlap(ordered[index - 1], fix), "fixes contain overlapping ranges");
+    for (let previous = 0; previous < index; previous += 1) {
+      assert(!rangesOverlap(ordered[previous], fix), "fixes contain overlapping ranges");
     }
   }
 
