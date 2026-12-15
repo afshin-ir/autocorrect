@@ -150,8 +150,6 @@ const ambiguousPrefixBiRule = Object.freeze({
       if (hasFeature(stem, "biLexicalized", context) ||
           hasFeature(stem, "biPrefix", context) ||
           hasFeature(stem, "biPreposition", context)) continue;
-      const start = match.index + match[1].length;
-      const end = match.index + match[0].length;
       diagnostics.push({
         start,
         end,
