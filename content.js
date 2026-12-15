@@ -393,9 +393,9 @@
     }
 
     if (halfSpaceSettings.suffix) {
-      if (/\u200c(?:ایم|ای|ام|اید|اند)$/u.test(text)) return null;
+      if (/\u200c(?:ایم|ام|اید|اند)$/u.test(text)) return null;
 
-      const spacedSuffixMatch = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+ه) +(ایم|ای|ام|اید|اند)$/u.exec(text);
+      const spacedSuffixMatch = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+ه) +(ایم|ام|اید|اند)$/u.exec(text);
       if (spacedSuffixMatch) {
         const stem = spacedSuffixMatch[2].replace(/\u200c+$/u, "");
         const start = spacedSuffixMatch.index + spacedSuffixMatch[1].length;
