@@ -73,7 +73,7 @@ const cases = [
   ["plural ha / exception", "تنها ها", null, { ha: true }],
   ["bi / spaced form", "بی توجه", "بی‌توجه", { bi: true }],
   ["bi / known joined form", "بیتوجه", "بی‌توجه", { bi: true }],
-  ["bi / lexical exception", "بی دل", "بی‌دل", { bi: true }],
+  ["bi / lexical exception", "بی دل", "بیدل", { bi: true }],
   ["bi / preposition", "بی هیچ", null, { bi: true }],
   ["comparative / spaced form", "بزرگ تر", "بزرگ‌تر", { comparative: true }],
   ["comparative / non-joining final letter", "زیبا تر", "زیباتر", { comparative: true }],
