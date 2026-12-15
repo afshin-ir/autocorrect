@@ -188,7 +188,7 @@ function afterHeOrYeh(word, ending, next, context) {
 }
 
 function afterConsonant(word, ending, next, context) {
-  if (!isKnown(word, context) ||
+  if (!isKnown(word, context) || isVerbForm(word) ||
       (typeof context.isVerbForm === "function" && context.isVerbForm(word)) ||
       FUNCTION_WORDS.has(word)) return null;
   if (ending === "اند" && next !== undefined && !isKnown(next, context)) return null;
@@ -304,7 +304,7 @@ const copulaAttachmentRule = Object.freeze({
       const end = start + match[0].length - match[1].length;
       const replacement = word + "ی" + ending;
       if (HAMZA_WORDS.has(full) || FINAL_HAMZA.has(word) ||
-          (typeof context.isKnown === "function" && context.isKnown(word + "ء")) ||
+          isKnown(word + "ء", context) ||
           (!isKnown(word, context) && !isKnown(replacement, context))) continue;
       pushFix(
         diagnostics, inputText, start, end, replacement,
@@ -325,7 +325,7 @@ const copulaAttachmentRule = Object.freeze({
         const end = start + match[2].length + 1 + ending.length;
         if (!context.isSpokenAt(inputText, start) ||
             !(isKnown(word, context) || (typeof context.isSpokenWord === "function" && context.isSpokenWord(word))) ||
-            FUNCTION_WORDS.has(word) ||
+            FUNCTION_WORDS.has(word) || isVerbForm(word) ||
             (typeof context.isVerbForm === "function" && context.isVerbForm(word))) continue;
         const last = word[word.length - 1];
         if ("آوءأؤئ".includes(last)) continue;
