@@ -15,6 +15,13 @@
  */
 
 const { knownWords } = require("../data/known-words.js");
+const hazmVerbs = require("../data/hazm-verbs.json");
+
+const PRESENT_VERBS = new Set(hazmVerbs.present);
+const PAST_VERBS = new Set(hazmVerbs.past);
+const PRESENT_ENDINGS = ["یم", "ید", "ند", "م", "ی", "د"];
+const PAST_ENDINGS = ["یم", "ید", "ند", "م", "ی", ""];
+const BARE_PRESENT = new Set(["توان"]);
 
 const ZWNJ = "\u200c";
 const LETTER = /[\p{L}\p{M}]/u;
@@ -82,6 +89,20 @@ function isKnown(word, context) {
     forms.push(word.slice(0, -1), compact.endsWith("ی") ? compact.slice(0, -1) : compact);
   }
   return forms.some((form) => knownWords.has(form));
+}
+
+function isVerbForm(word) {
+  const candidates = word.startsWith("ا") ? [word, "آ" + word.slice(1)] : [word];
+  for (const form of candidates) {
+    if (BARE_PRESENT.has(form)) return true;
+    for (const ending of PRESENT_ENDINGS) {
+      if (form.endsWith(ending) && PRESENT_VERBS.has(form.slice(0, -ending.length))) return true;
+    }
+    for (const ending of PAST_ENDINGS) {
+      if (form.endsWith(ending) && PAST_VERBS.has(form.slice(0, -ending.length))) return true;
+    }
+  }
+  return false;
 }
 
 function finalHeClass(word, context) {
@@ -157,8 +178,8 @@ function afterHeOrYeh(word, ending, next, context) {
     if (klass === "pronounced") return ending === "ای" ? word + "ی" : null;
     if (klass !== "silent") return null;
   } else if (ending === "ای" &&
-      typeof context.isVerbForm === "function" &&
-      context.isVerbForm(word) && !isKnown(word, context)) {
+      ((typeof context.isVerbForm === "function" && context.isVerbForm(word)) || isVerbForm(word)) &&
+      !isKnown(word, context)) {
     return null;
   }
   return word + ZWNJ + ending;
