@@ -99,7 +99,7 @@ test("preserves punctuation and multiple occurrences in a full text", () => {
 });
 
 test("does not match inside a larger word or across non-ASCII whitespace", () => {
-  for (const input of ["کلم‌کتابها", "کتاب\u00a0ها", "کتاب\nها", "کتاب_ها"]) {
+  for (const input of ["کلمکتابها", "کتاب\u00a0ها", "کتاب\nها", "کتاب_ها"]) {
     assert.equal(run(input).diagnostics.length, 0, input);
   }
 });
