@@ -325,7 +325,7 @@ function createEzafeModel(config = {}) {
       return rows[candidateIndex] ? rows[candidateIndex].features.slice() : null;
     },
     scoreContext(contextText) {
-      const tokens = String(contextText).trim().split(/\\s+/);
+      const tokens = String(contextText).trim().split(" ");
       const index = tokens.findIndex(token => token.startsWith("[") && token.endsWith("]"));
       if (index < 0) return null;
       tokens[index] = tokens[index].slice(1, -1);
