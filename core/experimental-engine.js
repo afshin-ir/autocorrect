@@ -22,7 +22,7 @@ const experimentalRegistry = createRuleRegistry(experimentalRules);
 function analyzeExperimentalText(inputText, options = {}) {
   const context = {
     ...(options.context || {}),
-    lexicon: options.lexicon || experimentalLexicon
+    lexicon: options.lexicon || (options.context && options.context.lexicon) || experimentalLexicon
   };
   return analyzeText(inputText, {
     ...options,
