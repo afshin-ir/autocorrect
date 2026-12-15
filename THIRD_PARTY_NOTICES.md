@@ -16,7 +16,7 @@
 The adapter `core/rules/copula-attachment.js` is adapted from:
 
 - Project: Vajban 1.24.0
-- Upstream file: `packages/textlint-rule-preset-farhangestan/src/rules/copula-attachment.ts`
+- Upstream files: `packages/textlint-rule-preset-farhangestan/src/rules/copula-attachment.ts` and the verb-form helper in `packages/textlint-rule-preset-farhangestan/src/rules/mi-prefix.ts`
 - Upstream commit: `9c40ace8a4a21fbabf018c7bb49790b491c9ccba`
 - Copyright: Copyright (c) 2026 Navid Berahmand (https://berahmand.com)
 - License: PolyForm Noncommercial 1.0.0
