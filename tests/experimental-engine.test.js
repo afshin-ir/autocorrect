@@ -15,16 +15,19 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   assert.ok(ids.includes("academy-orthography-1401"));
   assert.ok(ids.includes("academy-orthographic-dictionary"));
   assert.ok(ids.includes("legacy-project-rule"));
+  assert.ok(ids.includes("tihu-persian-pronunciation-dictionary"));
   assert.ok(experimentalLexicon.hasFeature("خانه", "pluralHaRequired", true));
   assert.ok(experimentalLexicon.hasFeature("توجه", "biPrefix", true));
   assert.ok(experimentalLexicon.hasFeature("به", "comparativeReplacement", "بهتر"));
   assert.ok(experimentalLexicon.hasFeature("اتاق", "hamPrefixRequired", true));
   assert.equal(experimentalLexicon.hasFeature("خانه", "finalHe", "silent"), true);
   assert.equal(experimentalLexicon.hasFeature("گره", "finalHe", "pronounced"), true);
+  assert.equal(experimentalLexicon.hasFeature("توجیه", "finalHe", "pronounced"), true);
+  assert.equal(experimentalLexicon.hasFeature("بی علاقه گی", "suffixGiyReplacement", "بی‌علاقگی"), true);
 });
 
 test("runs all experimental rule adapters together using one composed lexicon", () => {
-  const input = "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق؛ خسته ام؛ خانه ای؛ گره ای";
+  const input = "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق؛ خسته ام؛ خانه ای؛ گره ای؛ توجیه ای؛ روزه ای؛ بی علاقه گی";
   const result = analyzeExperimentalText(input, { mode: "review" });
 
   assert.deepEqual(
@@ -37,21 +40,54 @@ test("runs all experimental rule adapters together using one composed lexicon", 
       "fa.halfspace.prefix-ham",
       "fa.halfspace.prefix-ham-ambiguous",
       "fa.halfspace.verbal-suffix",
-      "fa.halfspace.indefinite-ya-after-heh"
+      "fa.halfspace.indefinite-ya-after-heh",
+      "fa.halfspace.indefinite-ya-ambiguous",
+      "fa.suffix.giy-lexicalized"
     ])
   );
   assert.equal(
     applyFixes(input, result.fixes),
-    "می‌شود؛ آنزیم‌ها؛ بی‌توجه؛ بزرگ‌تر؛ هم‌اتاق؛ هم اتاق؛ خسته‌ام؛ خانه‌ای؛ گرهی"
+    "می‌شود؛ آنزیم‌ها؛ بی‌توجه؛ بزرگ‌تر؛ هم‌اتاق؛ هم اتاق؛ خسته‌ام؛ خانه‌ای؛ گرهی؛ توجیهی؛ روزه ای؛ بی‌علاقگی"
   );
   assert.ok(result.diagnostics.some((item) =>
     item.ruleId === "fa.halfspace.prefix-ham-ambiguous" && item.autoFix === null
   ));
+  assert.ok(result.diagnostics.some((item) =>
+    item.ruleId === "fa.halfspace.indefinite-ya-ambiguous" && item.autoFix === null
+  ));
+  assert.equal(
+    result.diagnostics.filter((item) => item.ruleId === "fa.halfspace.prefix-bi").length,
+    1
+  );
+  assert.equal(
+    result.diagnostics.filter((item) => item.ruleId === "fa.suffix.giy-lexicalized").length,
+    1
+  );
 });
 
-test("the experimental engine exposes a stable registry of twelve rules", () => {
-  assert.equal(experimentalRules.length, 12);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 12);
+test("the experimental engine exposes a stable registry of fourteen rules", () => {
+  assert.equal(experimentalRules.length, 14);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 14);
+});
+
+test("ambiguous final-he pronunciation is review-only and never auto-applied", () => {
+  const review = analyzeExperimentalText("روزه ای", { mode: "review" });
+  assert.equal(
+    review.diagnostics.some((item) => item.ruleId === "fa.halfspace.indefinite-ya-ambiguous"),
+    true
+  );
+  assert.equal(review.fixes.length, 0);
+
+  const typing = analyzeExperimentalText("روزه ای", { mode: "typing" });
+  assert.equal(typing.diagnostics.length, 0);
+});
+
+test("the exact suffix-giy rule prevents a partial prefix-bi correction", () => {
+  const input = "بی علاقه گی";
+  const result = analyzeExperimentalText(input);
+  assert.equal(result.diagnostics.length, 1);
+  assert.equal(result.diagnostics[0].ruleId, "fa.suffix.giy-lexicalized");
+  assert.equal(applyFixes(input, result.fixes), "بی‌علاقگی");
 });
 
 test("supports a caller-supplied mode and settings without mutating the shared lexicon", () => {
