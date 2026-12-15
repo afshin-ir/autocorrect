@@ -19,10 +19,12 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   assert.ok(experimentalLexicon.hasFeature("توجه", "biPrefix", true));
   assert.ok(experimentalLexicon.hasFeature("به", "comparativeReplacement", "بهتر"));
   assert.ok(experimentalLexicon.hasFeature("اتاق", "hamPrefixRequired", true));
+  assert.equal(experimentalLexicon.hasFeature("خانه", "finalHe", "silent"), true);
+  assert.equal(experimentalLexicon.hasFeature("گره", "finalHe", "pronounced"), true);
 });
 
 test("runs all experimental rule adapters together using one composed lexicon", () => {
-  const input = "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق؛ خسته ام";
+  const input = "می شود؛ آنزیمها؛ بی توجه؛ بزرگ تر؛ هماتاق؛ هم اتاق؛ خسته ام؛ خانه ای؛ گره ای";
   const result = analyzeExperimentalText(input, { mode: "review" });
 
   assert.deepEqual(
@@ -34,21 +36,22 @@ test("runs all experimental rule adapters together using one composed lexicon", 
       "fa.halfspace.suffix-comparative",
       "fa.halfspace.prefix-ham",
       "fa.halfspace.prefix-ham-ambiguous",
-      "fa.halfspace.verbal-suffix"
+      "fa.halfspace.verbal-suffix",
+      "fa.halfspace.indefinite-ya-after-heh"
     ])
   );
   assert.equal(
     applyFixes(input, result.fixes),
-    "می‌شود؛ آنزیم‌ها؛ بی‌توجه؛ بزرگ‌تر؛ هم‌اتاق؛ هم اتاق؛ خسته‌ام"
+    "می‌شود؛ آنزیم‌ها؛ بی‌توجه؛ بزرگ‌تر؛ هم‌اتاق؛ هم اتاق؛ خسته‌ام؛ خانه‌ای؛ گرهی"
   );
   assert.ok(result.diagnostics.some((item) =>
     item.ruleId === "fa.halfspace.prefix-ham-ambiguous" && item.autoFix === null
   ));
 });
 
-test("the experimental engine exposes a stable registry of eleven rules", () => {
-  assert.equal(experimentalRules.length, 11);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 11);
+test("the experimental engine exposes a stable registry of twelve rules", () => {
+  assert.equal(experimentalRules.length, 12);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 12);
 });
 
 test("supports a caller-supplied mode and settings without mutating the shared lexicon", () => {

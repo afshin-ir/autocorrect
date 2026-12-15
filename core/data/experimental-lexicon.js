@@ -5,12 +5,14 @@ const { pluralHaLexicon } = require("./plural-ha-lexicon.js");
 const { prefixBiLexicon } = require("./prefix-bi-lexicon.js");
 const { comparativeLexicon } = require("./comparative-lexicon.js");
 const { hamLexicon } = require("./prefix-ham-lexicon.js");
+const { indefiniteYaLexicon } = require("./indefinite-ya-lexicon.js");
 
 const seedLexicons = Object.freeze([
   pluralHaLexicon,
   prefixBiLexicon,
   comparativeLexicon,
-  hamLexicon
+  hamLexicon,
+  indefiniteYaLexicon
 ]);
 
 const sourcesById = new Map();
