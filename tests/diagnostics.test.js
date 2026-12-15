@@ -193,3 +193,14 @@ test("rejects applying stale or overlapping fixes", () => {
     { start: 2, end: 5, text: "طمت", replacement: "صحیح", ruleIds: ["b"] }
   ]), /overlapping/);
 });
+
+
+test("rejects nested overlap even when the immediately previous fix does not overlap", () => {
+  const input = "abcdefghij";
+  const fixes = [
+    { start: 0, end: 10, text: "abcdefghij", replacement: "A", ruleIds: ["outer"] },
+    { start: 1, end: 2, text: "b", replacement: "B", ruleIds: ["inner-a"] },
+    { start: 3, end: 4, text: "d", replacement: "D", ruleIds: ["inner-b"] }
+  ];
+  assert.throws(() => applyFixes(input, fixes), /overlapping/);
+});
