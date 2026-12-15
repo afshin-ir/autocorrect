@@ -325,13 +325,15 @@ function createEzafeModel(config = {}) {
       return rows[candidateIndex] ? rows[candidateIndex].features.slice() : null;
     },
     scoreContext(contextText) {
-      const tokens = String(contextText).trim().split(" ");
-      const index = tokens.findIndex(token => token.includes("[") && token.includes("]"));
-      if (index < 0) return null;
-      const open = tokens[index].indexOf("[");
-      const close = tokens[index].indexOf("]", open + 1);
-      if (close < 0) return null;
-      tokens[index] = tokens[index].slice(0, open) + tokens[index].slice(open + 1, close) + tokens[index].slice(close + 1);
+      const source = String(contextText).trim();
+      const open = source.indexOf("[");
+      const close = source.indexOf("]", open + 1);
+      if (open < 0 || close < 0) return null;
+      const before = source.slice(0, open).trim().split(" ").filter(Boolean);
+      const candidate = source.slice(open + 1, close);
+      const after = source.slice(close + 1).trim().split(" ").filter(Boolean);
+      const tokens = [...before, candidate, ...after];
+      const index = before.length;
       const features = extractFeatures(tokens, index, tagger);
       let rawScore = 0;
       if (weights) {
@@ -344,8 +346,7 @@ function createEzafeModel(config = {}) {
           ? sigmoid(Number(calibration.a ?? 1) * rawScore + Number(calibration.b ?? 0))
           : null
       };
-    },
-    scoreContext(contextText) {
+    },    scoreContext(contextText) {
       const tokens = String(contextText).trim().split(/\\s+/);
       const index = tokens.findIndex(token => token.startsWith("[") && token.endsWith("]"));
       if (index < 0) return null;
