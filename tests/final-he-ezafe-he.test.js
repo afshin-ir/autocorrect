@@ -25,8 +25,8 @@ test("final-he joins suffixes after pronounced final heh", () => {
   assert.equal(result.diagnostics.length, 3);
 });
 
-test("final-he leaves silent and ambiguous heh forms untouched", () => {
-  const input = "خانه‌ای و روزه‌ای و کلبه‌ای";
+test("final-he leaves silent and ambiguous heh forms and spelled-out names untouched", () => {
+  const input = "خانه‌ای و روزه‌ای و کلبه‌ای و دانشگاه‌ای. اند ام";
   const result = run(finalHeRule, input);
   assert.equal(result.diagnostics.length, 0);
 });
