@@ -87,6 +87,7 @@ function isNonJoining(character) {
 }
 
 function sourceOf(ending) {
+  if (ending === "ای") return SOURCE_INDEFINITE;
   return ending === "ات" || ending === "اش" || POSSESSIVE_PLURAL.has(ending)
     ? SOURCE_POSSESSIVE
     : SOURCE_COPULA;
@@ -122,7 +123,9 @@ function afterHeOrYeh(word, ending, next, context) {
   if (ending === "ای" && next === "کاش") return null;
   if (ending === "ای" && /^(آخه|اخه)$/u.test(word)) return null;
   if (word.endsWith("ه")) {
-    if (finalHeClass(word, context) !== "silent") return null;
+    const klass = finalHeClass(word, context);
+    if (klass === "pronounced") return ending === "ای" ? word + "ی" : null;
+    if (klass !== "silent") return null;
   } else if (ending === "ای" &&
       typeof context.isVerbForm === "function" &&
       context.isVerbForm(word) && !isKnown(word, context)) {
