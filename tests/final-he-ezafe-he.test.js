@@ -32,7 +32,7 @@ test("final-he leaves silent and ambiguous heh forms untouched", () => {
 });
 
 test("final-he corrects the ezafe mark after pronounced heh to kasra", () => {
-  const input = "فرماندهٔ سپاه و گرهۀ کور";
+  const input = "فرماندهٔ سپاه و گرۀ کور";
   const result = run(finalHeRule, input);
   assert.equal(applyFixes(input, result.fixes), "فرماندهِ سپاه و گرهِ کور");
   assert.equal(result.diagnostics.length, 2);
