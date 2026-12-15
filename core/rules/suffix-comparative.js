@@ -46,7 +46,7 @@ function findFeatureEntry(form, featureName, context) {
 
 function sourceForEntry(entry) {
   if (!entry) return GUIDE_SOURCE;
-  if (entry.sourceId === "academy-orthographic-dictionary-1394") return DICTIONARY_SOURCE;
+  if (entry.sourceId === "academy-orthographic-dictionary") return DICTIONARY_SOURCE;
   if (entry.sourceId === "legacy-project-rule") return LEGACY_SOURCE;
   return GUIDE_SOURCE;
 }
