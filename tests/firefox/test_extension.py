@@ -54,10 +54,24 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.driver.refresh()
         probe = self.wait.until(lambda d: d.find_element(By.ID, "plain"))
         probe.click()
-        probe.send_keys("این طور", Keys.SPACE)
-        self.wait.until(
-            lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این‌طور "
-        )
+
+        # The content script loads its rules and settings asynchronously after
+        # navigation. Retry a real correction probe until the extension is ready
+        # instead of failing when the first keystroke arrives too early.
+        def extension_is_ready(driver):
+            field = driver.find_element(By.ID, "plain")
+            field.clear()
+            field.send_keys("این طور", Keys.SPACE)
+            return field.get_attribute("value") == "این‌طور "
+
+        try:
+            WebDriverWait(self.driver, 20, poll_frequency=0.25).until(extension_is_ready)
+        except TimeoutException:
+            self.fail(
+                "Firefox extension did not become ready after refresh. "
+                f"Browser state: {self._diagnostic_state('plain')!r}"
+            )
+
         probe.clear()
 
     def _diagnostic_state(self, element_id):
