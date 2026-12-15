@@ -36,15 +36,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "آگاه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
-    }
-  },
-  {
     "form": "آلوده",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -96,6 +87,15 @@ const entries = Object.freeze([
       "finalHe": "silent",
       "pronunciationCount": 1,
       "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "آگاه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
     }
   },
   {
@@ -207,15 +207,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "اگرچه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
     "form": "البته",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -262,6 +253,15 @@ const entries = Object.freeze([
   },
   {
     "form": "انگیزه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "اگرچه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -369,7 +369,7 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "برگزیده",
+    "form": "برنامه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -378,7 +378,7 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "برنامه",
+    "form": "برگزیده",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -432,33 +432,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "بودجه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "بوده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "بویژه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
     "form": "به",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -504,6 +477,33 @@ const entries = Object.freeze([
     }
   },
   {
+    "form": "بودجه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "بوده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "بویژه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
     "form": "بی علاقه گی",
     "sourceId": "academy-orthography-1401",
     "features": {
@@ -521,114 +521,6 @@ const entries = Object.freeze([
   },
   {
     "form": "بیمه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پایگاه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
-    }
-  },
-  {
-    "form": "پایه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پدیده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پذیرفته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پرداخته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پرده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پروژه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پرونده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پنجشنبه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پیاده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پیچیده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "پیشرفته",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -824,51 +716,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "چگونه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "چنانچه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "چه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "چهارشنبه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "چهره",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
     "form": "حادثه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -923,15 +770,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "خانواده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
     "form": "خانه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -945,6 +783,15 @@ const entries = Object.freeze([
     "sourceId": "academy-orthography-1401",
     "features": {
       "suffixGiyReplacement": "خانگی"
+    }
+  },
+  {
+    "form": "خانواده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
     }
   },
   {
@@ -966,21 +813,21 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "دادگاه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
-    }
-  },
-  {
     "form": "داده",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
       "pronunciationCount": 1,
       "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "دادگاه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
     }
   },
   {
@@ -1038,15 +885,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "دستگاه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
-    }
-  },
-  {
     "form": "دسته",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -1056,34 +894,16 @@ const entries = Object.freeze([
     }
   },
   {
+    "form": "دستگاه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
+    }
+  },
+  {
     "form": "دقیقه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "دوباره",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "دوره",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "دوشنبه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -1119,12 +939,30 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "دیدگاه",
+    "form": "دوباره",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
-      "finalHe": "pronounced",
+      "finalHe": "silent",
       "pronunciationCount": 1,
-      "pronunciationEndings": "h"
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "دوره",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "دوشنبه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
     }
   },
   {
@@ -1134,6 +972,15 @@ const entries = Object.freeze([
       "finalHe": "silent",
       "pronunciationCount": 1,
       "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "دیدگاه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
     }
   },
   {
@@ -1245,6 +1092,15 @@ const entries = Object.freeze([
     }
   },
   {
+    "form": "ره",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
+    }
+  },
+  {
     "form": "روبه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -1296,15 +1152,6 @@ const entries = Object.freeze([
       "finalHe": "silent",
       "pronunciationCount": 1,
       "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "ره",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
     }
   },
   {
@@ -1425,15 +1272,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "سپرده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
     "form": "ستاره",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -1470,6 +1308,15 @@ const entries = Object.freeze([
     }
   },
   {
+    "form": "سپرده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
     "form": "سیاه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -1497,21 +1344,21 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "شبکه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
     "form": "شبه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "pronounced",
       "pronunciationCount": 1,
       "pronunciationEndings": "h"
+    }
+  },
+  {
+    "form": "شبکه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
     }
   },
   {
@@ -1776,213 +1623,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "کارخانه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کتابخانه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کرده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کره",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کشته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 2,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کشیده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کمیته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کنگره",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کننده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "کوتاه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
-    }
-  },
-  {
-    "form": "کوچه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "که",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "گاه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
-    }
-  },
-  {
-    "form": "گذاشته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "گذشته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "گرچه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "گرفته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "گروه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
-    }
-  },
-  {
-    "form": "گره",
-    "sourceId": "academy-orthography-1401",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "academy-example"
-    }
-  },
-  {
-    "form": "گسترده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "گفته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "گوشه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "گونه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
     "form": "لایحه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -2136,6 +1776,15 @@ const entries = Object.freeze([
     }
   },
   {
+    "form": "مسئله",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
     "form": "مسابقه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -2146,15 +1795,6 @@ const entries = Object.freeze([
   },
   {
     "form": "مساله",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "مسئله",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -2361,33 +2001,6 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "نکته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "نکرده",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "نگاه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "pronounced",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "h"
-    }
-  },
-  {
     "form": "نمایشگاه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -2424,6 +2037,15 @@ const entries = Object.freeze([
     }
   },
   {
+    "form": "نه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "ambiguous",
+      "pronunciationCount": 2,
+      "pronunciationEndings": "a|h"
+    }
+  },
+  {
     "form": "نوشته",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
@@ -2442,16 +2064,145 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "نه",
+    "form": "نکته",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
-      "finalHe": "ambiguous",
-      "pronunciationCount": 2,
-      "pronunciationEndings": "a|h"
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "نکرده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "نگاه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
     }
   },
   {
     "form": "نیمه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "هرچه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "هرگونه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "هزینه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "هسته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "هفته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "هفته گی",
+    "sourceId": "academy-orthography-1401",
+    "features": {
+      "suffixGiyReplacement": "هفتگی"
+    }
+  },
+  {
+    "form": "همراه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
+    }
+  },
+  {
+    "form": "همه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "همه گی",
+    "sourceId": "academy-orthography-1401",
+    "features": {
+      "suffixGiyReplacement": "همگی"
+    }
+  },
+  {
+    "form": "همواره",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "همیشه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "همیشه گی",
+    "sourceId": "academy-orthography-1401",
+    "features": {
+      "suffixGiyReplacement": "همیشگی"
+    }
+  },
+  {
+    "form": "هنگامی‌که",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -2469,7 +2220,7 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "واژه",
+    "form": "واسطه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -2478,7 +2229,7 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "واسطه",
+    "form": "واژه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -2557,7 +2308,7 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "هرچه",
+    "form": "پایه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -2566,50 +2317,7 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "هرگونه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "هزینه",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "هسته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "هفته",
-    "sourceId": "tihu-persian-pronunciation-dictionary",
-    "features": {
-      "finalHe": "silent",
-      "pronunciationCount": 1,
-      "pronunciationEndings": "e"
-    }
-  },
-  {
-    "form": "هفته گی",
-    "sourceId": "academy-orthography-1401",
-    "features": {
-      "suffixGiyReplacement": "هفتگی"
-    }
-  },
-  {
-    "form": "همراه",
+    "form": "پایگاه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "pronounced",
@@ -2618,7 +2326,7 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "همواره",
+    "form": "پدیده",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -2627,7 +2335,7 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "همه",
+    "form": "پذیرفته",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -2636,14 +2344,286 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "همه گی",
+    "form": "پرداخته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "پرده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "پرونده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "پروژه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "پنجشنبه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "پیاده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "پیشرفته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "پیچیده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "چنانچه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "چه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "چهارشنبه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "چهره",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "چگونه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کارخانه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کتابخانه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کرده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کره",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کشته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 2,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کشیده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کمیته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کننده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کنگره",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "که",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "کوتاه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
+    }
+  },
+  {
+    "form": "کوچه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "گاه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
+    }
+  },
+  {
+    "form": "گذاشته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "گذشته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "گرفته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "گره",
     "sourceId": "academy-orthography-1401",
     "features": {
-      "suffixGiyReplacement": "همگی"
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "academy-example"
     }
   },
   {
-    "form": "همیشه",
+    "form": "گروه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "pronounced",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "h"
+    }
+  },
+  {
+    "form": "گرچه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
@@ -2652,14 +2632,34 @@ const entries = Object.freeze([
     }
   },
   {
-    "form": "همیشه گی",
-    "sourceId": "academy-orthography-1401",
+    "form": "گسترده",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
-      "suffixGiyReplacement": "همیشگی"
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
     }
   },
   {
-    "form": "هنگامی‌که",
+    "form": "گفته",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "گوشه",
+    "sourceId": "tihu-persian-pronunciation-dictionary",
+    "features": {
+      "finalHe": "silent",
+      "pronunciationCount": 1,
+      "pronunciationEndings": "e"
+    }
+  },
+  {
+    "form": "گونه",
     "sourceId": "tihu-persian-pronunciation-dictionary",
     "features": {
       "finalHe": "silent",
