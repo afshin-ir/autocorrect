@@ -82,3 +82,22 @@ test("bundled Hazm POS data is used by the default feature tagger", () => {
   const features = model.features("خانه کتاب");
   assert.ok(features.includes("w1t=N,AJ,RES"));
 });
+
+const ezafeParity = require("./fixtures/ezafe-parity.json");
+
+function sigmoid(value) {
+  return 1 / (1 + Math.exp(-value));
+}
+
+test("matches upstream Vajban raw model scores on the full parity fixture", () => {
+  const model = createEzafeModel();
+  for (const [sentence, expected] of ezafeParity) {
+    const actual = model.candidates(sentence, { includeMarked: true });
+    assert.equal(actual.length, expected.length, `candidate count: ${sentence}`);
+    for (let i = 0; i < expected.length; i++) {
+      assert.equal(actual[i].normalizedWord, expected[i][0], `candidate word: ${sentence}`);
+      assert.equal(Number(sigmoid(actual[i].rawScore).toFixed(6)), expected[i][1],
+        `raw model score for ${expected[i][0]} in: ${sentence}`);
+    }
+  }
+});
