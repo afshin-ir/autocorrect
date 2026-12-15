@@ -643,7 +643,7 @@
     if (target instanceof HTMLInputElement) {
       const type = (target.type || "text").toLowerCase();
       if (!["text", "search", "tel"].includes(type)) return;
-      replaceInInput(target);
+      replaceInInput(target, event);
     }
   }
 
