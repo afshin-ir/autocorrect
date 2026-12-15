@@ -326,9 +326,12 @@ function createEzafeModel(config = {}) {
     },
     scoreContext(contextText) {
       const tokens = String(contextText).trim().split(" ");
-      const index = tokens.findIndex(token => token.startsWith("[") && token.endsWith("]"));
+      const index = tokens.findIndex(token => token.includes("[") && token.includes("]"));
       if (index < 0) return null;
-      tokens[index] = tokens[index].slice(1, -1);
+      const open = tokens[index].indexOf("[");
+      const close = tokens[index].indexOf("]", open + 1);
+      if (close < 0) return null;
+      tokens[index] = tokens[index].slice(0, open) + tokens[index].slice(open + 1, close) + tokens[index].slice(close + 1);
       const features = extractFeatures(tokens, index, tagger);
       let rawScore = 0;
       if (weights) {
