@@ -13,12 +13,12 @@ function extractBetween(startMarker, endMarker) {
 }
 
 const productionHandlers = [
-  extractBetween("  function isDelimiter(event) {", "\\n\\n  const pauseStorageKey"),
-  extractBetween("  function onKeydown(event) {", "\\n\\n  function replaceInInput"),
-  extractBetween("  function replaceInInput(input) {", "\\n\\n  function replaceInEditable"),
-  extractBetween("  function replaceInEditable(target) {", "\\n\\n  function pointAtTextOffset"),
-  extractBetween("  function pointAtTextOffset(root, offset) {", "\\n  document.addEventListener")
-].join("\\n\\n");
+  extractBetween("  function isDelimiter(event) {", "\n\n  const pauseStorageKey"),
+  extractBetween("  function onKeydown(event) {", "\n\n  function replaceInInput"),
+  extractBetween("  function replaceInInput(input) {", "\n\n  function replaceInEditable"),
+  extractBetween("  function replaceInEditable(target) {", "\n\n  function pointAtTextOffset"),
+  extractBetween("  function pointAtTextOffset(root, offset) {", "\n  document.addEventListener")
+].join("\n\n");
 
 class FakeHTMLElement {
   constructor() {
@@ -176,12 +176,12 @@ function extractBetween(startMarker, endMarker) {
 }
 
 const productionHandlers = [
-  extractBetween("  function isDelimiter(event) {", "\\n\\n  const pauseStorageKey"),
-  extractBetween("  function onKeydown(event) {", "\\n\\n  function replaceInInput"),
-  extractBetween("  function replaceInInput(input) {", "\\n\\n  function replaceInEditable"),
-  extractBetween("  function replaceInEditable(target) {", "\\n\\n  function pointAtTextOffset"),
-  extractBetween("  function pointAtTextOffset(root, offset) {", "\\n  document.addEventListener")
-].join("\\n\\n");
+  extractBetween("  function isDelimiter(event) {", "\n\n  const pauseStorageKey"),
+  extractBetween("  function onKeydown(event) {", "\n\n  function replaceInInput"),
+  extractBetween("  function replaceInInput(input) {", "\n\n  function replaceInEditable"),
+  extractBetween("  function replaceInEditable(target) {", "\n\n  function pointAtTextOffset"),
+  extractBetween("  function pointAtTextOffset(root, offset) {", "\n  document.addEventListener")
+].join("\n\n");
 
 class FakeHTMLElement {
   constructor() {
