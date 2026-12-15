@@ -342,6 +342,24 @@ function createEzafeModel(config = {}) {
           : null
       };
     },
+    scoreContext(contextText) {
+      const tokens = String(contextText).trim().split(/\\s+/);
+      const index = tokens.findIndex(token => token.startsWith("[") && token.endsWith("]"));
+      if (index < 0) return null;
+      tokens[index] = tokens[index].slice(1, -1);
+      const features = extractFeatures(tokens, index, tagger);
+      let rawScore = 0;
+      if (weights) {
+        for (const feature of features) rawScore += Number(weights[feature] || 0);
+      }
+      return {
+        features,
+        rawScore,
+        probability: weights
+          ? sigmoid(Number(calibration.a ?? 1) * rawScore + Number(calibration.b ?? 0))
+          : null
+      };
+    },
     score(text, threshold = 0.5) {
       if (!weights) throw new Error("Ezafe model weights have not been supplied.");
       return candidates(text).filter(item => item.probability >= threshold);
