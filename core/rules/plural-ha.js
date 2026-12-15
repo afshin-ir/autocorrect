@@ -22,7 +22,7 @@ function cleanStem(stem) { return stem.replace(/\u200c+$/u, ""); }
 function joinWithHalfSpace(stem, suffix = "ها") {
   const clean = cleanStem(stem);
   const last = [...clean].pop() || "";
-  return clean + (NON_JOINING.has(last) ? "" : "\\u200c") + suffix;
+  return clean + (NON_JOINING.has(last) ? "" : "\u200c") + suffix;
 }
 function isNonPlural(stem, suffix) {
   return NON_PLURAL_WORDS.has(cleanStem(stem) + "ها" + suffix);
