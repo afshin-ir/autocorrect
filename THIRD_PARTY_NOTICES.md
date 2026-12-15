@@ -34,7 +34,7 @@ The adapter uses the existing Tihu-derived pronunciation classifications only th
 - Project: [Hazm](https://github.com/roshan-research/hazm)
 - Upstream source: Vajban 1.24.0, `packages/textlint-rule-preset-farhangestan/src/dict/hazm-words.json`
 - Upstream commit: `9c40ace8a4a21fbabf018c7bb49790b491c9ccba`
-- Included file: `core/data/hazm-words.json` (27,071 word forms)
+- Included files: `core/data/hazm-words.json` (27,071 word forms) and `core/data/hazm-verbs.json` (present/past verb stems).
 - Copyright: Copyright (c) 2013 Alireza Nourian
 - License: MIT; full text in `LICENSES/Hazm-MIT.txt`
 
