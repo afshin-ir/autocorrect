@@ -42,6 +42,12 @@ const ACADEMY_SOURCE = Object.freeze({
   locator: "ص ۶۶، جمع با «ـان» پس از هاء غیرملفوظ",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
+const EZAFE_SOURCE = Object.freeze({
+  title: "دستور خط فارسی (ویراست جدید)",
+  publisher: "فرهنگستان زبان و ادب فارسی",
+  locator: "ص ۴۷، کسرۀ اضافه پس از هاء ملفوظ",
+  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+});
 
 function known(word, context) {
   if (typeof context.isKnown === "function" && context.isKnown(word)) return true;
@@ -110,7 +116,7 @@ const finalHeRule = Object.freeze({
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
       const replacement = word + "ِ";
-      const source = sourceForFinalHe(word, context, SOURCE) || SOURCE;
+      const source = sourceForFinalHe(word, context, EZAFE_SOURCE) || EZAFE_SOURCE;
       const item = report(
         inputText, start, end, replacement,
         "«ه»ی پایانی ملفوظ است و در اضافه کسره می‌گیرد، نه نشانۀ «ۀ».",
