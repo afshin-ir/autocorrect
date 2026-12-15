@@ -709,6 +709,7 @@
 
       const caret = target.selectionStart;
       if (caret < 1 || target.value[caret - 1] !== " ") return;
+      const originalValue = target.value;
       const correction = findCorrection(target.value.slice(0, caret - 1));
       if (!correction) return;
 
@@ -729,7 +730,7 @@
       const nextCaret = caret + replacementLength - replacedLength;
       target.setSelectionRange(nextCaret, nextCaret);
       const history = recentSpaceCorrections.get(target) || [];
-      history.push({ value: target.value, caret: nextCaret });
+      history.push({ value: originalValue, caret });
       recentSpaceCorrections.set(target, history);
       return;
     }
@@ -748,6 +749,8 @@
     const textBeforeCaret = beforeCaret.toString();
     if (!/[ \u00a0]$/u.test(textBeforeCaret)) return;
 
+    const originalValue = editor.textContent;
+    const originalCaret = textBeforeCaret.length;
     const textBeforeSpace = textBeforeCaret.slice(0, -1);
     const correction = findCorrection(textBeforeSpace);
     if (!correction) return;
@@ -785,7 +788,7 @@
       selection.removeAllRanges();
       selection.addRange(caretRange);
       const history = recentSpaceCorrections.get(editor) || [];
-      history.push({ value: editor.textContent, caret: nextCaretOffset });
+      history.push({ value: originalValue, caret: originalCaret });
       recentSpaceCorrections.set(editor, history);
     }
   }
