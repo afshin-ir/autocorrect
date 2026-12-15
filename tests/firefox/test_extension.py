@@ -1,6 +1,5 @@
 import os
 import threading
-import time
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -53,8 +52,13 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def setUp(self):
         self.driver.refresh()
-        self.wait.until(lambda d: d.find_element(By.ID, "plain"))
-        time.sleep(1)  # allow the content script to load rules and local settings
+        probe = self.wait.until(lambda d: d.find_element(By.ID, "plain"))
+        probe.click()
+        probe.send_keys("این طور", Keys.SPACE)
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این‌طور "
+        )
+        probe.clear()
 
     def _diagnostic_state(self, element_id):
         return self.driver.execute_script("""
@@ -97,6 +101,24 @@ class DasturkhatFirefoxTests(unittest.TestCase):
     def test_textarea_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("multiline")
         self.assertEqual(self.driver.find_element(By.ID, "multiline").get_attribute("value"), "این‌طور ")
+
+    def test_punctuation_delimiter_is_preserved_in_real_firefox(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.click()
+        editor.send_keys("این طور", ",")
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این‌طور,"
+        )
+        self.assertEqual(editor.get_attribute("value"), "این‌طور,")
+
+    def test_enter_delimiter_is_preserved_in_real_firefox(self):
+        editor = self.driver.find_element(By.ID, "multiline")
+        editor.click()
+        editor.send_keys("این طور", Keys.ENTER)
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این‌طور\\n"
+        )
+        self.assertEqual(editor.get_attribute("value"), "این‌طور\\n")
 
     def test_contenteditable_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("editable")
