@@ -9,13 +9,17 @@ const { pluralHaRules } = require("./rules/plural-ha.js");
 const { prefixBiRules } = require("./rules/prefix-bi.js");
 const { suffixComparativeRules } = require("./rules/suffix-comparative.js");
 const { prefixHamRules } = require("./rules/prefix-ham.js");
+const { indefiniteYaRule } = require("./rules/indefinite-ya.js");
+const { suffixGiyRule } = require("./rules/suffix-giy.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
   ...pluralHaRules,
   ...prefixBiRules,
   ...suffixComparativeRules,
-  ...prefixHamRules
+  ...prefixHamRules,
+  indefiniteYaRule,
+  suffixGiyRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
