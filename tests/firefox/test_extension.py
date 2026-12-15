@@ -1,5 +1,6 @@
 import os
 import threading
+import time
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -52,6 +53,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
     def setUp(self):
         self.driver.refresh()
         self.wait.until(lambda d: d.find_element(By.ID, "plain"))
+        time.sleep(1)  # allow the content script to load rules and local settings
 
     def _type_and_wait_for_correction(self, element_id):
         element = self.driver.find_element(By.ID, element_id)
