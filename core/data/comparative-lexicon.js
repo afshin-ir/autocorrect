@@ -29,6 +29,20 @@ const sources = Object.freeze([
 ]);
 
 const entries = Object.freeze([
+  // The 1401 revised Academy orthography explicitly lists unvowelled مهتر and کهتر.
+  ...[
+    ["مه", "مهتر", "مهترین"],
+    ["که", "کهتر", "کهترین"]
+  ].map(([form, comparativeReplacement, superlativeReplacement]) => ({
+    form,
+    sourceId: "academy-orthography-1401",
+    features: { comparativeReplacement, superlativeReplacement }
+  })),
+  ...["مهترین", "کهترین"].map((form) => ({
+    form,
+    sourceId: "academy-orthography-1401",
+    features: { attachedSuperlativeException: true }
+  })),
   ...[
     ["به", "بهتر", "بهترین"],
     ["بیش", "بیشتر", "بیشترین"],
