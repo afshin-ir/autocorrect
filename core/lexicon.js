@@ -38,6 +38,12 @@ function validateSource(source) {
       (typeof source.url !== "string" || !/^https:\/\//u.test(source.url))) {
     throw new TypeError("source.url must be an HTTPS URL or null");
   }
+  for (const field of ["version", "attribution"]) {
+    if (source[field] !== null && source[field] !== undefined &&
+        typeof source[field] !== "string") {
+      throw new TypeError("source." + field + " must be a string or null");
+    }
+  }
   return Object.freeze({
     id: source.id,
     title: source.title,
@@ -73,8 +79,8 @@ function validateEntry(entry, sourceIds) {
       typeof value === "string" ||
       typeof value === "boolean" ||
       typeof value === "number";
-    if (!validScalar) {
-      throw new TypeError("feature values must be scalar strings, booleans, numbers or null");
+    if (!validScalar || (typeof value === "number" && !Number.isFinite(value))) {
+      throw new TypeError("feature values must be finite scalar strings, booleans, numbers or null");
     }
   }
 
