@@ -157,9 +157,77 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys("این طور", Keys.SPACE)
         self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: self._text("editable", d) == "این طور")
+        self.wait.until(lambda d: self._text("editable", d) == "این طور ")
         editor.send_keys(Keys.CONTROL, Keys.SHIFT, "z")
         self.wait.until(lambda d: self._text("editable", d) == "این‌طور ")
+
+    def test_mi_prefix_space_undo_restores_original_text_in_plain_input(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.click()
+        editor.send_keys("می شود", Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "می‌شود ")
+        editor.send_keys(Keys.CONTROL, "z")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "می شود ")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_property("selectionStart") == len("می شود "))
+        self.assertEqual(editor.get_attribute("value"), "می شود ")
+        editor.send_keys("ادامه")
+        self.assertEqual(editor.get_attribute("value"), "می شود ادامه")
+
+    def test_mi_prefix_space_undo_restores_original_text_in_textarea(self):
+        editor = self.driver.find_element(By.ID, "multiline")
+        editor.click()
+        editor.send_keys("می شود", Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "می‌شود ")
+        editor.send_keys(Keys.CONTROL, "z")
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "می شود ")
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_property("selectionStart") == len("می شود "))
+        self.assertEqual(editor.get_attribute("value"), "می شود ")
+        editor.send_keys("ادامه")
+        self.assertEqual(editor.get_attribute("value"), "می شود ادامه")
+
+    def test_mi_prefix_space_undo_restores_original_text_in_contenteditable(self):
+        editor = self.driver.find_element(By.ID, "editable")
+        editor.click()
+        editor.send_keys("می شود", Keys.SPACE)
+        self.wait.until(lambda d: self._text("editable", d) == "می‌شود ")
+        editor.send_keys(Keys.CONTROL, "z")
+        self.wait.until(lambda d: self._text("editable", d) == "می شود ")
+        def caret_text(driver):
+            return driver.execute_script("""
+                const selection = getSelection();
+                if (!selection || !selection.anchorNode) return null;
+                const range = document.createRange();
+                range.selectNodeContents(document.getElementById("editable"));
+                range.setEnd(selection.anchorNode, selection.anchorOffset);
+                return range.toString();
+            """).replace(chr(160), " ")
+        try:
+            self.wait.until(lambda d: caret_text(d) == "می شود ")
+        except TimeoutException:
+            self.fail(f"contenteditable caret was not restored: {self._diagnostic_state('editable')!r}; caret text={caret_text(self.driver)!r}")
+        editor.send_keys("ادامه")
+        self.assertEqual(self._text("editable", self.driver), "می شود ادامه")
+
+    def test_space_undo_restores_original_text_in_plain_input(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.click()
+        editor.send_keys("این طور", Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این‌طور ")
+        editor.send_keys(Keys.CONTROL, "z")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این طور ")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_property("selectionStart") == len("این طور "))
+        self.assertEqual(editor.get_attribute("value"), "این طور ")
+
+    def test_space_undo_restores_original_text_in_textarea(self):
+        editor = self.driver.find_element(By.ID, "multiline")
+        editor.click()
+        editor.send_keys("این طور", Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این‌طور ")
+        editor.send_keys(Keys.CONTROL, "z")
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این طور ")
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_property("selectionStart") == len("این طور "))
+        self.assertEqual(editor.get_attribute("value"), "این طور ")
+
 
 
 if __name__ == "__main__":

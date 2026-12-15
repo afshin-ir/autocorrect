@@ -196,7 +196,7 @@ function createHarness(options = {}) {
 
 function keydown(target, overrides = {}) {
   return {
-    key: " ",
+    key: ",",
     target,
     isComposing: false,
     ctrlKey: false,
