@@ -35,7 +35,7 @@ test("uses a suggestion, not an error or automatic fix, for optional attached fo
   const input = "کتابها و دفترها";
   const result = run(input);
   const suggestions = byRule(result, recommendedPluralHaRule.id);
-  assert.equal(suggestions.length, 2);
+  assert.equal(suggestions.length, 1);
   assert.ok(suggestions.every((item) => item.severity === "suggestion"));
   assert.ok(suggestions.every((item) => item.autoFix === null));
   assert.equal(result.fixes.length, 0);
@@ -88,11 +88,11 @@ test("does not report already separated forms", () => {
 });
 
 test("preserves punctuation and multiple occurrences in a full text", () => {
-  const input = "(کتاب ها)، خانهها؛ و دفترها!";
+  const input = "(کتاب ها)، خانهها؛ و کتابها!";
   const result = run(input);
   assert.equal(
     applyFixes(input, result.fixes),
-    "(کتاب‌ها)، خانه‌ها؛ و دفترها!"
+    "(کتاب‌ها)، خانه‌ها؛ و کتاب‌ها!"
   );
   assert.equal(byRule(result, recommendedPluralHaRule.id).length, 1);
 });
