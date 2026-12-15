@@ -56,7 +56,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.wait.until(
             lambda d: d.find_element(By.ID, element_id).get_attribute("value") == "این‌طور "
             if element_id != "editable" and element_id != "multinode"
-            else d.find_element(By.ID, element_id).text == "این‌طور "
+            else d.find_element(By.ID, element_id).get_attribute("textContent") == "این‌طور "
         )
         return element
 
@@ -70,14 +70,14 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_contenteditable_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("editable")
-        self.assertEqual(self.driver.find_element(By.ID, "editable").text, "این‌طور ")
+        self.assertEqual(self.driver.find_element(By.ID, "editable").get_attribute("textContent"), "این‌طور ")
 
     def test_correction_crosses_inline_nodes_in_contenteditable(self):
         editor = self.driver.find_element(By.ID, "multinode")
         editor.click()
         editor.send_keys(Keys.END, Keys.SPACE)
         self.wait.until(lambda d: d.find_element(By.ID, "multinode").text == "این‌طور ")
-        self.assertEqual(self.driver.find_element(By.ID, "multinode").text, "این‌طور ")
+        self.assertEqual(self.driver.find_element(By.ID, "multinode").get_attribute("textContent"), "این‌طور ")
 
     @unittest.expectedFailure
     def test_undo_and_redo_restore_original_and_corrected_text(self):
@@ -86,9 +86,9 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor = self.driver.find_element(By.ID, "editable")
         editor.click()
         editor.send_keys("این طور", Keys.SPACE)
-        self.wait.until(lambda d: d.find_element(By.ID, "editable").text == "این‌طور ")
+        self.wait.until(lambda d: d.find_element(By.ID, "editable").get_attribute("textContent") == "این‌طور ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: d.find_element(By.ID, "editable").text == "این طور")
+        self.wait.until(lambda d: d.find_element(By.ID, "editable").get_attribute("textContent") == "این طور")
         editor.send_keys(Keys.CONTROL, Keys.SHIFT, "z")
         self.wait.until(lambda d: d.find_element(By.ID, "editable").text == "این‌طور ")
 
