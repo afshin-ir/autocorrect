@@ -99,7 +99,7 @@ function isVerbForm(word) {
       if (form.endsWith(ending) && PRESENT_VERBS.has(form.slice(0, -ending.length))) return true;
     }
     for (const ending of PAST_ENDINGS) {
-      if (form.endsWith(ending) && PAST_VERBS.has(form.slice(0, -ending.length))) return true;
+      if (form.endsWith(ending) && PAST_VERBS.has(ending ? form.slice(0, -ending.length) : form)) return true;
     }
   }
   return false;
