@@ -18,4 +18,6 @@ This adapted code is not relicensed under the repository's MPL-2.0 license. It r
 
 The rule's orthographic classifications and examples refer to *دستور خط فارسی (ویراست جدید)*, فرهنگستان زبان و ادب فارسی، ۱۴۰۱، صفحات چاپی ۴۲، ۴۴ و ۴۶. The upstream Vajban notice states that Academy-derived data/examples may be used free of charge for noncommercial purposes with attribution. This adapter does not bundle a copied Academy dictionary; its rule source is cited in diagnostics.
 
-The PolyForm notice above applies to the adapted Vajban code. The Academy reference terms are separate and do not become MPL-2.0 by inclusion in this repository.
+The same PolyForm terms and Required Notice also apply to the selected final-heh classifications in `core/data/indefinite-ya-lexicon.js`. Those classifications are adapted from the `PRONOUNCED_HE_WORDS` set in Vajban's `packages/textlint-rule-preset-farhangestan/src/util/words.ts` at the commit above. The two Academy example classifications («خانه» and «خسته» as silent-heh, «گره» as pronounced-heh) are separately attributed to the Academy orthography reference.
+
+The PolyForm notice above applies to the adapted Vajban code and selected classifications. The Academy reference terms are separate and do not become MPL-2.0 by inclusion in this repository.
