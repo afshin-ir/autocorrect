@@ -6,15 +6,15 @@ const sources = Object.freeze([
   {
     id: "academy-orthography-1401",
     title: "دستور خط فارسی (ویرایش جدید)",
-    license: "Copyrighted reference; only independently encoded factual rule metadata is included",
+    license: "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
     url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
     version: "۱۴۰۱",
     attribution: "فرهنگستان زبان و ادب فارسی؛ صفحهٔ چاپی ۳۹، قاعدهٔ پسوندهای «تر» و «ترین»"
   },
   {
-    id: "academy-orthographic-dictionary-1394",
+    id: "academy-orthographic-dictionary",
     title: "فرهنگ املایی خط فارسی بر اساس دستور خط فارسی",
-    license: "Copyrighted reference; only short exception forms and factual orthographic classifications are independently encoded",
+    license: "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
     url: "https://afshin-ir.github.io/emla/dictionary.html",
     version: "۱۳۹۲",
     attribution: "علی‌اشرف صادقی و زهرا زندی‌مقدم؛ فرهنگستان زبان و ادب فارسی. فرادادهٔ واژه‌نامهٔ دیجیتال Emla منشأ داده را «فرهنگ املایی خط فارسی، ۱۳۹۲» اعلام می‌کند."
@@ -24,7 +24,7 @@ const sources = Object.freeze([
     title: "رفتار پیشین افزونهٔ دستورخط",
     license: "Original project rule data",
     url: null,
-    attribution: "content.js، مجموعهٔ attachedSuperlativeExceptions؛ برای سازگاری و ردیابی رفتار قبلی"
+    attribution: "قواعد و استثناهای ثبت‌شده در content.js؛ برای ردیابی سازگاری"
   }
 ]);
 
@@ -37,7 +37,7 @@ const entries = Object.freeze([
     ["کِه", "کِهتر", "کِهترین"]
   ].map(([form, comparativeReplacement, superlativeReplacement]) => ({
     form,
-    sourceId: "academy-orthographic-dictionary-1394",
+    sourceId: "academy-orthographic-dictionary",
     features: { comparativeReplacement, superlativeReplacement }
   })),
   {
@@ -47,7 +47,7 @@ const entries = Object.freeze([
   },
   ...["بهترین", "بیشترین", "کمترین", "مِهترین", "کِهترین"].map((form) => ({
     form,
-    sourceId: "academy-orthographic-dictionary-1394",
+    sourceId: "academy-orthographic-dictionary",
     features: { attachedSuperlativeException: true }
   })),
   {
