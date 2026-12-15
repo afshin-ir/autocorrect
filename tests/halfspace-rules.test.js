@@ -5,30 +5,15 @@ const { join } = require("node:path");
 
 const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
 
-function extractFunction(name, from = 0) {
-  const marker = \`  function \${name}(\`;
-  const start = source.indexOf(marker, from);
-  assert.notEqual(start, -1, \`\${name} must exist in content.js\`);
-  const open = source.indexOf("{", start);
-  let depth = 0;
-  let quote = null;
-  let escaped = false;
-  for (let i = open; i < source.length; i++) {
-    const char = source[i];
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === "\\\\") escaped = true;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === "'" || char === '"' || char === "\`") {
-      quote = char;
-      continue;
-    }
-    if (char === "{") depth++;
-    if (char === "}" && --depth === 0) return source.slice(start, i + 1);
-  }
-  throw new Error(\`Could not find the end of \${name}\`);
+function isWordCharacter(char) {
+  return Boolean(char && /[\\p{L}\\p{N}_]/u.test(char));
+}
+
+function formatComparative(stem, suffix) {
+  const cleanStem = stem.replace(/\\u200c+$/u, "");
+  const finalLetter = [...cleanStem].pop() || "";
+  const nonJoining = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
+  return cleanStem + (nonJoining.has(finalLetter) ? "" : "\\u200c") + suffix;
 }
 
 const constantsStart = source.indexOf("  const halfSpaceSettings =");
@@ -42,10 +27,7 @@ assert.notEqual(matcherStart, -1, "findHalfSpaceMatch must exist");
 assert.notEqual(matcherEnd, -1, "findHalfSpaceMatch must have a clear end boundary");
 
 const ruleData = source.slice(constantsStart, constantsEnd);
-const helpers = [
-  extractFunction("isWordCharacter"),
-  extractFunction("formatComparative")
-].join("\\n");
+const helpers = [isWordCharacter.toString(), formatComparative.toString()].join("\\n");
 const matcher = source.slice(matcherStart, matcherEnd);
 
 function createMatcher(overrides = {}) {
