@@ -9,8 +9,8 @@ const { pluralHaRules } = require("./rules/plural-ha.js");
 const { prefixBiRules } = require("./rules/prefix-bi.js");
 const { suffixComparativeRules } = require("./rules/suffix-comparative.js");
 const { prefixHamRules } = require("./rules/prefix-ham.js");
-const { verbalSuffixRule } = require("./rules/verbal-suffix.js");
-const { indefiniteYaRules } = require("./rules/indefinite-ya.js");
+const { indefiniteYaAmbiguousRule } = require("./rules/indefinite-ya.js");
+const { copulaAttachmentRule } = require("./rules/copula-attachment.js");
 const { suffixGiyRule } = require("./rules/suffix-giy.js");
 
 const experimentalRules = Object.freeze([
@@ -19,8 +19,8 @@ const experimentalRules = Object.freeze([
   ...prefixBiRules,
   ...suffixComparativeRules,
   ...prefixHamRules,
-  verbalSuffixRule,
-  ...indefiniteYaRules,
+  copulaAttachmentRule,
+  indefiniteYaAmbiguousRule,
   suffixGiyRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
