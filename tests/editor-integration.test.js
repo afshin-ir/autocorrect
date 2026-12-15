@@ -18,6 +18,7 @@ const productionHandlers = [
   extractBetween("  function onKeydown(event) {", "\n\n  function replaceInInput"),
   extractBetween("  function replaceInInput(input, event) {", "\n\n  function replaceInEditable"),
   extractBetween("  function replaceInEditable(target, event) {", "\n\n  function getInlineDelimiter"),
+  extractBetween("  function getInlineDelimiter(key) {", "\n\n  function pointAtTextOffset"),
   extractBetween("  function pointAtTextOffset(root, offset) {", "\n  document.addEventListener")
 ];
 
