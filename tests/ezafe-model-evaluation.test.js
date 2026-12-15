@@ -1,0 +1,112 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { createEzafeModel } = require("../core/ezafe-model.js");
+
+function readJsonl(name) {
+  return fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8")
+    .trim().split("\n").map(line => JSON.parse(line));
+}
+
+function hash(text) {
+  let value = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    value ^= text.charCodeAt(i);
+    value = Math.imul(value, 16777619);
+  }
+  return value >>> 0;
+}
+
+function sigmoid(x) {
+  if (x >= 0) return 1 / (1 + Math.exp(-x));
+  const e = Math.exp(x);
+  return e / (1 + e);
+}
+
+function fitPlatt(rows) {
+  let a = 1, b = 0;
+  for (let iteration = 0; iteration < 100; iteration++) {
+    let ga = 0, gb = 0, haa = 1e-6, hab = 0, hbb = 1e-6;
+    for (const row of rows) {
+      const p = sigmoid(a * row.z + b);
+      const d = p - row.y;
+      const v = p * (1 - p);
+      ga += d * row.z;
+      gb += d;
+      haa += v * row.z * row.z;
+      hab += v * row.z;
+      hbb += v;
+    }
+    const det = haa * hbb - hab * hab;
+    if (!Number.isFinite(det) || Math.abs(det) < 1e-12) break;
+    const da = (hbb * ga - hab * gb) / det;
+    const db = (haa * gb - hab * ga) / det;
+    a -= da;
+    b -= db;
+    if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error("Platt fit diverged");
+    if (Math.abs(da) + Math.abs(db) < 1e-8) break;
+  }
+  return { a, b };
+}
+
+function metrics(rows, a, b, threshold) {
+  let tp = 0, fp = 0, fn = 0, tn = 0, brier = 0;
+  for (const row of rows) {
+    const p = sigmoid(a * row.z + b);
+    const predicted = p >= threshold;
+    if (predicted && row.y) tp++;
+    else if (predicted) fp++;
+    else if (row.y) fn++;
+    else tn++;
+    brier += (p - row.y) ** 2;
+  }
+  const precision = tp / Math.max(tp + fp, 1);
+  const recall = tp / Math.max(tp + fn, 1);
+  return {
+    threshold,
+    precision: Number(precision.toFixed(3)),
+    recall: Number(recall.toFixed(3)),
+    f1: Number((2 * precision * recall / Math.max(precision + recall, 1e-12)).toFixed(3)),
+    tp, fp, fn, tn,
+    brier: Number((brier / Math.max(rows.length, 1)).toFixed(4))
+  };
+}
+
+test("held-out manual ezafe labels: threshold and calibration report", () => {
+  const model = createEzafeModel();
+  const sources = ["hand-labels.jsonl", "hand-labels-blog.jsonl"];
+  const rows = [];
+  for (const file of sources) {
+    for (const item of readJsonl(file)) {
+      const result = model.scoreContext(item.context);
+      assert.ok(result, `missing candidate in ${item.context}`);
+      rows.push({ z: result.rawScore, y: Number(item.label), context: item.context });
+    }
+  }
+
+  const train = rows.filter(row => hash(row.context) % 4 !== 0);
+  const holdout = rows.filter(row => hash(row.context) % 4 === 0);
+  assert.ok(train.length > 250);
+  assert.ok(holdout.length > 80);
+  assert.ok(holdout.some(row => row.y === 0) && holdout.some(row => row.y === 1));
+
+  const calibration = fitPlatt(train);
+  const report = [0.5, 0.7, 0.8, 0.9, 0.95].map(t => metrics(holdout, calibration.a, calibration.b, t));
+  const brier = metrics(holdout, calibration.a, calibration.b, 0.5).brier;
+  console.log("\nEZAFE HELD-OUT EVALUATION");
+  console.log(JSON.stringify({
+    total: rows.length,
+    train: train.length,
+    holdout: holdout.length,
+    positiveRate: Number((holdout.reduce((s, r) => s + r.y, 0) / holdout.length).toFixed(3)),
+    platt: { a: Number(calibration.a.toFixed(4)), b: Number(calibration.b.toFixed(4)) },
+    brier,
+    thresholds: report
+  }, null, 2));
+
+  assert.ok(Number.isFinite(brier) && brier >= 0 && brier <= 1);
+  assert.ok(report.every(row => Number.isFinite(row.precision) && Number.isFinite(row.recall)));
+});
