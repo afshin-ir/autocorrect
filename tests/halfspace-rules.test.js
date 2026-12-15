@@ -6,20 +6,20 @@ const { join } = require("node:path");
 const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
 
 function isWordCharacter(char) {
-  return Boolean(char && /[\\p{L}\\p{N}_]/u.test(char));
+  return Boolean(char && /[\p{L}\p{N}_]/u.test(char));
 }
 
 function formatComparative(stem, suffix) {
-  const cleanStem = stem.replace(/\\u200c+$/u, "");
+  const cleanStem = stem.replace(/\u200c+$/u, "");
   const finalLetter = [...cleanStem].pop() || "";
   const nonJoining = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
-  return cleanStem + (nonJoining.has(finalLetter) ? "" : "\\u200c") + suffix;
+  return cleanStem + (nonJoining.has(finalLetter) ? "" : "\u200c") + suffix;
 }
 
 const constantsStart = source.indexOf("  const halfSpaceSettings =");
 const constantsEnd = source.indexOf("  browser.runtime.sendMessage", constantsStart);
 const matcherStart = source.indexOf("  function findHalfSpaceMatch(text) {");
-const matcherEnd = source.indexOf("\\n  function normalizePreferredKey", matcherStart);
+const matcherEnd = source.indexOf("\n  function normalizePreferredKey", matcherStart);
 
 assert.notEqual(constantsStart, -1, "half-space rule data must exist");
 assert.notEqual(constantsEnd, -1, "half-space rule data must have a clear boundary");
@@ -27,7 +27,7 @@ assert.notEqual(matcherStart, -1, "findHalfSpaceMatch must exist");
 assert.notEqual(matcherEnd, -1, "findHalfSpaceMatch must have a clear end boundary");
 
 const ruleData = source.slice(constantsStart, constantsEnd);
-const helpers = [isWordCharacter.toString(), formatComparative.toString()].join("\\n");
+const helpers = [isWordCharacter.toString(), formatComparative.toString()].join("\n");
 const matcher = source.slice(matcherStart, matcherEnd);
 
 function createMatcher(overrides = {}) {
@@ -36,13 +36,14 @@ function createMatcher(overrides = {}) {
     comparative: true, ham: true, indefiniteYa: true,
     fixedCompounds: true, ...overrides
   };
-  return new Function("settings", \`
-    \${ruleData.replace("const halfSpaceSettings =", "const halfSpaceSettings =")}
-    Object.assign(halfSpaceSettings, settings);
-    \${helpers}
-    \${matcher}
-    return findHalfSpaceMatch;
-  \`)(settings);
+  const generated = [
+    ruleData,
+    "Object.assign(halfSpaceSettings, settings);",
+    helpers,
+    matcher,
+    "return findHalfSpaceMatch;"
+  ].join("\n");
+  return new Function("settings", generated)(settings);
 }
 
 const cases = [
@@ -99,12 +100,12 @@ const disabledCases = [
 ];
 
 for (const [label, typed, settings] of disabledCases) {
-  test(\`respects disabled setting: \${label}\`, () => {
+  test("respects disabled setting: " + label, () => {
     assert.equal(createMatcher(settings)(typed), null);
   });
 }
 
-test("does not match inside a larger preceding word", () => {
+test("corrects a match after a word boundary", () => {
   assert.equal(createMatcher()("کتابخانه ها")?.replace ?? null, "کتابخانه‌ها");
 });
 
