@@ -83,7 +83,7 @@ test("rejects unknown severity and fix policy", () => {
 
 test("normalizes diagnostics by position and stable rule id", () => {
   const items = [
-    diagnostic({ ruleId: "z.rule", start: 4, end: 5, text: "ب" }),
+    diagnostic({ ruleId: "z.rule", start: 8, end: 9, text: "ب" }),
     diagnostic({ ruleId: "b.rule" }),
     diagnostic({ ruleId: "a.rule" }),
     diagnostic({ ruleId: "global.rule", start: null, end: null, text: null, autoFix: null })
