@@ -169,6 +169,9 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys(Keys.CONTROL, "z")
         self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "می شود ")
         self.assertEqual(editor.get_attribute("value"), "می شود ")
+        self.assertEqual(editor.get_property("selectionStart"), len("می شود "))
+        editor.send_keys("ادامه")
+        self.assertEqual(editor.get_attribute("value"), "می شود ادامه")
 
     def test_mi_prefix_space_undo_restores_original_text_in_textarea(self):
         editor = self.driver.find_element(By.ID, "multiline")
@@ -178,6 +181,9 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys(Keys.CONTROL, "z")
         self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "می شود ")
         self.assertEqual(editor.get_attribute("value"), "می شود ")
+        self.assertEqual(editor.get_property("selectionStart"), len("می شود "))
+        editor.send_keys("ادامه")
+        self.assertEqual(editor.get_attribute("value"), "می شود ادامه")
 
     def test_mi_prefix_space_undo_restores_original_text_in_contenteditable(self):
         editor = self.driver.find_element(By.ID, "editable")
@@ -186,7 +192,16 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.wait.until(lambda d: self._text("editable", d) == "می‌شود ")
         editor.send_keys(Keys.CONTROL, "z")
         self.wait.until(lambda d: self._text("editable", d) == "می شود ")
-        self.assertEqual(self._text("editable", self.driver), "می شود ")
+        caret_text = self.driver.execute_script("""
+            const selection = getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(document.getElementById("editable"));
+            range.setEnd(selection.anchorNode, selection.anchorOffset);
+            return range.toString();
+        """)
+        self.assertEqual(caret_text, "می شود ")
+        editor.send_keys("ادامه")
+        self.assertEqual(self._text("editable", self.driver), "می شود ادامه")
 
     def test_space_undo_restores_original_text_in_plain_input(self):
         editor = self.driver.find_element(By.ID, "plain")
@@ -194,8 +209,9 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys("این طور", Keys.SPACE)
         self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این‌طور ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این طور")
-        self.assertEqual(editor.get_attribute("value"), "این طور")
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "این طور ")
+        self.assertEqual(editor.get_attribute("value"), "این طور ")
+        self.assertEqual(editor.get_property("selectionStart"), len("این طور "))
 
     def test_space_undo_restores_original_text_in_textarea(self):
         editor = self.driver.find_element(By.ID, "multiline")
@@ -203,8 +219,10 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         editor.send_keys("این طور", Keys.SPACE)
         self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این‌طور ")
         editor.send_keys(Keys.CONTROL, "z")
-        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این طور")
-        self.assertEqual(editor.get_attribute("value"), "این طور")
+        self.wait.until(lambda d: d.find_element(By.ID, "multiline").get_attribute("value") == "این طور ")
+        self.assertEqual(editor.get_attribute("value"), "این طور ")
+        self.assertEqual(editor.get_property("selectionStart"), len("این طور "))
+
 
 
 if __name__ == "__main__":
