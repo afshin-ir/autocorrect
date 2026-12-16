@@ -377,7 +377,11 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_prefixed_verb_examples_remain_review_only_in_real_firefox(self):
         editor = self.driver.find_element(By.ID, "plain")
-        for original, replacement in [("در گرفت", "درگرفت"), ("فرا می گیرد", "فرامی‌گیرد")]:
+        for original, replacement in [
+            ("در گرفت", "درگرفت"), ("در می گرفت", "درمی‌گرفت"),
+            ("در نمی گرفت", "درنمی‌گرفت"), ("فرا می گیرد", "فرامی‌گیرد"),
+            ("ور می آید", "ورمی‌آید")
+        ]:
             review = self._experimental_engine_result(original, "review")
             self.assertEqual(review["fixed"], original)
             matches = [
