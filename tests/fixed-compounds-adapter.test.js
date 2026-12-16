@@ -594,7 +594,7 @@ test("honors registry settings when disabled", () => {
 
 test("uses the rulebook as the source for every correction", () => {
   for (const item of byRule(run("این طور، ابن سینا، جشن واره"))) {
-    assert.equal(item.source.title, "دستور خط فارسی (ویراست جدید)");
+    assert.equal(item.source.title, "دستور خطّ فارسی (ویراست دوم)");
     assert.ok(item.source.locator);
   }
 });
