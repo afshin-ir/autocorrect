@@ -47,12 +47,12 @@ test("preserves full spaces in the explicitly listed three-part prepositions", (
 });
 
 test("corrects the exact «که» conjunction examples on printed page 72", () => {
-  const input = "آنجا که؛ آن گاه که؛ از آنجا که؛ از آن که؛ از این که؛ از بهر آن که؛ با آن که؛ با این که؛ بی آن که؛ چنان که؛ چون که؛ در حالی که؛ در صورتی که؛ زیرا که";
+  const input = "آنجا که؛ آن گاه که؛ از آنجا که؛ از آن که؛ از این که؛ از بهر آن که؛ با آن که؛ با این که؛ بی آن که؛ چنان که؛ چون که؛ در حالی که؛ در صورتی که؛ زیرا که؛ همین که";
   const result = run(input);
-  assert.equal(byRule(result).length, 14);
+  assert.equal(byRule(result).length, 15);
   assert.equal(
     applyFixes(input, result.fixes),
-    "آنجاکه؛ آن‌گاه‌که؛ ازآنجاکه؛ ازآنکه؛ ازاینکه؛ ازبهرآنکه؛ باآنکه؛ بااینکه؛ بی‌آنکه؛ چنان‌که؛ چون‌که؛ درحالی‌که؛ درصورتی‌که؛ زیراکه"
+    "آنجاکه؛ آن‌گاه‌که؛ ازآنجاکه؛ ازآنکه؛ ازاینکه؛ ازبهرآنکه؛ باآنکه؛ بااینکه؛ بی‌آنکه؛ چنان‌که؛ چون‌که؛ درحالی‌که؛ درصورتی‌که؛ زیراکه؛ همین‌که"
   );
 });
 
