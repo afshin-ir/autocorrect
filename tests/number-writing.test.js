@@ -110,3 +110,7 @@ test("registers the number-writing rule in the experimental engine", () => {
   const reports = result.diagnostics.filter((item) => item.ruleId === numberWritingRule.id);
   assert.equal(reports.length, 2);
 });
+
+test("does not match a number example inside a ZWNJ-connected word", () => {
+  assert.equal(byRule(run("پیش‌۴۷ سالگی")).length, 0);
+});
