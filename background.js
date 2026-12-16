@@ -1,4 +1,3 @@
-let preferredWordsPromise;
 let defaultRulesPromise;
 let ruleStatePromise;
 
@@ -199,17 +198,6 @@ function removeExcludedDefaultRules(rules) {
   ));
 }
 
-async function loadPreferredWords() {
-  if (!preferredWordsPromise) {
-    preferredWordsPromise = fetch(browser.runtime.getURL("preferred-words.json"))
-      .then((response) => {
-        if (!response.ok) throw new Error("خواندن فرهنگ املایی ناموفق بود.");
-        return response.json();
-      });
-  }
-  return preferredWordsPromise;
-}
-
 async function loadDefaultRules() {
   if (!defaultRulesPromise) {
     defaultRulesPromise = Promise.all([
@@ -354,7 +342,6 @@ browser.runtime.onMessage.addListener((message) => {
         .map(({ trigger, replace }) => ({ trigger, replace }))
     }));
   }
-  if (message?.type === "autocorrect:get-preferred-words") return loadPreferredWords();
   if (message?.type === "autocorrect:set-rules" && Array.isArray(message.rules)) {
     return saveEffectiveRules(message.rules);
   }
