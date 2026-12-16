@@ -7,8 +7,8 @@ const SOURCE_PAGES_69_70 = Object.freeze({
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 
-const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
-const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
+const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
+const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 
 const SUGGESTIONS = Object.freeze([
   // Printed page 69: compounds with reduced or omitted ezafe.
