@@ -320,8 +320,8 @@
     if (numberCorrection) return numberCorrection;
     
     if (halfSpaceSettings.fixedCompounds) {
-      const page66Correction = findEngineRuleCorrection(text, "fa.compounds.page66-explicit-forms");
-      if (page66Correction) return page66Correction;
+      const page68Correction = findEngineRuleCorrection(text, "fa.compounds.page68-explicit-forms");
+      if (page68Correction) return page68Correction;
     }
     return null;
   }
