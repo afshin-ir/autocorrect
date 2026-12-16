@@ -43,7 +43,7 @@ test("a notation convention alone cannot prove that two segments are spelling va
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((item) =>
     item.path === "relations[0].evidenceIds" &&
-    item.message.includes("entry-level or editorial evidence")
+    item.message.includes("source-guide example")
   ));
 });
 
@@ -84,7 +84,7 @@ test("a parenthetical notation guide cannot determine the role of an individual 
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((item) =>
     item.path === "parentheticalAnnotations[0].evidenceIds" &&
-    item.message.includes("entry-level or editorial evidence")
+    item.message.includes("source-guide example")
   ));
 });
 
