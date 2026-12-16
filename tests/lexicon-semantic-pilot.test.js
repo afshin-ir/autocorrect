@@ -113,7 +113,7 @@ test("pilot: the guide's parenthetical synonym example is not generalized to eve
   const annotation = {
     segments: [{
       segmentIndex: 0,
-      text: "آبدارک",
+      text: "آب‌سپهر",
       role: "headword",
       formStatus: "unknown",
       evidenceIds: []
@@ -122,14 +122,14 @@ test("pilot: the guide's parenthetical synonym example is not generalized to eve
     parentheticalAnnotations: [{
       groupId: "paren-1",
       segmentIndex: 0,
-      rawText: "(= دم‌جنبانک)",
+      rawText: "(= هیدروسفر)",
       role: "meaning_or_synonym",
       targetSegmentIndices: [],
       evidenceIds: ["guide-example"],
       confidence: "high"
     }],
     evidence: [
-      evidence("guide-example", "source_notation_guide", "کتاب در مثال راهنمای خود آبدارک (= دم‌جنبانک) را برای معنی یا مترادف می‌آورد.", 20, "specific-example")
+      evidence("guide-example", "source_notation_guide", "کتاب در راهنمای خود آب‌سپهر (= هیدروسفر) را نمونهٔ معنی یا مترادف می‌آورد.", 20, "specific-example")
     ]
   };
   assert.equal(validateSemanticAnnotation(annotation).valid, true);
@@ -157,6 +157,103 @@ test("pilot: similar adjacent forms are not merged without a shared entry relati
     }],
     parentheticalAnnotations: [],
     evidence: []
+  };
+  const result = validateSemanticAnnotation(annotation);
+  assert.equal(result.valid, true);
+  assert.equal(annotation.relations[0].type, "unresolved");
+});
+
+
+test("pilot: a parenthetical gloss is not treated as an alternate spelling", () => {
+  const annotation = {
+    segments: [{
+      segmentIndex: 0,
+      text: "آب‌سپهر",
+      role: "headword",
+      formStatus: "unknown",
+      evidenceIds: []
+    }],
+    relations: [],
+    parentheticalAnnotations: [{
+      groupId: "paren-1",
+      segmentIndex: 0,
+      rawText: "(= هیدروسفر)",
+      role: "meaning_or_synonym",
+      targetSegmentIndices: [],
+      evidenceIds: ["entry"],
+      confidence: "high"
+    }],
+    evidence: [
+      evidence("entry", "explicit_entry", "مدخل آب‌سپهر (= هیدروسفر) در صفحهٔ چاپی ۲۷ ثبت شده است.", 27)
+    ]
+  };
+  assert.equal(validateSemanticAnnotation(annotation).valid, true);
+  assert.equal(annotation.segments[0].formStatus, "unknown");
+});
+
+test("pilot: a subject-field label is distinct from a grammatical category", () => {
+  const annotation = {
+    segments: [{
+      segmentIndex: 0,
+      text: "آتش‌باره",
+      role: "headword",
+      formStatus: "unknown",
+      evidenceIds: []
+    }],
+    relations: [],
+    parentheticalAnnotations: [{
+      groupId: "paren-1",
+      segmentIndex: 0,
+      rawText: "(روان‌شناسی)",
+      role: "subject_field",
+      targetSegmentIndices: [],
+      evidenceIds: ["entry"],
+      confidence: "high"
+    }],
+    evidence: [
+      evidence("entry", "explicit_entry", "مدخل آتش‌باره (روان‌شناسی) در صفحهٔ چاپی ۳۱ ثبت شده است؛ پرانتز حوزهٔ تخصصی را مشخص می‌کند.", 31)
+    ]
+  };
+  assert.equal(validateSemanticAnnotation(annotation).valid, true);
+  assert.equal(annotation.parentheticalAnnotations[0].role, "subject_field");
+});
+
+test("pilot: two similar headwords with different parenthetical glosses remain separate entries", () => {
+  const annotation = {
+    segments: [
+      { segmentIndex: 0, text: "آتشپاره", role: "headword", formStatus: "unknown", evidenceIds: [] },
+      { segmentIndex: 1, text: "آتش پاره", role: "headword", formStatus: "unknown", evidenceIds: [] }
+    ],
+    relations: [{
+      type: "unresolved",
+      segmentIndices: [0, 1],
+      evidenceIds: [],
+      confidence: "unassessed"
+    }],
+    parentheticalAnnotations: [
+      {
+        groupId: "paren-1",
+        segmentIndex: 0,
+        rawText: "(= بسیار زرنگ)",
+        role: "meaning_or_synonym",
+        targetSegmentIndices: [],
+        evidenceIds: ["entry-1"],
+        confidence: "high"
+      },
+      {
+        groupId: "paren-2",
+        segmentIndex: 1,
+        rawText: "(= پاره آتشین)",
+        role: "meaning_or_synonym",
+        targetSegmentIndices: [],
+        evidenceIds: ["entry-2"],
+        confidence: "high"
+      }
+    ],
+    evidence: [
+      evidence("entry-1", "explicit_entry", "مدخل آتشپاره (= بسیار زرنگ) در صفحهٔ چاپی ۳۲ آمده است.", 32),
+      evidence("entry-2", "explicit_entry", "مدخل جداگانهٔ آتش پاره (= پاره آتشین) در صفحهٔ چاپی ۳۲ آمده است.", 32)
+    ]
   };
   const result = validateSemanticAnnotation(annotation);
   assert.equal(result.valid, true);
