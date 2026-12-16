@@ -7,8 +7,8 @@ const SOURCE_P71_73 = Object.freeze({
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 
-const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
-const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
+const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
+const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const SEPARATOR = "[ \\u200c]*";
 const OPTIONAL_DIACRITICS = "[\\u064b-\\u065f\\u0670]*";
 
@@ -52,8 +52,7 @@ const ENTRIES = Object.freeze([
   // The two three-part prepositions on page 71 retain full spaces.
   ...[
     ["از", "برای", "خاطر"],
-    ["با", "توجه", "به"],
-    ["با", "توجّه", "به"]
+    ["با", "توجه", "به"]
   ].map((tokens) => makeEntry(tokens, [" ", " "], {
     group: "three-part-preposition"
   })),
@@ -88,9 +87,11 @@ const ENTRIES = Object.freeze([
     [["آن", "گونه", "که"], ["‌", " "]],
     [["این", "طور", "که"], ["‌", " "]],
     [["به", "طوری", "که"], ["‌", " "]],
+    [["به", "گونه‌ای", "که"], ["‌", " "]],
     [["به", "نحوی", "که"], ["‌", " "]]
   ].map(([tokens, separators]) => makeEntry(tokens, separators, {
-    group: "open-conjunction-with-ke"
+    group: "open-conjunction-with-ke",
+    autoFix: false
   })),
 
   // Printed page 73: compound conjunctions without «که».
