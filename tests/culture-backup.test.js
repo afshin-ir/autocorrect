@@ -1,0 +1,44 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+
+const root = join(__dirname, "..");
+const optionsSource = readFileSync(join(root, "options.js"), "utf8");
+
+function sourceBetween(source, startMarker, endMarker) {
+  const start = source.indexOf(startMarker);
+  assert.notEqual(start, -1, "missing source marker: " + startMarker);
+  const end = source.indexOf(endMarker, start);
+  assert.notEqual(end, -1, "missing end marker: " + endMarker);
+  return source.slice(start, end);
+}
+
+function loadCustomEntryNormalizer() {
+  const source = sourceBetween(
+    optionsSource,
+    "function normalizeCustomCultureEntries(value) {",
+    "\nfunction rebuildCultureAmbiguity"
+  );
+  return new Function("normalizeCultureKey", source + "\nreturn normalizeCustomCultureEntries;")(
+    (value) => value.normalize("NFC")
+      .replace(/[\u064b-\u0652]/gu, "")
+      .replace(/[\s\u200c]+/gu, "")
+  );
+}
+
+test("custom culture entries are normalized, validated and deduplicated by lookup form", () => {
+  const normalize = loadCustomEntryNormalizer();
+  assert.deepEqual(normalize([
+    { form: "نام‌ویژه", type: "preferred" },
+    { form: "نام ویژه", type: "accepted" },
+    { form: "نام نامعتبر", type: "unknown" },
+    { form: "", type: "preferred" },
+    null
+  ]), [
+    { form: "نام ویژه", type: "accepted" },
+    { form: "نام نامعتبر", type: "unknown" }
+  ]);
+});
