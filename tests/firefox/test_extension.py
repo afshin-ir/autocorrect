@@ -332,8 +332,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         result = self._experimental_engine_result("می شود")
         self.assertEqual(len(result["ruleIds"]), 19)
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
-        self.assertIn("fa.compounds.page66-explicit-forms", result["ruleIds"])
-        self.assertIn("fa.compounds.pages67-68-explicit-forms", result["ruleIds"])
+        self.assertIn("fa.compounds.page68-explicit-forms", result["ruleIds"])
+        self.assertIn("fa.compounds.pages69-70-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
         self.assertIn("fa.spellings.book-approved-general", result["ruleIds"])
         number_result = self._experimental_engine_result("بیست‌وسوم")
@@ -345,7 +345,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         syntax_result = self._experimental_engine_result("آب لیمو")
         syntax_diagnostics = [
             item for item in syntax_result["diagnostics"]
-            if item["ruleId"] == "fa.compounds.pages67-68-explicit-forms"
+            if item["ruleId"] == "fa.compounds.pages69-70-explicit-forms"
         ]
         self.assertEqual(len(syntax_diagnostics), 1)
         self.assertEqual(syntax_diagnostics[0]["severity"], "suggestion")
