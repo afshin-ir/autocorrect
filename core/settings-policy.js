@@ -4,6 +4,10 @@
  * Central policy adapter between legacy options storage and stable rule IDs.
  * This module is deliberately review-only: it does not authorize automatic fixes.
  */
+const BOOK_RULE_SETTINGS = Object.freeze({
+  bookPreferredSpellingsEnabled: Object.freeze(["fa.spellings.book-approved-general"])
+});
+
 const LEGACY_RULE_SETTINGS = Object.freeze({
   halfSpaceMiEnabled: Object.freeze(["fa.halfspace.mi"]),
   halfSpaceHaEnabled: Object.freeze([
@@ -49,7 +53,8 @@ function mapLegacyRuleSettings(storage = {}) {
     throw new TypeError("storage settings must be an object");
   }
   const ruleSettings = {};
-  for (const [legacyKey, ruleIds] of Object.entries(LEGACY_RULE_SETTINGS)) {
+  const mappings = [...Object.entries(LEGACY_RULE_SETTINGS), ...Object.entries(BOOK_RULE_SETTINGS)];
+  for (const [legacyKey, ruleIds] of mappings) {
     if (typeof storage[legacyKey] !== "boolean") continue;
     for (const ruleId of ruleIds) ruleSettings[ruleId] = storage[legacyKey];
   }
@@ -80,6 +85,7 @@ function filterReviewDiagnostics(diagnostics, preferences = {}) {
 
 module.exports = {
   LEGACY_RULE_SETTINGS,
+  BOOK_RULE_SETTINGS,
   UNMAPPED_LEGACY_SETTINGS,
   mapLegacyRuleSettings,
   readReviewPreferences,
