@@ -737,5 +737,35 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         )
 
 
+    def test_lexicalized_hich_compounds_keep_the_required_half_space(self):
+        cases = [
+            ("هیچ کدام", "هیچ‌کدام"),
+            ("هیچ‌کدام", "هیچ‌کدام"),
+            ("هیچکدام", "هیچ‌کدام"),
+            ("هیچ کس", "هیچ‌کس"),
+            ("هیچ‌کس", "هیچ‌کس"),
+            ("هیچکس", "هیچ‌کس"),
+            ("هیچ گاه", "هیچ‌گاه"),
+            ("هیچ‌گاه", "هیچ‌گاه"),
+            ("هیچگاه", "هیچ‌گاه"),
+            ("هیچ گونه", "هیچ‌گونه"),
+            ("هیچ‌گونه", "هیچ‌گونه"),
+            ("هیچگونه", "هیچ‌گونه"),
+            ("هیچ یک", "هیچ‌یک"),
+            ("هیچ‌یک", "هیچ‌یک"),
+            ("هیچیک", "هیچ‌یک"),
+        ]
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, expected in cases:
+            with self.subTest(original=original):
+                editor.clear()
+                editor.send_keys(original, Keys.SPACE)
+                self.wait.until(
+                    lambda driver, expected=expected:
+                        driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
+                )
+                self.assertEqual(editor.get_attribute("value"), expected + " ")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
