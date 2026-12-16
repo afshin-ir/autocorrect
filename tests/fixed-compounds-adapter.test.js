@@ -164,7 +164,7 @@ test("corrects the listed compounds with «به» on printed page 38", () => {
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۸")));
 });
 
-test("corrects only grounded compound and suffix examples from printed pages 59–60", () => {
+test("corrects only grounded compound and suffix examples from printed pages 61–62", () => {
   const input = "جشن واره، هم سان، توجیه گر، غلام باره، نوشته جات، فصل نامه، سفارت خانه و تک تک";
   const result = run(input);
   assert.equal(byRule(result).length, 8);
@@ -195,7 +195,7 @@ test("covers the explicit suffix and lexicalized examples on printed pages 59–
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
     assert.equal(applyFixes(input, result.fixes), expected, input);
-    assert.ok(byRule(result)[0].source.locator.includes("۵۹"), input);
+    assert.ok(byRule(result)[0].source.locator.includes("۶۱"), input);
   }
 });
 
