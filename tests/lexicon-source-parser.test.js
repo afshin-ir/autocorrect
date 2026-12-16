@@ -81,3 +81,17 @@ test("reports unmatched closing quotations", () => {
   const parsed = parseLexiconSourceEntry("واژه» / صورت");
   assert.ok(parsed.issues.some((issue) => issue.code === "unmatched-closing-quotation"));
 });
+
+test("preserves affix-style hyphen notation and flags ambiguous empty pieces", () => {
+  const parsed = parseLexiconSourceEntry("- تر، - ترین (بزرگ‌تر، بزرگ‌ترین)");
+  assert.ok(parsed.segments.some((item) => item.text === "- تر"));
+  assert.ok(parsed.issues.some((issue) => issue.code === "empty-segment"));
+  assert.equal(parsed.segments.at(-1).parenthetical[0].text, "بزرگ‌تر، بزرگ‌ترین");
+});
+
+test("keeps a nested parenthetical explanation together", () => {
+  const parsed = parseLexiconSourceEntry("واژه (توضیح (داخلی) پایانی) / صورت");
+  assert.equal(parsed.balancedParentheses, true);
+  assert.equal(parsed.segments[0].parenthetical[0].text, "توضیح (داخلی) پایانی");
+  assert.deepEqual(parsed.separators, [" / "]);
+});
