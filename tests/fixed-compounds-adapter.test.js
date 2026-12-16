@@ -54,10 +54,10 @@ test("keeps the exact full-space and half-space exceptions on printed page 35", 
 });
 
 test("applies general full-space rules while preserving listed ZWNJ exceptions", () => {
-  const input = "این‌خانه، ای‌خدا، همین‌خانه، همان‌جور";
+  const input = "این‌خانه، ای‌خدا، همین‌خانه، همان‌جور، هیچ‌خانه";
   const result = run(input);
-  assert.equal(byRule(result).length, 3);
-  assert.equal(applyFixes(input, result.fixes), "این خانه، ای خدا، همین خانه، همان‌جور");
+  assert.equal(byRule(result).length, 4);
+  assert.equal(applyFixes(input, result.fixes), "این خانه، ای خدا، همین خانه، همان‌جور، هیچ خانه");
 });
 
 test("corrects the exact prefix examples listed on printed pages 36–37", () => {
