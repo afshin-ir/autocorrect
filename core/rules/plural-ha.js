@@ -3,7 +3,7 @@
 const SOURCE = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۰–۴۱، بخش «ها (نشانهٔ جمع)»"
+  locator: "ص ۴۱–۴۲، بخش «ها (نشانهٔ جمع)»"
 });
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const LETTERS = "[\\p{L}\\p{M}\\u200c]+";
