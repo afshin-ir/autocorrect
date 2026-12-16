@@ -41,15 +41,14 @@ test("does not generalize the silent-heh rule to unlisted words", () => {
   }
 });
 
-test("proper-name compounds offer both permitted forms without auto-fixing", () => {
+test("proper-name compounds offer the exact book forms without auto-fixing", () => {
   const input = "تهران گردی، حافظ پژوهی، سعدی صفت، عیسی دم";
   const reports = byRule(run(input));
   assert.equal(reports.length, 4);
   for (const report of reports) {
     assert.equal(report.severity, "suggestion");
     assert.equal(report.autoFix, null);
-    assert.equal(report.replacements.length, 2);
-    assert.notEqual(report.replacements[0], report.replacements[1]);
+    assert.equal(report.replacements.length, 1);
   }
 });
 
@@ -58,12 +57,12 @@ test("compound-adjective examples are suggestions, not forced normalization", ()
   const reports = byRule(run(input));
   assert.equal(reports.length, 4);
   assert.ok(reports.every((item) => item.autoFix === null));
-  assert.ok(reports.every((item) => item.replacements.length === 2));
+  assert.ok(reports.every((item) => item.replacements.length === 1));
 });
 
 test("already accepted forms and lexicalized short forms are preserved", () => {
   const accepted = [
-    "تهران‌گردی", "تهرانگردی", "حافظ‌پژوهی", "حافظپژوهی",
+    "تهران‌گردی", "حافظ‌پژوهی",
     ...CANONICAL_SHORT_FORMS
   ].join("، ");
   assert.equal(byRule(run(accepted)).length, 0);
