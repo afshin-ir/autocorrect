@@ -576,3 +576,68 @@ test("pilot: a general notation rule cannot classify an individual parenthesis",
   ));
 });
 
+
+
+test("pilot: omitted medial letters are distinct from spelling variations", () => {
+  const cases = [
+    {
+      text: "اتوی بخار",
+      rawText: "(ی)",
+      role: "omitted_medial_letter",
+      claim: "راهنمای صفحهٔ چاپی ۲۰ «اتوی (ی) بخار» را در گروه نشانه‌گذاری حذف حرف میانجی می‌آورد."
+    },
+    {
+      text: "الدرمبلدرم",
+      rawText: "(و)",
+      role: "omitted_medial_letter",
+      claim: "راهنمای صفحهٔ چاپی ۲۰ «الدرم(و)بلدرم» را در گروه نشانه‌گذاری حذف حرف میانجی می‌آورد."
+    },
+    {
+      text: "است",
+      rawText: "(- ست)",
+      role: "spelling_variation",
+      claim: "راهنمای صفحهٔ چاپی ۲۰ «است (- ست)» را نمونهٔ املای متفاوت در جمله معرفی می‌کند."
+    }
+  ];
+
+  const annotations = cases.map((item, index) => ({
+    segments: [{
+      segmentIndex: 0,
+      text: item.text,
+      role: "headword",
+      formStatus: "unknown",
+      evidenceIds: []
+    }],
+    relations: [],
+    parentheticalAnnotations: [{
+      groupId: `guide-${index + 1}`,
+      segmentIndex: 0,
+      rawText: item.rawText,
+      role: item.role,
+      targetSegmentIndices: [],
+      evidenceIds: ["specific-guide-example"],
+      confidence: "high"
+    }],
+    evidence: [
+      evidence(
+        "specific-guide-example",
+        "source_notation_guide",
+        item.claim,
+        20,
+        "specific-example"
+      )
+    ]
+  }));
+
+  for (let index = 0; index < annotations.length; index += 1) {
+    assert.equal(validateSemanticAnnotation(annotations[index]).valid, true);
+    assert.equal(
+      annotations[index].parentheticalAnnotations[0].role,
+      cases[index].role
+    );
+  }
+
+  assert.equal(cases[0].role, cases[1].role);
+  assert.notEqual(cases[0].role, cases[2].role);
+});
+
