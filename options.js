@@ -28,19 +28,15 @@ let activeSuggestionIndex = -1;
 let editingTrigger = null;
 
 async function loadDefaultRules() {
-  const [dictionaryResponse, bookResponse] = await Promise.all([
-    fetch(browser.runtime.getURL("dictionary.json")),
-    fetch(browser.runtime.getURL("book-variants.json"))
-  ]);
-  if (!dictionaryResponse.ok || !bookResponse.ok) throw new Error("خواندن بانک آغازین ناموفق بود.");
-  const [dictionary, book] = await Promise.all([dictionaryResponse.json(), bookResponse.json()]);
+  const response = await fetch(browser.runtime.getURL("dictionary.json"));
+  if (!response.ok) throw new Error("خواندن بانک آغازین ناموفق بود.");
+  const dictionary = await response.json();
   const byTrigger = new Map();
-  for (const rule of [...(dictionary.rules || []), ...(book.rules || [])]) {
+  for (const rule of (dictionary.rules || [])) {
     if (rule && typeof rule.trigger === "string" && typeof rule.replace === "string" && !byTrigger.has(rule.trigger)) {
       byTrigger.set(rule.trigger, rule);
     }
   }
-  if (!byTrigger.has("برّسی")) byTrigger.set("برّسی", { trigger: "برّسی", replace: "بررسی" });
   defaultRules = [...byTrigger.values()].filter((rule) => !(
     (rule.trigger === "ایدئال" && rule.replace === "ایده‌آل") ||
     (rule.trigger === "خطا" && rule.replace === "ختا") ||
