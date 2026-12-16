@@ -2,6 +2,18 @@
   "version": 1,
   "rules": [
     {
+      "trigger": "1/2",
+      "replace": "½"
+    },
+    {
+      "trigger": "1/4",
+      "replace": "¼"
+    },
+    {
+      "trigger": "3/4",
+      "replace": "¾"
+    },
+    {
       "trigger": "آروق",
       "replace": "آروغ"
     },
@@ -127,6 +139,10 @@
     },
     {
       "trigger": "اراعه",
+      "replace": "ارائه"
+    },
+    {
+      "trigger": "ارایه",
       "replace": "ارائه"
     },
     {
@@ -326,10 +342,6 @@
       "replace": "اعلم"
     },
     {
-      "trigger": "افریقا",
-      "replace": "آفریقا"
-    },
-    {
       "trigger": "افریقایی",
       "replace": "آفریقایی"
     },
@@ -408,10 +420,6 @@
     {
       "trigger": "امتهان",
       "replace": "امتحان"
-    },
-    {
-      "trigger": "امریکا",
-      "replace": "آمریکا"
     },
     {
       "trigger": "امریکایی",
@@ -684,6 +692,10 @@
     {
       "trigger": "برده‌گی",
       "replace": "بردگی"
+    },
+    {
+      "trigger": "برّسی",
+      "replace": "بررسی"
     },
     {
       "trigger": "برعلیه",
@@ -1142,10 +1154,6 @@
       "replace": "پیام‌آور"
     },
     {
-      "trigger": "پیش‌خوان",
-      "replace": "پیش‌خان"
-    },
-    {
       "trigger": "پیغام‌گذاری",
       "replace": "پیغام‌گزاری"
     },
@@ -1410,10 +1418,6 @@
       "replace": "تنفیذ"
     },
     {
-      "trigger": "توام",
-      "replace": "توأم"
-    },
-    {
       "trigger": "تواما",
       "replace": "توأماً"
     },
@@ -1444,10 +1448,6 @@
     {
       "trigger": "توطعه",
       "replace": "توطئه"
-    },
-    {
-      "trigger": "توفان",
-      "replace": "طوفان"
     },
     {
       "trigger": "تولّی",
@@ -1732,10 +1732,6 @@
     {
       "trigger": "حقیقتا",
       "replace": "حقیقتاً"
-    },
-    {
-      "trigger": "حلیم",
-      "replace": "هلیم"
     },
     {
       "trigger": "حواشیح",
@@ -2102,10 +2098,6 @@
       "replace": "رطوبت‌المّائی"
     },
     {
-      "trigger": "رطیل",
-      "replace": "رتیل"
-    },
-    {
       "trigger": "رقبت",
       "replace": "رغبت"
     },
@@ -2438,10 +2430,6 @@
       "replace": "شائبه"
     },
     {
-      "trigger": "شاقول",
-      "replace": "شاغول"
-    },
-    {
       "trigger": "شانزده‌امین",
       "replace": "شانزدهمین"
     },
@@ -2586,28 +2574,12 @@
       "replace": "طوطی"
     },
     {
-      "trigger": "طوس",
-      "replace": "توس"
-    },
-    {
-      "trigger": "طوفان",
-      "replace": "توفان"
-    },
-    {
       "trigger": "طوله",
       "replace": "توله"
     },
     {
       "trigger": "طهران",
       "replace": "تهران"
-    },
-    {
-      "trigger": "طهماسب",
-      "replace": "تهماسب"
-    },
-    {
-      "trigger": "طهمورث",
-      "replace": "تهمورث"
     },
     {
       "trigger": "طیمچه",
@@ -3002,8 +2974,8 @@
       "replace": "قدغن"
     },
     {
-      "trigger": "قرائت",
-      "replace": "قراءت"
+      "trigger": "قرایت",
+      "replace": "قرائت"
     },
     {
       "trigger": "قربال",
@@ -4224,22 +4196,6 @@
     {
       "trigger": "یهو",
       "replace": "یه‌هو"
-    },
-    {
-      "trigger": "1/2",
-      "replace": "½"
-    },
-    {
-      "trigger": "1/4",
-      "replace": "¼"
-    },
-    {
-      "trigger": "3/4",
-      "replace": "¾"
-    },
-    {
-      "trigger": "برّسی",
-      "replace": "بررسی"
     }
   ]
 }
