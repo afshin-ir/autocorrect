@@ -350,6 +350,26 @@ test("offers review-only suggestions for page-63 lexicalized and به compounds"
   }
 });
 
+test("offers review-only suggestions for the page-64 lexicalized exceptions", () => {
+  const examples = [
+    ["آب خیز", "آبخیز"], ["آب دار", "آبدار"], ["آتش بار", "آتشبار"],
+    ["آش پز", "آشپز"], ["استان دار", "استاندار"], ["بخش دار", "بخشدار"],
+    ["بنک دار", "بنکدار"], ["پاس دار", "پاسدار"], ["جان باز", "جانباز"],
+    ["حساب دار", "حسابدار"], ["راه دار", "راهدار"], ["رگ بار", "رگبار"],
+    ["رنگ رز", "رنگرز"], ["زه تاب", "زهتاب"], ["سال گرد", "سالگرد"],
+    ["سال نما", "سالنما"], ["فرمان دار", "فرماندار"], ["که ربا", "کهربا"],
+    ["مه تاب", "مهتاب"], ["ول گرد", "ولگرد"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+});
+
 test("offers review-only suggestions for the page-64–65 linker and repetition examples", () => {
   const examples = [
     ["پول مول", "پول‌مول"], ["پول و پله", "پول‌وپله"],
