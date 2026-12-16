@@ -17,7 +17,7 @@ function formatComparative(stem, suffix) {
 }
 
 const constantsStart = source.indexOf("  const halfSpaceSettings =");
-const constantsEnd = source.indexOf("  function findHalfSpaceMatch(text) {", constantsStart);
+const constantsEnd = source.indexOf("  browser.runtime.sendMessage", constantsStart);
 const matcherStart = source.indexOf("  function findHalfSpaceMatch(text) {");
 const matcherEnd = source.indexOf("\n  function findCorrection(text) {", matcherStart);
 
