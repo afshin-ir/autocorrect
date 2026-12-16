@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
   LEGACY_RULE_SETTINGS,
-  BOOK_RULE_SETTINGS,
+  SPELLING_RULE_SETTINGS,
   UNMAPPED_LEGACY_SETTINGS,
   mapLegacyRuleSettings,
   readReviewPreferences,
@@ -35,7 +35,7 @@ test("maps each independent legacy option to its exact rule IDs", () => {
   ]) assert.equal(mapped[id], true);
   assert.equal(mapped["fa.spellings.book-approved-general"], false);
   assert.equal(mapped["fa.spellings.culture-dictionary"], true);
-  assert.deepEqual(BOOK_RULE_SETTINGS.bookPreferredSpellingsEnabled, ["fa.spellings.book-approved-general"]);
+  assert.deepEqual(SPELLING_RULE_SETTINGS.bookPreferredSpellingsEnabled, ["fa.spellings.book-approved-general"]);
 });
 
 test("maps the optional culture spelling checkbox to a suggestion-only rule", () => {
