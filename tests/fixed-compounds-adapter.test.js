@@ -153,6 +153,36 @@ test("corrects the exact prefix examples listed on printed pages 37–38", () =>
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۷")));
 });
 
+test("covers the explicit prefixoids ending in kasra and silent heh on printed page 38", () => {
+  const input = "سوء استفاده، ضد زنگ، غیر اصولی، پاره وقت، نصفه کاره، نیمه تعطیل";
+  const result = run(input);
+  assert.equal(byRule(result).length, 6);
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "سوءاستفاده، ضدزنگ، غیراصولی، پاره‌وقت، نصفه‌کاره، نیمه‌تعطیل"
+  );
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۷–۳۸")));
+});
+
+test("offers review-only suggestions for the listed lexicalized پیش-/پس- compounds", () => {
+  const examples = [
+    ["پیش اب", "پیشاب"], ["پیش آهنگ", "پیشاهنگ"], ["پیش تاز", "پیشتاز"],
+    ["پیش خدمت", "پیشخدمت"], ["پیش داد", "پیشداد"], ["پیش دار", "پیشدار"],
+    ["پیش داشت", "پیشداشت"], ["پیش کار", "پیشکار"], ["پیش کوه", "پیشکوه"],
+    ["پیش گاه", "پیشگاه"], ["پیش گفتار", "پیشگفتار"], ["پیش گو", "پیشگو"],
+    ["پیش گیری", "پیشگیری"], ["پیش نهاد", "پیشنهاد"], ["پیش وا", "پیشوا"],
+    ["پیش وند", "پیشوند"], ["پس آب", "پساب"], ["پس وند", "پسوند"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+});
+
 test("corrects the listed compounds with «به» on printed page 39", () => {
   const input = "به خصوص، به سختی، به محض، به موجب و به جهت";
   const result = run(input);
