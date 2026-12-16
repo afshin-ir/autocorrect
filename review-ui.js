@@ -34,7 +34,9 @@
       "#" + POPUP_ID + " .dru-replacement{display:block;width:100%;margin:5px 0;padding:6px 9px;border:1px solid #b8c8d8;border-radius:7px;background:transparent;color:inherit;text-align:right;cursor:pointer;font:inherit}",
       "#" + POPUP_ID + " .dru-actions{display:flex;gap:8px;margin-top:8px}",
       "#" + POPUP_ID + " button{font:inherit;cursor:pointer}",
-      "#" + POPUP_ID + " .dru-muted{border:0;background:transparent;color:GrayText;padding:5px 8px}"
+      "#" + POPUP_ID + " .dru-primary{border:1px solid #2878c8;border-radius:7px;background:#2878c8;color:white;padding:6px 12px}",
+      "#" + POPUP_ID + " .dru-primary:disabled{opacity:.5;cursor:default}",
+      "#" + POPUP_ID + " .dru-muted{border:1px solid #aaa;border-radius:7px;background:transparent;color:inherit;padding:6px 12px}"
     ].join("\n");
     (document.head || document.documentElement).appendChild(style);
   }
@@ -146,21 +148,24 @@
     message.textContent = item.message || "برای این عبارت پیشنهادی ثبت شده است.";
     box.appendChild(message);
 
-    for (const replacement of (item.replacements || []).slice(0, 4)) {
-      box.appendChild(makeButton("جایگزینی با «" + replacement + "»", "dru-replacement", () => {
-        applyReplacement(item, replacement);
-      }));
-    }
+    const proposed = (item.replacements || [])[0] || "";
+    const suggestion = document.createElement("p");
+    suggestion.className = "dru-message";
+    suggestion.textContent = proposed ? "صورت پیشنهادی: «" + proposed + "»" : "برای این مورد صورت جایگزین مشخصی ثبت نشده است.";
+    box.appendChild(suggestion);
 
     const actions = document.createElement("div");
     actions.className = "dru-actions";
-    actions.appendChild(makeButton("نادیده‌گرفتن", "dru-muted", () => {
+    actions.appendChild(makeButton("تصحیح کن", "dru-primary", () => {
+      if (proposed) applyReplacement(item, proposed);
+    }));
+    actions.appendChild(makeButton("نادیده بگیر", "dru-muted", () => {
       ignored.add(diagnosticKey(item));
       clearPopup();
       paint();
     }));
-    actions.appendChild(makeButton("بستن", "dru-muted", clearPopup));
     box.appendChild(actions);
+    if (!proposed) actions.firstChild.disabled = true;
 
     document.body.appendChild(box);
     popup = box;
@@ -245,6 +250,7 @@
     if (!isEditor(editor) || !Array.isArray(diagnostics)) return false;
     if (!globalThis.CSS?.highlights || !globalThis.Highlight) return false;
     ensureStyle();
+    if (activeEditor !== editor) ignored.clear();
     activeEditor = editor;
     activeDiagnostics = diagnostics.filter((item) =>
       item && Number.isInteger(item.start) && Number.isInteger(item.end) &&
