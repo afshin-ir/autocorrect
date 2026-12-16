@@ -53,15 +53,6 @@ const SUGGESTIONS = Object.freeze([
     ["فیلم برداری", ["فیلم‌برداری", "فیلمبرداری"]]
   ].map(([trigger, replacements]) => ({ trigger, replacements, group: "verbal-derivative" })),
 
-  // Printed page 68, note 2: lexicalized nouns derived from compound verbs.
-  ...[
-    ["برون داد", ["برون‌داد", "برونداد"]],
-    ["پس ماند", ["پس‌ماند", "پسماند"]],
-    ["پیش رفت", ["پیشرفت"]],
-    ["چشم داشت", ["چشمداشت"]],
-    ["عمل کرد", ["عملکرد"]],
-    ["گرامی داشت", ["گرامی‌داشت", "گرامیداشت"]]
-  ].map(([trigger, replacements]) => ({ trigger, replacements, group: "lexicalized-noun" }))
 ].map((entry) => Object.freeze({
   trigger: entry.trigger,
   replacements: Object.freeze(entry.replacements),
@@ -76,6 +67,19 @@ const ACCEPTED_JOINED_EXCEPTIONS = Object.freeze([
 const ACCEPTED_ZWNJ_EXCEPTIONS = Object.freeze([
   "برون‌رفت", "بوم‌نگاشت", "بیرون‌شد", "ته‌نشست"
 ]);
+
+const CONTEXTUAL_LEXICALIZED_NOUNS = Object.freeze([
+  { canonical: "برون‌داد", accepted: ["برون‌داد", "برونداد"], ambiguousSequence: "برون داد" },
+  { canonical: "پس‌ماند", accepted: ["پس‌ماند", "پسماند"], ambiguousSequence: "پس ماند" },
+  { canonical: "پیشرفت", accepted: ["پیشرفت"], ambiguousSequence: "پیش رفت" },
+  { canonical: "چشمداشت", accepted: ["چشمداشت"], ambiguousSequence: "چشم داشت" },
+  { canonical: "رویداد", accepted: ["رویداد"], ambiguousSequence: "رویداد" },
+  { canonical: "عملکرد", accepted: ["عملکرد"], ambiguousSequence: "عمل کرد" },
+  { canonical: "گرامی‌داشت", accepted: ["گرامی‌داشت", "گرامیداشت"], ambiguousSequence: "گرامی داشت" }
+].map((entry) => Object.freeze({
+  ...entry,
+  accepted: Object.freeze(entry.accepted)
+})));
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -98,7 +102,9 @@ function analyzeCompoundSyntax(inputText) {
         text,
         message: entry.group === "compound-verb"
           ? "در این نمونهٔ مصدر مرکب یا گروهی، جزء غیربن‌فعلی با فاصلهٔ کامل از همکرد نوشته می‌شود."
-          : "طبق نمونهٔ صریح صفحات ۶۷ و ۶۸ دستور خط، این ساخت با فاصله‌گذاری دیگری نوشته می‌شود.",
+          : entry.group === "ezafe-compound"
+            ? "اگر کسرهٔ اضافه در این ترکیب تخفیف یافته یا حذف شده باشد، یکی از این صورت‌ها را به کار ببرید؛ اگر کسره ملفوظ است، فاصلهٔ کامل درست است."
+            : "این صورت در گروه مشتق‌های مصدر مرکب آمده است؛ پیش از تغییر، نقش اسمی/وصفی آن را از کاربرد فعلی در جمله تشخیص دهید.",
         replacements: [...entry.replacements],
         severity: "suggestion",
         autoFix: null,
@@ -134,5 +140,6 @@ module.exports = {
   analyzeCompoundSyntax,
   SUGGESTIONS,
   ACCEPTED_JOINED_EXCEPTIONS,
-  ACCEPTED_ZWNJ_EXCEPTIONS
+  ACCEPTED_ZWNJ_EXCEPTIONS,
+  CONTEXTUAL_LEXICALIZED_NOUNS
 };
