@@ -18,7 +18,7 @@ function byRule(result) {
   return result.diagnostics.filter((item) => item.ruleId === numberWritingRule.id);
 }
 
-test("contains only explicit examples from printed pages 65–66", () => {
+test("contains only explicit examples from printed pages 67–68", () => {
   assert.ok(NUMBER_ENTRIES.length > 0);
   assert.ok(NUMBER_ENTRIES.every((entry) => ["compound", "cardinal", "waw-cardinal", "ordinal", "fraction"].includes(entry.kind)));
 });
@@ -34,38 +34,38 @@ test("uses full spaces in listed numbers containing waw", () => {
 });
 
 test("uses full spaces in listed ordinal numbers", () => {
-  const input = "بیست‌وسوم، سی‌ویکمین، یکصد‌وچهل‌وچهارم، دوهزاروشش‌صدُمین";
+  const input = "بیست‌وسوم، سی‌ویکمین، یک‌صد‌وچهل‌وچهارم، دوهزاروشش‌صدمین";
   const result = run(input);
   assert.equal(byRule(result).length, 4);
   assert.equal(
     applyFixes(input, result.fixes),
-    "بیست و سوم، سی و یکمین، یکصد و چهل و چهارم، دوهزار و شش‌صدُمین"
+    "بیست و سوم، سی و یکمین، یک‌صد و چهل و چهارم، دوهزار و شش‌صدمین"
   );
 });
 
 test("uses half-space or connected spelling in listed fractions", () => {
-  const input = "یک چهارم، دو پنجم، چهار پنجم، هفت دهم";
+  const input = "یک چهارم، دو پنجم، چهار ششم، هفت دهم";
   const result = run(input);
   assert.equal(byRule(result).length, 4);
   assert.equal(
     applyFixes(input, result.fixes),
-    "یک‌چهارم، دوپنجم، چهارپنجم، هفت‌دهم"
+    "یک‌چهارم، دوپنجم، چهارششم، هفت‌دهم"
   );
 });
 
 test("handles explicitly listed numbers without waw and preserves accepted alternatives", () => {
-  const input = "یک صد، چهار صد، شش صد، هفت صد، هشت صد، دو هزار، پانزده هزار، یک میلیون، صد میلیارد";
+  const input = "یک صد، چهار صد، شش صد، هفت صد، هشت صد، دو هزار، یازده هزار، یک میلیون، صد میلیارد";
   const result = run(input);
-  assert.equal(byRule(result).length, 9);
+  assert.equal(byRule(result).length, 12);
   assert.equal(
     applyFixes(input, result.fixes),
-    "یک‌صد، چهارصد، شش‌صد، هفت‌صد، هشت‌صد، دوهزار، پانزده‌هزار، یک‌میلیون، صد‌میلیارد"
+    "یک‌صد، چهارصد، شش‌صد، هفت‌صد، هشت‌صد، دوهزار، یازده‌هزار، یک‌میلیون، صد‌میلیارد"
   );
   assert.equal(byRule(run("یکصد، ششصد، هفتصد، هشتصد")).length, 0);
 });
 
 test("keeps lexical compound-number examples as suggestions", () => {
-  const input = "۴۷ سالگی، پنج تن، پنج لایه، دوازده و نیم، سی سالگی، شش دانگ، شش بهشت، هفت گنبد، یک خوابه";
+  const input = "۴۷ سالگی، پنج تن، پنج لایه، دوهزار پانصد ساله، ده پانزده، ده چرخ، سی سالگی، شش دانگ، هفت فلک، هشت بهشت، هفت گنبد، یک خوابه";
   const result = run(input);
   assert.equal(byRule(result).length, 9);
   assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
@@ -74,7 +74,7 @@ test("keeps lexical compound-number examples as suggestions", () => {
 });
 
 test("does not generalize to unlisted numbers or Latin digits", () => {
-  const input = "۴۸ سالگی، 47 سالگی، هفده‌سی‌ام، بیست‌ودو";
+  const input = "۴۸ سالگی، 47 سالگی، هفده‌سی‌ام، بیست‌ودو، پانزده هزار، چهار پنجم، شش بهشت، دوازده و نیم";
   assert.equal(byRule(run(input)).length, 0);
 });
 
