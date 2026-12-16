@@ -206,7 +206,7 @@
       if (prefixMatch) {
         const start = prefixMatch.index + prefixMatch[1].length;
         const beforeStart = text.slice(0, start);
-        if (/(^|[^\p{L}\p{M}\p{N}_])(?:در|فرا|فرو|ور) $/u.test(beforeStart)) return null;
+        if (/(^|[^\p{L}\p{M}\p{N}_])(?:در|فرا|ور) $/u.test(beforeStart)) return null;
         return {
           start,
           end: text.length,
