@@ -34,6 +34,7 @@ const lexicon = createLexicon({
     { form: "رهرو", sourceId: source.id },
     { form: "دانا", sourceId: source.id },
     { form: "تیزپی", sourceId: source.id },
+    { form: "کشتی", sourceId: source.id },
     { form: "ایران", sourceId: source.id },
     { form: "ایرانی", sourceId: source.id },
     { form: "روزه", sourceId: source.id, features: { finalHe: "ambiguous" } }
@@ -103,19 +104,21 @@ test("covers the remaining explicit forms in the Academy's copula table", () => 
     "تو اند",
     "رهرو ام", "رهرو یم", "رهرو ید", "رهرو اند",
     "دانا ام", "دانا ای", "دانا ایم", "دانا اید", "دانا اند",
-    "تیزپی ام", "تیزپی ای",
+    "تیزپی ام", "تیزپی ای", "تیزپی ایم", "تیزپی اید",
+    "کشتی ای",
     "ایرانی ام", "ایرانی ای", "ایرانی ایم", "ایرانی اید", "ایرانی اند"
   ].join("؛ ");
   const expected = [
     "تواند",
     "رهروم", "رهرویم", "رهروید", "رهروند",
     "دانایم", "دانایی", "داناییم", "دانایید", "دانایند",
-    "تیزپی‌ام", "تیزپی‌ای",
+    "تیزپی‌ام", "تیزپی‌ای", "تیزپی‌ایم", "تیزپی‌اید",
+    "کشتی‌ای",
     "ایرانی‌ام", "ایرانی‌ای", "ایرانی‌ایم", "ایرانی‌اید", "ایرانی‌اند"
   ].join("؛ ");
   const result = run(input);
   assert.equal(applyFixes(input, result.fixes), expected);
-  assert.equal(result.diagnostics.length, 17);
+  assert.equal(result.diagnostics.length, 21);
 });
 
 test("matches the exact joined possessive forms for توجّه and سعی", () => {
