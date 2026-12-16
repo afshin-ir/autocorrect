@@ -24,7 +24,7 @@ function byRule(result) {
 }
 
 test("contains only explicit examples from printed pages 71–73", () => {
-  assert.equal(ENTRIES.length, 52);
+  assert.equal(ENTRIES.length, 53);
   assert.ok(ENTRIES.every((entry) => entry.tokens.length >= 2));
 });
 
@@ -40,10 +40,10 @@ test("normalizes the exact compound prepositions listed on printed page 71", () 
 });
 
 test("preserves full spaces in the explicitly listed three-part prepositions", () => {
-  const input = "ازبرایخاطرِ؛ باتوجهبه";
+  const input = "ازبرایخاطرِ؛ باتوجهبه؛ باتوجّهبه";
   const result = run(input);
-  assert.equal(byRule(result).length, 2);
-  assert.equal(applyFixes(input, result.fixes), "از برای خاطرِ؛ با توجه به");
+  assert.equal(byRule(result).length, 3);
+  assert.equal(applyFixes(input, result.fixes), "از برای خاطرِ؛ با توجه به؛ با توجّه به");
 });
 
 test("corrects the exact «که» conjunction examples on printed page 72", () => {
