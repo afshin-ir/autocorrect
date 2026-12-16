@@ -20,11 +20,9 @@
   const comparativeExceptions = new Map([
     ["به", "بهتر"], ["که", "کهتر"], ["مه", "مهتر"], ["بیش", "بیشتر"], ["کم", "کمتر"]
   ]);
-  const superlativeExceptions = new Map([
-    ["به", "بهترین"], ["که", "کهترین"], ["مه", "مهترین"], ["بیش", "بیشترین"], ["کم", "کمترین"]
-  ]);
   const comparativeAmbiguousStems = new Set(["کلان"]);
-  const attachedSuperlativeExceptions = new Set([...superlativeExceptions.values(), "نسترین"]);
+  // «نسترین» یک نام خاص است، نه ساختِ پایه + پسوند عالی «ترین».
+  const attachedSuperlativeExceptions = new Set(["نسترین"]);
   const nonJoiningFinalLetters = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
   const yayeSpokenHehWords = new Set(["گره"]);
   const yaSilentHehCorrections = new Map([
@@ -319,7 +317,7 @@
         const stem = halfSpacedComparative[2].replace(/\u200c+$/u, "");
         const suffix = halfSpacedComparative[3];
         if (suffix === "تر" && comparativeAmbiguousStems.has(stem)) return null;
-        const exception = suffix === "تر" ? comparativeExceptions.get(stem) : superlativeExceptions.get(stem);
+        const exception = suffix === "تر" ? comparativeExceptions.get(stem) : null;
         const start = halfSpacedComparative.index + halfSpacedComparative[1].length;
         const replacement = exception || formatComparative(stem, suffix);
         if (text.slice(start) !== replacement) return { start, end: text.length, replace: replacement };
