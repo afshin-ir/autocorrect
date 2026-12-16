@@ -178,8 +178,14 @@
       return;
     }
     const nodes = textNodes(activeEditor);
-    const range = rangeFor(nodes, item.start, item.end);
-    if (!range) return;
+    const startPoint = pointAt(nodes, item.start);
+    const endPoint = pointAt(nodes, item.end, true);
+    // Do not replace across formatting boundaries: deleting a multi-node
+    // Range could otherwise remove inline markup from rich-text editors.
+    if (!startPoint || !endPoint || startPoint.node !== endPoint.node) return;
+    const range = document.createRange();
+    range.setStart(startPoint.node, startPoint.offset);
+    range.setEnd(endPoint.node, endPoint.offset);
     range.deleteContents();
     const inserted = document.createTextNode(replacement);
     range.insertNode(inserted);
