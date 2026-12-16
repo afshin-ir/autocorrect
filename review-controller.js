@@ -45,7 +45,8 @@
           customEntries: Array.isArray(storage.preferredWordCustomEntries)
             ? storage.preferredWordCustomEntries.filter((entry) =>
               entry && typeof entry === "object" && !Array.isArray(entry) &&
-              typeof entry.form === "string" && ["preferred", "accepted"].includes(entry.type)
+              typeof entry.form === "string" && entry.form.trim() && entry.form.trim().length <= 128 &&
+              !/[\u0000-\u001f\u007f]/u.test(entry.form) && ["preferred", "accepted"].includes(entry.type)
             )
             : []
         })
