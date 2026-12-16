@@ -66,7 +66,7 @@ test("derivatives of compound verbs are suggestions, not forced normalization", 
   assert.ok(reports.every((item) => item.autoFix === null));
 });
 
-test("preserves lexicalized exceptions and joined forms from pages 69–70", () => {
+test("preserves lexicalized exceptions and joined forms from pages 68–69", () => {
   const input = [
     ...ACCEPTED_JOINED_EXCEPTIONS,
     ...ACCEPTED_ZWNJ_EXCEPTIONS,
