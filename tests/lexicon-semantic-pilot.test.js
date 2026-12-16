@@ -113,7 +113,7 @@ test("pilot: the guide's parenthetical synonym example is not generalized to eve
   const annotation = {
     segments: [{
       segmentIndex: 0,
-      text: "آتشپاره",
+      text: "آب‌سپهر",
       role: "headword",
       formStatus: "unknown",
       evidenceIds: []
@@ -122,7 +122,7 @@ test("pilot: the guide's parenthetical synonym example is not generalized to eve
     parentheticalAnnotations: [{
       groupId: "paren-1",
       segmentIndex: 0,
-      rawText: "(= بسیار زرنگ)",
+      rawText: "(= هیدروسفر)",
       role: "meaning_or_synonym",
       targetSegmentIndices: [],
       evidenceIds: ["guide-example"],
@@ -168,7 +168,7 @@ test("pilot: a parenthetical gloss is not treated as an alternate spelling", () 
   const annotation = {
     segments: [{
       segmentIndex: 0,
-      text: "آب‌سپهر",
+      text: "آتشپاره",
       role: "headword",
       formStatus: "unknown",
       evidenceIds: []
@@ -177,7 +177,7 @@ test("pilot: a parenthetical gloss is not treated as an alternate spelling", () 
     parentheticalAnnotations: [{
       groupId: "paren-1",
       segmentIndex: 0,
-      rawText: "(= هیدروسفر)",
+      rawText: "(= بسیار زرنگ)",
       role: "meaning_or_synonym",
       targetSegmentIndices: [],
       evidenceIds: ["entry"],
