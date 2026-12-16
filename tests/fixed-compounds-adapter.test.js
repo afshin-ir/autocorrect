@@ -143,7 +143,7 @@ test("applies general full-space rules while preserving listed ZWNJ exceptions",
 });
 
 test("corrects the exact prefix examples listed on printed pages 37–38", () => {
-  const input = "ابر رسانا، با قاعده، پر انرژی، بین‌رشته‌ای، پسا تحریم";
+  const input = "ابر رسانا، با قاعده، پرا شنوی، بین‌رشته‌ای، پسا تحریم";
   const result = run(input);
   assert.equal(byRule(result).length, 5);
   assert.equal(
