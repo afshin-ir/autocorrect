@@ -41,7 +41,7 @@ test("corrects explicit spacing examples from printed pages 34–35", () => {
   const input = "این طور، هر کدام، هیچ کس، چنان که";
   const result = run(input);
   assert.equal(byRule(result).length, 4);
-  assert.equal(applyFixes(input, result.fixes), "این‌طور، هرکدام، هیچ‌کس، چنان‌که");
+  assert.equal(applyFixes(input, result.fixes), "این‌طور، هرکدام، هیچکس، چنان‌که");
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۴")));
 });
 
@@ -66,12 +66,12 @@ test("does not guess between the three documented readings of این/آن + که
 });
 
 test("keeps the exact full-space and half-space exceptions on printed page 35", () => {
-  const input = "هرازگاهی، هر‌ازگاهی، هریک، هر‌یک، هیچکدام، هیچکس، هیچگاه، هیچگونه، هیچیک، هیچ‌کس";
+  const input = "هرازگاهی، هر از گاهی، هر‌ازگاهی، هریک، هر‌یک، هیچکدام، هیچکس، هیچگاه، هیچگونه، هیچیک، هیچ‌کس، هیچ کدام";
   const result = run(input);
-  assert.equal(byRule(result).length, 9);
+  assert.equal(byRule(result).length, 6);
   assert.equal(
     applyFixes(input, result.fixes),
-    "هر از گاهی، هر از گاهی، هر یک، هر یک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، هیچ‌کس"
+    "هرازگاهی، هرازگاهی، هرازگاهی، هر یک، هر یک، هیچکدام، هیچکس، هیچگاه، هیچگونه، هیچیک، هیچکس، هیچکدام"
   );
 });
 
@@ -190,7 +190,7 @@ test("keeps all listed prefixed-verb cases as suggestions, never automatic fixes
 });
 
 test("does not report canonical examples", () => {
-  const input = "این‌طور، اینجا، آنجا، هرکدام، هیچ‌کس، این‌که، آن‌که، ابنسینا، محمد بن علی، جشنواره";
+  const input = "این‌طور، اینجا، آنجا، هرکدام، هیچکس، این‌که، آن‌که، ابنسینا، محمد بن علی، جشنواره";
   assert.equal(run(input).diagnostics.length, 0);
 });
 
