@@ -95,3 +95,20 @@ test("keeps a nested parenthetical explanation together", () => {
   assert.equal(parsed.segments[0].parenthetical[0].text, "توضیح (داخلی) پایانی");
   assert.deepEqual(parsed.separators, [" / "]);
 });
+
+test("preserves source-defined meaning for slash, comma, and spaced hyphen", () => {
+  const parsed = parseLexiconSourceEntry("صورت الف / صورت ب، صورت ج - صورت د");
+  assert.deepEqual(parsed.separatorSemantics, [
+    { separator: " / ", meaning: "equal-preference" },
+    { separator: "،", meaning: "first-preferred" },
+    { separator: " - ", meaning: "rule-based-first-frequency-second" }
+  ]);
+});
+
+test("does not assign source semantics to unverified separator punctuation", () => {
+  const parsed = parseLexiconSourceEntry("صورت الف؛ صورت ب, صورت ج");
+  assert.deepEqual(parsed.separatorSemantics, [
+    { separator: "؛", meaning: "unclassified" },
+    { separator: ",", meaning: "unclassified" }
+  ]);
+});
