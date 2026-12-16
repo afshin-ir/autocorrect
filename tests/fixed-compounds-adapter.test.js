@@ -27,6 +27,21 @@ test("corrects explicit spacing examples from printed pages 34–35", () => {
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۴")));
 });
 
+test("follows lexicalized exceptions and connected forms on printed pages 34–36", () => {
+  const input = "این‌که، آن‌که، هر آینه، هر چند، هر طور، هر‌چند، همین‌خانه، هیچ‌کس، این‌خانه";
+  const result = run(input);
+  assert.equal(byRule(result).length, 9);
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "اینکه، آنکه، هرآینه، هرچند، هرطور، هرچند، همین خانه، هیچکس، این خانه"
+  );
+});
+
+test("does not flag the book's canonical lexicalized forms", () => {
+  const input = "اینجا، آنجا، اینکه، آنکه، هرآینه، هرازگاهی، هرچند، هرطور، هرکدام، هیچکس، همین‌که";
+  assert.equal(byRule(run(input)).length, 0);
+});
+
 test("applies general full-space rules while preserving listed ZWNJ exceptions", () => {
   const input = "این‌خانه، ای‌خدا، همین‌خانه، همان‌جور";
   const result = run(input);
