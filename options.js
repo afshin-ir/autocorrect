@@ -12,6 +12,8 @@ const halfSpaceHamInput = $("half-space-ham");
 const halfSpaceYaInput = $("half-space-ya");
 const halfSpaceFixedInput = $("half-space-fixed");
 const preferredWordsInput = $("preferred-words");
+const reviewShowSuggestionsInput = $("review-show-suggestions");
+const reviewShowWarningsInput = $("review-show-warnings");
 const cultureToggle = $("culture-toggle");
 const cultureSearchInput = $("culture-search");
 const cultureResultsElement = $("culture-results");
@@ -482,6 +484,31 @@ async function loadRulesPanelState() {
   setRulesExpanded(settings.rulesPanelExpanded === true);
 }
 
+async function loadReviewPreferences() {
+  const settings = await browser.storage.local.get({
+    reviewShowSuggestions: true,
+    reviewShowWarnings: true
+  });
+  reviewShowSuggestionsInput.checked = settings.reviewShowSuggestions !== false;
+  reviewShowWarningsInput.checked = settings.reviewShowWarnings !== false;
+}
+
+async function saveReviewPreferences() {
+  try {
+    await browser.storage.local.set({
+      reviewShowSuggestions: reviewShowSuggestionsInput.checked,
+      reviewShowWarnings: reviewShowWarningsInput.checked
+    });
+    const status = $("review-preferences-status");
+    status.textContent = "تنظیمات بازبینی ذخیره شد.";
+    status.classList.remove("error");
+  } catch {
+    const status = $("review-preferences-status");
+    status.textContent = "ذخیرهٔ تنظیمات بازبینی ناموفق بود.";
+    status.classList.add("error");
+  }
+}
+
 async function saveHalfSpaceSettings() {
   await browser.storage.local.set({
     halfSpaceMiEnabled: halfSpaceMiInput.checked,
@@ -521,6 +548,9 @@ async function loadHalfSpaceSettings() {
   preferredWordsInput.checked = settings.preferredWordsEnabled === true;
   updateRulesSummary();
 }
+
+reviewShowSuggestionsInput.addEventListener("change", saveReviewPreferences);
+reviewShowWarningsInput.addEventListener("change", saveReviewPreferences);
 
 rulesToggle.addEventListener("click", async () => {
   const expanded = rulesToggle.getAttribute("aria-expanded") !== "true";
@@ -715,6 +745,7 @@ $("reset").addEventListener("click", async () => {
   try {
     await loadRulesPanelState();
     await loadHalfSpaceSettings();
+    await loadReviewPreferences();
     rules = await browser.runtime.sendMessage({ type: "autocorrect:get-rules" });
     await loadDefaultRules().catch(() => { defaultRules = []; });
     await loadCultureWords();

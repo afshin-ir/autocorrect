@@ -135,3 +135,14 @@ tbody tr:hover { background: #fbfcfc; }
   th, td { padding: 9px 10px; }
 }
 
+
+.review-preferences { padding: 16px 19px 10px; margin-bottom: 18px; }
+.review-preferences-heading h2 { margin: 0 0 5px; color: #294540; font-size: 16px; }
+.review-preferences-heading p { margin: 0 0 8px; color: #758581; font-size: 12px; line-height: 1.7; }
+.review-preferences-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.review-preferences-options .setting-row { border-top: 1px solid #edf0f0; }
+.review-preferences-status { min-height: 18px; margin: 4px 0 0; color: #287c70; font-size: 12px; }
+.review-preferences-status.error { color: #b54c4c; }
+@media (max-width: 760px) {
+  .review-preferences-options { grid-template-columns: 1fr; }
+}

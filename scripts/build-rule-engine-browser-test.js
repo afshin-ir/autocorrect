@@ -83,6 +83,9 @@ const engine = load("/${ENTRY}");
 global.DasturkhatRuleEngine = Object.freeze({
   analyze: engine.analyzeExperimentalText,
   applyFixes: engine.applyFixes,
+  mapLegacyRuleSettings: engine.mapLegacyRuleSettings,
+  readReviewPreferences: engine.readReviewPreferences,
+  filterReviewDiagnostics: engine.filterReviewDiagnostics,
   ruleIds: Object.freeze(engine.experimentalRules.map((rule) => rule.id)),
   lexicon: Object.freeze({
     entryCount: engine.experimentalLexicon.list().length,

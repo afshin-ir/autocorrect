@@ -127,6 +127,30 @@
       </div>
     </section>
 
+    <section class="review-preferences card" aria-labelledby="review-preferences-title">
+      <div class="review-preferences-heading">
+        <h2 id="review-preferences-title">بازبینی نوشتار</h2>
+        <p>موارد درست اما نامرجّح و موارد مبهم فقط به شکل پیشنهاد نمایش داده می‌شوند؛ هیچ‌کدام خودکار تغییر نمی‌کنند.</p>
+      </div>
+      <div class="review-preferences-options">
+        <label class="setting-row" for="review-show-suggestions">
+          <input id="review-show-suggestions" type="checkbox" checked>
+          <span class="setting-copy">
+            <strong>نمایش پیشنهادهای نگارشی</strong>
+            <small>برای صورت‌های درست اما نامرجّح، زیرخط و توضیح پیشنهادی نمایش داده شود.</small>
+          </span>
+        </label>
+        <label class="setting-row" for="review-show-warnings">
+          <input id="review-show-warnings" type="checkbox" checked>
+          <span class="setting-copy">
+            <strong>نمایش هشدارهای ابهام</strong>
+            <small>مواردی که تشخیص آن‌ها به بافت جمله یا تلفظ وابسته است، نشان داده شوند.</small>
+          </span>
+        </label>
+      </div>
+      <p id="review-preferences-status" class="review-preferences-status" role="status" aria-live="polite"></p>
+    </section>
+
     <section class="culture-manager card" aria-labelledby="culture-title">
       <button id="culture-toggle" class="rules-toggle" type="button" aria-expanded="false" aria-controls="culture-content">
         <span class="rules-title-group">

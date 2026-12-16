@@ -4,6 +4,11 @@ const { createRuleRegistry } = require("./rule-registry.js");
 const { analyzeText } = require("./engine.js");
 const { applyFixes } = require("./diagnostics.js");
 const { experimentalLexicon } = require("./data/experimental-lexicon.js");
+const {
+  mapLegacyRuleSettings,
+  readReviewPreferences,
+  filterReviewDiagnostics
+} = require("./settings-policy.js");
 const { miHalfSpaceRule } = require("./rules/halfspace-mi.js");
 const { pluralHaRules } = require("./rules/plural-ha.js");
 const { prefixBiRules } = require("./rules/prefix-bi.js");
@@ -42,5 +47,8 @@ module.exports = {
   experimentalLexicon,
   experimentalRegistry,
   analyzeExperimentalText,
-  applyFixes
+  applyFixes,
+  mapLegacyRuleSettings,
+  readReviewPreferences,
+  filterReviewDiagnostics
 };

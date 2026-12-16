@@ -3,16 +3,16 @@
 (() => {
   const engine = globalThis.DasturkhatRuleEngine;
   const ui = globalThis.DasturkhatReviewUI;
-  if (!engine || typeof engine.analyze !== "function" || !ui) return;
+  if (!engine || typeof engine.analyze !== "function" || !ui ||
+      typeof engine.mapLegacyRuleSettings !== "function") return;
 
   const MAX_REVIEW_LENGTH = 20000;
   const DEBOUNCE_MS = 350;
   const timers = new WeakMap();
   let activeEditor = null;
+  let policySnapshot = null;
+  let policyPromise = null;
 
-  // The current DOM-to-text mapping is intentionally conservative. A single
-  // block container is supported; multiple blocks and BR elements are skipped
-  // until line-break offsets can be represented without ambiguity.
   function getReviewText(editor) {
     if (!editor || !editor.isConnected) return null;
     if (editor.querySelector("br")) return null;
@@ -29,7 +29,24 @@
     timers.delete(editor);
   }
 
-  function review(editor) {
+  async function loadPolicy() {
+    if (policySnapshot) return policySnapshot;
+    if (!policyPromise) {
+      policyPromise = browser.storage.local.get(null).then((storage) => ({
+        ruleSettings: engine.mapLegacyRuleSettings(storage),
+        reviewPreferences: engine.readReviewPreferences(storage)
+      })).then((snapshot) => {
+        policySnapshot = snapshot;
+        return snapshot;
+      }).catch((error) => {
+        policyPromise = null;
+        throw error;
+      });
+    }
+    return policyPromise;
+  }
+
+  async function review(editor) {
     cancel(editor);
     if (!editor || !editor.isConnected || !editor.isContentEditable) return;
     const text = getReviewText(editor);
@@ -38,15 +55,20 @@
       return;
     }
     try {
-      const result = engine.analyze(text, { mode: "review" });
-      const diagnostics = result.diagnostics.filter((item) =>
-        Number.isInteger(item.start) &&
-        Number.isInteger(item.end) &&
-        item.end > item.start &&
-        typeof item.text === "string" &&
-        Array.isArray(item.replacements)
-      );
-      activeEditor = editor;
+      const policy = await loadPolicy();
+      if (!editor.isConnected || activeEditor !== editor || getReviewText(editor) !== text) return;
+      const result = engine.analyze(text, {
+        mode: "review",
+        settings: policy.ruleSettings
+      });
+      const diagnostics = engine.filterReviewDiagnostics(result.diagnostics, policy.reviewPreferences)
+        .filter((item) =>
+          Number.isInteger(item.start) &&
+          Number.isInteger(item.end) &&
+          item.end > item.start &&
+          typeof item.text === "string" &&
+          Array.isArray(item.replacements)
+        );
       ui.show(editor, diagnostics);
     } catch (error) {
       // A failed experimental rule must never interfere with normal editing.
@@ -74,7 +96,6 @@
       schedule(editor);
       return;
     }
-    // Keep the review layer alive while keyboard focus moves into its popup.
     if (event.target instanceof Element && event.target.closest("#dasturkhat-review-ui-popup")) return;
     if (activeEditor) {
       cancel(activeEditor);
@@ -87,4 +108,15 @@
     const editor = editorFrom(event.target);
     if (editor) schedule(editor);
   }, true);
+
+  if (browser.storage && browser.storage.onChanged) {
+    browser.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName !== "local" || !Object.keys(changes).some((key) =>
+        key.endsWith("Enabled") || key === "reviewShowSuggestions" || key === "reviewShowWarnings"
+      )) return;
+      policySnapshot = null;
+      policyPromise = null;
+      if (activeEditor) schedule(activeEditor);
+    });
+  }
 })();
