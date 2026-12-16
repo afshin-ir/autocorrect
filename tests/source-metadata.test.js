@@ -13,6 +13,7 @@ const { compoundConnectivesRule } = require("../core/rules/compound-connectives.
 const { compoundFormsRule } = require("../core/rules/compound-forms.js");
 const { numberWritingRule } = require("../core/rules/number-writing.js");
 const { bookApprovedSpellingsRule } = require("../core/rules/book-approved-spellings.js");
+const { doubleWawRule } = require("../core/rules/double-waw.js");
 const { indefiniteYaAfterHehRule, indefiniteYaAmbiguousRule } = require("../core/rules/indefinite-ya.js");
 const { pluralHaRules } = require("../core/rules/plural-ha.js");
 const { suffixComparativeRules } = require("../core/rules/suffix-comparative.js");
@@ -39,6 +40,7 @@ test("all active book-based rules identify the second edition and expose no unve
     compoundFormsRule,
     numberWritingRule,
     bookApprovedSpellingsRule,
+    doubleWawRule,
     indefiniteYaAfterHehRule,
     indefiniteYaAmbiguousRule,
     ...pluralHaRules,
