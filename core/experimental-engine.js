@@ -18,6 +18,7 @@ const { indefiniteYaAmbiguousRule } = require("./rules/indefinite-ya.js");
 const { copulaAttachmentRule } = require("./rules/copula-attachment.js");
 const { suffixGiyRule } = require("./rules/suffix-giy.js");
 const { fixedCompoundsRule } = require("./rules/fixed-compounds.js");
+const { numberWritingRule } = require("./rules/number-writing.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
@@ -28,7 +29,8 @@ const experimentalRules = Object.freeze([
   copulaAttachmentRule,
   indefiniteYaAmbiguousRule,
   suffixGiyRule,
-  fixedCompoundsRule
+  fixedCompoundsRule,
+  numberWritingRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
