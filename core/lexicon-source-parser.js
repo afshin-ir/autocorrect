@@ -15,6 +15,7 @@ const CLOSING_QUOTES = new Set(Object.values(QUOTE_TO_CLOSE));
 
 function scanSource(value) {
   const parts = [];
+  const partRanges = [];
   const separators = [];
   const parenthetical = [];
   const issues = [];
@@ -92,6 +93,7 @@ function scanSource(value) {
       );
       if (delimiter) {
         parts.push(value.slice(start, index));
+        partRanges.push({ start, end: index });
         separators.push(delimiter);
         index += delimiter.length;
         start = index;
@@ -117,9 +119,11 @@ function scanSource(value) {
   }
 
   parts.push(value.slice(start));
+  partRanges.push({ start, end: value.length });
 
   return {
     parts,
+    partRanges,
     separators,
     parenthetical,
     issues
@@ -133,10 +137,10 @@ function parseLexiconSourceEntry(input) {
 
   const raw = input.normalize("NFC");
   const scanned = scanSource(raw);
-  const segments = scanned.parts.map((part) => {
+  const segments = scanned.parts.map((part, index) => {
     const trimmed = part.trim();
     const offset = part.indexOf(trimmed);
-    const segmentStart = offset < 0 ? 0 : offset;
+    const segmentStart = scanned.partRanges[index].start + (offset < 0 ? 0 : offset);
     const segmentEnd = segmentStart + trimmed.length;
     return Object.freeze({
       raw: part,
