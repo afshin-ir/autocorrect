@@ -24,54 +24,53 @@ function byRule(result) {
 }
 
 test("contains only explicit examples from printed pages 71–73", () => {
-  assert.ok(ENTRIES.length >= 35);
+  assert.equal(ENTRIES.length, 51);
   assert.ok(ENTRIES.every((entry) => entry.tokens.length >= 2));
-  assert.ok(ENTRIES.every((entry) => ["compound-preposition", "three-part-preposition", "conjunction-with-ke", "conjunction-exception", "open-conjunction-with-ke", "conjunction-without-ke", "long-conjunction"].includes(entry.group)));
 });
 
-test("corrects the exact compound prepositions listed on printed page 71", () => {
-  const input = "از جهت؛ از طریق؛ از لحاظ؛ از نظر؛ بر اساس؛ بر حسب؛ بر خلاف؛ به سبب؛ به طور؛ بعد از؛ به علاوه؛ به وسیلۀ؛ پیش از؛ در ضمن؛ راجع به؛ علاوه بر؛ مبنی بر";
+test("normalizes the exact compound prepositions listed on printed page 71", () => {
+  const input = "از جهتِ؛ از طریقِ؛ از لحاظِ؛ از نظرِ؛ بر اساسِ؛ بر حسبِ؛ بر خلافِ؛ به سببِ؛ به طورِ؛ بعد از؛ به علاوهٔ؛ به وسیلهٔ؛ پیش از؛ در ضمنِ؛ راجع به؛ علاوه بر؛ مبنی بر";
   const result = run(input);
   assert.equal(byRule(result).length, 17);
   assert.equal(
     applyFixes(input, result.fixes),
-    "ازجهت؛ ازطریق؛ ازلحاظ؛ ازنظر؛ براساس؛ برحسب؛ برخلاف؛ به‌سبب؛ به‌طور؛ بعداز؛ به‌علاوه؛ به‌وسیلۀ؛ پیش‌از؛ درضمن؛ راجع‌به؛ علاوه‌بر؛ مبنی‌بر"
+    "ازجهتِ؛ ازطریقِ؛ ازلحاظِ؛ ازنظرِ؛ براساسِ؛ برحسبِ؛ برخلافِ؛ به‌سببِ؛ به‌طورِ؛ بعداز؛ به‌علاوهٔ؛ به‌وسیلهٔ؛ پیش‌از؛ درضمنِ؛ راجع‌به؛ علاوه‌بر؛ مبنی‌بر"
   );
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۷۱")));
 });
 
 test("preserves full spaces in the explicitly listed three-part prepositions", () => {
-  const input = "ازبرایخاطر؛ باتوجهبه";
+  const input = "ازبرایخاطرِ؛ باتوجهبه";
   const result = run(input);
   assert.equal(byRule(result).length, 2);
-  assert.equal(applyFixes(input, result.fixes), "از برای خاطر؛ با توجه به");
+  assert.equal(applyFixes(input, result.fixes), "از برای خاطرِ؛ با توجه به");
 });
 
 test("corrects the exact «که» conjunction examples on printed page 72", () => {
-  const input = "آنجا که؛ آن گاه که؛ از آنجا که؛ از آن که؛ از این که؛ از بهر آن که؛ با آن که؛ با این که؛ بی آن که؛ در حالی که؛ در صورتی که؛ زیرا که";
+  const input = "آنجا که؛ آن گاه که؛ از آنجا که؛ از آن که؛ از این که؛ از بهر آن که؛ با آن که؛ با این که؛ بی آن که؛ چنان که؛ چون که؛ در حالی که؛ در صورتی که؛ زیرا که؛ همین که";
   const result = run(input);
-  assert.equal(byRule(result).length, 12);
+  assert.equal(byRule(result).length, 15);
   assert.equal(
     applyFixes(input, result.fixes),
-    "آنجاکه؛ آن‌گاه‌که؛ ازآنجاکه؛ ازآنکه؛ ازاینکه؛ ازبهرآنکه؛ باآنکه؛ بااینکه؛ بی‌آنکه؛ درحالی‌که؛ درصورتی‌که؛ زیراکه"
+    "آنجاکه؛ آن‌گاه‌که؛ ازآنجاکه؛ ازآنکه؛ ازاینکه؛ ازبهرآنکه؛ باآنکه؛ بااینکه؛ بی‌آنکه؛ چنان‌که؛ چون‌که؛ درحالی‌که؛ درصورتی‌که؛ زیراکه؛ همین‌که"
   );
 });
 
-test("keeps open groups before «که» and their suggestions non-automatic", () => {
+test("keeps the explicit exception «بلکه» unchanged", () => {
+  assert.equal(byRule(run("بلکه")).length, 0);
+});
+
+test("uses a full space between an open nominal group and «که»", () => {
   const examples = [
     ["آن گونه که", "آن‌گونه که"],
     ["این طور که", "این‌طور که"],
     ["به طوری که", "به‌طوری که"],
-    ["به گونه‌ای که", "به‌گونه‌ای که"],
     ["به نحوی که", "به‌نحوی که"]
   ];
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
-    assert.deepEqual(byRule(result)[0].replacements, [expected]);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(applyFixes(input, result.fixes), expected);
   }
 });
 
@@ -97,10 +96,10 @@ test("does not generalize to unlisted prepositions or conjunctions", () => {
   assert.equal(byRule(run(input)).length, 0);
 });
 
-test("preserves punctuation, emoji and UTF-16 offsets", () => {
-  const input = "😀 (از جهت)، اما با این همه!";
+test("preserves punctuation, emoji, diacritics and UTF-16 offsets", () => {
+  const input = "😀 (از جهتِ)، اما با این همه!";
   const result = run(input);
-  assert.equal(applyFixes(input, result.fixes), "😀 (ازجهت)، اما بااین‌همه!");
+  assert.equal(applyFixes(input, result.fixes), "😀 (ازجهتِ)، اما بااین‌همه!");
   for (const item of byRule(result)) {
     assert.equal(input.slice(item.start, item.end), item.text);
   }
