@@ -4,7 +4,6 @@
  * Central policy adapter between legacy options storage and stable rule IDs.
  * This module is deliberately review-only: it does not authorize automatic fixes.
  */
-
 const LEGACY_RULE_SETTINGS = Object.freeze({
   halfSpaceMiEnabled: Object.freeze(["fa.halfspace.mi"]),
   halfSpaceHaEnabled: Object.freeze([
@@ -23,23 +22,23 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
   halfSpaceHamEnabled: Object.freeze([
     "fa.halfspace.prefix-ham",
     "fa.halfspace.prefix-ham-ambiguous"
-  ]),
-  halfSpaceYaEnabled: Object.freeze([
-    "fa.halfspace.indefinite-ya-after-he",
-    "fa.suffix.giy-lexicalized"
   ])
 });
 
 /*
- * These legacy controls are intentionally not mapped yet:
- * - halfSpaceSuffixEnabled: the current copula-attachment rule combines
- *   several behaviors and is broader than the old UI description.
- * - halfSpaceFixedEnabled: no equivalent experimental rule is registered.
- * - preferredWordsEnabled: preferred-word diagnostics are not yet integrated.
+ * These stored controls are intentionally not mapped yet:
+ * - halfSpaceSuffixEnabled: the single copula-attachment rule also handles
+ *   possessives, mediators and indefinite-ya forms; disabling it would exceed
+ *   the legacy control's stated scope.
+ * - yayeNakerahEnabled: indefinite-ya handling is currently embedded in that
+ *   same broad rule, so a safe independent toggle needs a rule split first.
+ * - fixedCompoundsEnabled: no equivalent experimental rule is registered.
+ * - preferredWordsEnabled: preferred-word diagnostics are not integrated.
  */
 const UNMAPPED_LEGACY_SETTINGS = Object.freeze([
   "halfSpaceSuffixEnabled",
-  "halfSpaceFixedEnabled",
+  "yayeNakerahEnabled",
+  "fixedCompoundsEnabled",
   "preferredWordsEnabled"
 ]);
 
@@ -47,7 +46,6 @@ function mapLegacyRuleSettings(storage = {}) {
   if (!storage || typeof storage !== "object" || Array.isArray(storage)) {
     throw new TypeError("storage settings must be an object");
   }
-
   const ruleSettings = {};
   for (const [legacyKey, ruleIds] of Object.entries(LEGACY_RULE_SETTINGS)) {
     if (typeof storage[legacyKey] !== "boolean") continue;
@@ -67,17 +65,13 @@ function readReviewPreferences(storage = {}) {
 }
 
 function filterReviewDiagnostics(diagnostics, preferences = {}) {
-  if (!Array.isArray(diagnostics)) {
-    throw new TypeError("diagnostics must be an array");
-  }
+  if (!Array.isArray(diagnostics)) throw new TypeError("diagnostics must be an array");
   const showSuggestions = preferences.showSuggestions !== false;
   const showWarnings = preferences.showWarnings !== false;
-
   return diagnostics.filter((diagnostic) => {
     if (!diagnostic || typeof diagnostic !== "object") return false;
     if (diagnostic.severity === "suggestion") return showSuggestions;
     if (diagnostic.severity === "warning") return showWarnings;
-    // Errors remain visible regardless of optional review-display preferences.
     return true;
   });
 }
