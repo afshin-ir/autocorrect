@@ -507,3 +507,7 @@ test("uses the rulebook as the source for every correction", () => {
     assert.ok(item.source.locator);
   }
 });
+
+test("does not match fixed examples inside a ZWNJ-connected word", () => {
+  assert.equal(byRule(run("پیش‌این طور؛ پیش‌بهانه گیر")).length, 0);
+});
