@@ -28,8 +28,8 @@ test("maps each independent legacy option to its exact rule IDs", () => {
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHamEnabled) assert.equal(mapped[id], false);
   for (const id of [
     "fa.compounds.explicit-examples",
-    "fa.compounds.page66-explicit-forms",
-    "fa.compounds.pages67-68-explicit-forms",
+    "fa.compounds.page68-explicit-forms",
+    "fa.compounds.pages69-70-explicit-forms",
     "fa.compounds.prepositions-conjunctions"
   ]) assert.equal(mapped[id], true);
   assert.equal(mapped["fa.spellings.book-approved-general"], false);
@@ -49,8 +49,8 @@ test("the compound preference controls every compound rule in review mode", () =
   const input = "ایخدا؛ بهانه گیر؛ آب لیمو؛ از جهت";
   const compoundRuleIds = [
     "fa.compounds.explicit-examples",
-    "fa.compounds.page66-explicit-forms",
-    "fa.compounds.pages67-68-explicit-forms",
+    "fa.compounds.page68-explicit-forms",
+    "fa.compounds.pages69-70-explicit-forms",
     "fa.compounds.prepositions-conjunctions"
   ];
   const enabled = analyzeExperimentalText(input, {
