@@ -156,6 +156,12 @@ function sourceOf(ending) {
     : SOURCE_COPULA;
 }
 
+function mediatorSourceFor(ending) {
+  if (ending === "یی") return SOURCE_INDEFINITE;
+  if (["ییم", "یید", "یند"].includes(ending)) return SOURCE_COPULA;
+  return SOURCE_POSSESSIVE;
+}
+
 function sourceFor(word, context, fallback) {
   const lexicon = context.lexicon;
   if (!lexicon || typeof lexicon.lookup !== "function") return fallback;
@@ -296,7 +302,7 @@ const copulaAttachmentRule = Object.freeze({
       pushFix(
         diagnostics, inputText, start, end, word + ending,
         "«ی» میانجی و شناسهٔ پس از آن به واژهٔ پیشین می‌پیوندند.",
-        SOURCE_POSSESSIVE
+        mediatorSourceFor(ending)
       );
     }
 
