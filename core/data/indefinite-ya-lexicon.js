@@ -19,6 +19,11 @@ const entries = Object.freeze([
     features: { finalHe: "silent" }
   },
   {
+    form: "خسته",
+    sourceId: "academy-orthography-1404",
+    features: { finalHe: "silent" }
+  },
+  {
     form: "گره",
     sourceId: "academy-orthography-1404",
     features: { finalHe: "pronounced" }
