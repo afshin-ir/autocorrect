@@ -34,7 +34,7 @@ test("corrects full spaces before comparative and superlative suffixes", () => {
 test("removes incorrect half-spaces after non-joining final letters", () => {
   const input = "زیبا‌تر و زیبا‌ترین";
   const result = run(input);
-  assert.equal(byRule(result, suffixComparativeRule.id).length, 9);
+  assert.equal(byRule(result, suffixComparativeRule.id).length, 2);
   assert.equal(applyFixes(input, result.fixes), "زیباتر و زیباترین");
 });
 
@@ -93,7 +93,7 @@ test("keeps the lexicalized noun کلانتر and accepts explicit کلان‌ت
 test("corrects attached superlatives while preserving the proper-name guard", () => {
   const input = "بزرگترین، زیباترین، کلانترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین، مهترین، کهترین و نسترین";
   const result = run(input);
-  assert.equal(byRule(result, suffixComparativeRule.id).length, 2);
+  assert.equal(byRule(result, suffixComparativeRule.id).length, 9);
   assert.equal(
     applyFixes(input, result.fixes),
     "بزرگ‌ترین، زیباترین، کلان‌ترین، به‌ترین، بیش‌ترین، کم‌ترین، مِه‌ترین، کِه‌ترین، مه‌ترین، که‌ترین و نسترین"
