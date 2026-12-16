@@ -40,3 +40,9 @@ The adapter uses the existing Tihu-derived pronunciation classifications only th
 
 The word list is used only as a conservative known-word gate for the Vajban-derived copula adapter. The list is distributed unchanged; the MIT copyright and permission notice are retained. The Vajban-derived rule code remains separately licensed under PolyForm Noncommercial 1.0.0.
 
+## فرهنگ املایی خط فارسی
+
+- اثر مرجع: «فرهنگ املایی خط فارسی»، تألیف علی‌اشرف صادقی و زهرا زندی‌مقدم، ۱۳۹۲.
+- دادهٔ استخراج‌شده در `data/culture-spellings.json`: ۳۰٬۸۶۷ صورت یکتای واژگانی؛ این داده با فهرست چنداملاییِ ویراست دوم کتاب دستور خطّ فارسی یکی نیست.
+- کاربرد در افزونه: منبع اختیاریِ پیشنهاد بازبینی؛ پیش‌فرض خاموش و بدون اصلاح خودکار. پیشنهادها حکم هنجاری مستقل ایجاد نمی‌کنند.
+- وضعیت حقوقی: در شواهد فعلی، مجوز بازنشر مستقل این استخراج احراز نشده است. مجوز MPL-2.0 مخزن به این داده تعمیم داده نمی‌شود و این اعلان نیز به‌منزلهٔ ادعای اخذ مجوز نیست. پیش از انتشار نسخهٔ عمومیِ حاوی این داده، وضعیت اجازهٔ بازنشر باید روشن شود.
