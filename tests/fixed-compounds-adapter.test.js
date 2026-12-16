@@ -2,14 +2,12 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 
 const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const { fixedCompoundsRule, CORRECTIONS } = require("../core/rules/fixed-compounds.js");
-const { analyzeExperimentalText, experimentalRules } = require("../core/experimental-engine.js");
+const { analyzeExperimentalText, analyzeExperimentalRule, experimentalRules } = require("../core/experimental-engine.js");
 
 function run(text, mode = "review", enabled = true) {
   return analyzeText(text, {
@@ -22,18 +20,16 @@ function byRule(result) {
   return result.diagnostics.filter((item) => item.ruleId === fixedCompoundsRule.id);
 }
 
-test("keeps safe typing corrections synchronized with the review rule", () => {
-  const source = fs.readFileSync(path.join(__dirname, "../content.js"), "utf8");
-  const block = source.match(/const fixedCompoundCorrections = new Map\(\[([\s\S]*?)\]\);/u);
-  assert.ok(block, "legacy fixed compound map must exist");
-  const legacyPairs = [...block[1].matchAll(/\["([^"]+)",\s*"([^"]+)"\]/gu)];
-  const legacyMap = new Map(legacyPairs.map((match) => [match[1], match[2]]));
-
+test("uses the same fixed-compound rule for typing and review corrections", () => {
   for (const item of CORRECTIONS.filter((entry) => entry.autoFix !== false)) {
-    assert.equal(legacyMap.get(item.trigger), item.replacement, item.trigger);
+    const result = analyzeExperimentalRule(item.trigger, fixedCompoundsRule.id, { mode: "typing" });
+    const matchingFixes = result.fixes.filter((fix) => fix.start === 0 && fix.end === item.trigger.length);
+    assert.equal(matchingFixes.length, 1, item.trigger);
+    assert.equal(matchingFixes[0].replacement, item.replacement, item.trigger);
   }
   for (const item of CORRECTIONS.filter((entry) => entry.autoFix === false)) {
-    assert.equal(legacyMap.has(item.trigger), false, item.trigger);
+    const result = analyzeExperimentalRule(item.trigger, fixedCompoundsRule.id, { mode: "typing" });
+    assert.equal(result.fixes.length, 0, item.trigger);
   }
 });
 
