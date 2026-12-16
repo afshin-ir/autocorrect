@@ -1,0 +1,52 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { parseLexiconSourceEntry } = require("../core/lexicon-source-parser.js");
+
+test("splits top-level slash alternatives and preserves their source separator", () => {
+  const parsed = parseLexiconSourceEntry("آب‌آلویی / آب‌آلوئی");
+  assert.deepEqual(parsed.segments.map((item) => item.text), ["آب‌آلویی", "آب‌آلوئی"]);
+  assert.deepEqual(parsed.separators, [" / "]);
+  assert.equal(parsed.structure, "multiple-segments");
+});
+
+test("splits spaced hyphen and Persian comma alternatives", () => {
+  const parsed = parseLexiconSourceEntry("آب‌پاش - آبپاش، آب‌پوش");
+  assert.deepEqual(parsed.segments.map((item) => item.text), ["آب‌پاش", "آبپاش", "آب‌پوش"]);
+  assert.deepEqual(parsed.separators, [" - ", "،"]);
+});
+
+test("does not split separators inside parenthetical explanations", () => {
+  const parsed = parseLexiconSourceEntry("ابن (حسین‌بن‌علی / حسین‌ابن‌علی؛ حبیب‌بن‌مظاهر)");
+  assert.equal(parsed.segments.length, 1);
+  assert.equal(parsed.segments[0].text, "ابن (حسین‌بن‌علی / حسین‌ابن‌علی؛ حبیب‌بن‌مظاهر)");
+  assert.deepEqual(parsed.segments[0].parenthetical.map((item) => item.text), [
+    "حسین‌بن‌علی / حسین‌ابن‌علی؛ حبیب‌بن‌مظاهر"
+  ]);
+});
+
+test("preserves parenthetical semantic notes without guessing that they are variants", () => {
+  const parsed = parseLexiconSourceEntry("آبدندان، آب‌دندان (نوعی گلابی)");
+  assert.deepEqual(parsed.segments.map((item) => item.text), [
+    "آبدندان",
+    "آب‌دندان (نوعی گلابی)"
+  ]);
+  assert.equal(parsed.segments[1].parenthetical[0].text, "نوعی گلابی");
+});
+
+test("preserves optional-letter notation as source text", () => {
+  const parsed = parseLexiconSourceEntry("آب‌آزما(ی)");
+  assert.equal(parsed.segments[0].text, "آب‌آزما(ی)");
+  assert.equal(parsed.segments[0].parenthetical[0].text, "ی");
+});
+
+test("marks unbalanced parentheses instead of silently repairing them", () => {
+  assert.equal(parseLexiconSourceEntry("واژه (توضیح").balancedParentheses, false);
+  assert.equal(parseLexiconSourceEntry("واژه) توضیح").balancedParentheses, false);
+});
+
+test("rejects empty or non-string source entries", () => {
+  assert.throws(() => parseLexiconSourceEntry(""), TypeError);
+  assert.throws(() => parseLexiconSourceEntry(null), TypeError);
+});
