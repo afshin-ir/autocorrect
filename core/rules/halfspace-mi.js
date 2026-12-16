@@ -20,6 +20,8 @@ const miHalfSpaceRule = Object.freeze({
       const word = match[3];
       const start = match.index + boundaryLength;
       const end = match.index + match[0].length;
+      const beforeStart = inputText.slice(0, start);
+      if (/(^|[^\\p{L}\\p{M}\\p{N}_])(?:در|فرا|فرو|ور) $/u.test(beforeStart)) continue;
       const original = inputText.slice(start, end);
       const replacement = prefix + "\u200c" + word;
 
