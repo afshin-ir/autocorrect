@@ -16,15 +16,17 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     halfSpaceHaEnabled: true,
     halfSpaceBiEnabled: false,
     halfSpaceComparativeEnabled: true,
-    halfSpaceHamEnabled: false,
-    preferredWordsEnabled: true
+    halfSpaceHamEnabled: false
   });
   assert.equal(mapped["fa.halfspace.mi"], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHaEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceBiEnabled) assert.equal(mapped[id], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceComparativeEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHamEnabled) assert.equal(mapped[id], false);
-  assert.equal(mapped["fa.lexicon.preferred-words"], true);
+});
+
+test("ignores the retired preferredWordsEnabled setting", () => {
+  assert.deepEqual(mapLegacyRuleSettings({ preferredWordsEnabled: true }), {});
 });
 
 test("keeps registry defaults when no legacy setting is stored", () => {
