@@ -1,7 +1,7 @@
 "use strict";
 // Examples and printed-page locators are reconciled with the 1404 Word edition.
 // Keep ambiguous compound-number examples suggestion-only.
-const SOURCE_NUMBERS_P67_68 = Object.freeze({
+const SOURCE_NUMBERS_P66_67 = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۶۶–۶۷، قواعد عددنویسی",
@@ -75,7 +75,7 @@ function analyzeNumberWriting(inputText, context = {}) {
           : "اگر مقصود ترکیب واژگانیِ نمونهٔ کتاب باشد، صورت «" + canonical + "» است؛ این مورد به‌دلیل احتمال ساخت نحوی آزاد فقط پیشنهاد می‌شود.",
         replacements: [canonical],
         severity: autoFix ? "error" : "suggestion",
-        autoFix, source: SOURCE_NUMBERS_P67_68
+        autoFix, source: SOURCE_NUMBERS_P66_67
       });
     }
   }
@@ -89,7 +89,7 @@ const numberWritingRule = Object.freeze({
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "error",
-  source: SOURCE_NUMBERS_P67_68,
+  source: SOURCE_NUMBERS_P66_67,
   autoFixPolicy: "safe-only",
   modes: Object.freeze(["typing", "review"]),
   analyze: analyzeNumberWriting
