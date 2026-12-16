@@ -99,16 +99,15 @@ async function loadCultureSettings() {
 
 function normalizeCustomCultureEntries(value) {
   if (!Array.isArray(value)) return [];
-  const byKey = new Map();
+  const entries = [];
   for (const entry of value) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
         typeof entry.form !== "string" || !["preferred", "accepted"].includes(entry.type)) continue;
     const form = entry.form.normalize("NFC").trim();
     if (!form || form.length > 128 || /[\u0000-\u001f\u007f]/u.test(form)) continue;
-    const key = normalizeCultureKey(form);
-    if (key) byKey.set(key, { form, type: entry.type });
+    if (normalizeCultureKey(form)) entries.push({ form, type: entry.type });
   }
-  return [...byKey.values()];
+  return entries;
 }
 
 function rebuildCultureAmbiguity() {
