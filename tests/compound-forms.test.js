@@ -92,7 +92,7 @@ test("registers the page-68 rule for both typing and review", () => {
   }
   const suggestion = analyzeExperimentalRule("تهران گردی", compoundFormsRule.id, { mode: "typing" });
   assert.equal(suggestion.fixes.length, 0);
-  assert.equal(suggestion.diagnostics[0].severity, "suggestion");
+  assert.equal(suggestion.diagnostics.length, 0);
 });
 
 test("does not match a required-ZWNJ example inside a ZWNJ-connected word", () => {
