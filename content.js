@@ -312,6 +312,8 @@
     if (halfSpaceSettings.fixedCompounds) {
       const compoundCorrection = findEngineRuleCorrection(text, "fa.compounds.explicit-examples");
       if (compoundCorrection) return compoundCorrection;
+      const connectiveCorrection = findEngineRuleCorrection(text, "fa.compounds.prepositions-conjunctions");
+      if (connectiveCorrection) return connectiveCorrection;
     }
 
     const numberCorrection = findEngineRuleCorrection(text, "fa.numbers.explicit-examples");
