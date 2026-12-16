@@ -204,7 +204,7 @@ test("keeps all listed prefixed-verb cases as suggestions, never automatic fixes
 });
 
 test("does not report canonical examples", () => {
-  const input = "این‌طور، اینجا، آنجا، هرکدام، هیچکس، این‌که، آن‌که، ابنسینا، محمد بن علی، جشنواره";
+  const input = "این‌طور، اینجا، آنجا، هرکدام، هیچ‌کس، این‌که، آن‌که، ابنسینا، محمد بن علی، جشنواره";
   assert.equal(run(input).diagnostics.length, 0);
 });
 
