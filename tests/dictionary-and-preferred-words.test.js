@@ -7,6 +7,7 @@ const { join } = require("node:path");
 
 const root = join(__dirname, "..");
 const dictionary = JSON.parse(readFileSync(join(root, "dictionary.json"), "utf8"));
+const bookSpellings = JSON.parse(readFileSync(join(root, "data", "book-approved-spellings.json"), "utf8"));
 
 test("the independent typo bank remains available", () => {
   assert.ok(Array.isArray(dictionary.rules));
@@ -46,6 +47,29 @@ test("preserves the silent waw and treats the short-yeh mark as distinct from ha
   for (const word of ["خوان", "خواهر", "خویش"]) {
     assert.equal(byTrigger.has(word), false, word);
   }
+});
+
+test("the typo bank never rewrites a book-approved form, proper name, or ambiguous entry", () => {
+  const properForms = new Set(bookSpellings.proper_names.flatMap((entry) => entry.forms));
+  const generalByForm = new Map();
+  for (const entry of bookSpellings.general) {
+    for (const form of entry.forms) {
+      if (!generalByForm.has(form)) generalByForm.set(form, []);
+      generalByForm.get(form).push(entry);
+    }
+  }
+  const lexicalNoteExceptions = new Set(["طپیدن", "غلطیدن"]);
+  const unsafe = dictionary.rules.filter((rule) => {
+    if (properForms.has(rule.trigger)) return true;
+    const matches = generalByForm.get(rule.trigger) || [];
+    if (matches.some((entry) => entry.preferred.length !== 1)) return true;
+    if (matches.some((entry) => entry.note) && !lexicalNoteExceptions.has(rule.trigger)) return true;
+    if (matches.some((entry) =>
+      entry.preferred.includes(rule.trigger) && rule.replace !== rule.trigger
+    )) return true;
+    return new Set(matches.map((entry) => entry.preferred[0])).size > 1;
+  });
+  assert.deepEqual(unsafe, []);
 });
 
 test("retired orthographic and second-edition word lists are not shipped", () => {
