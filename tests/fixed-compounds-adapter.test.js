@@ -157,6 +157,7 @@ test("keeps proper-name constructions as suggestions, not automatic fixes", () =
   const result = run(input);
   assert.equal(byRule(result).length, 3);
   assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
+  assert.equal(byRule(result).find((item) => item.text === "ابن سینا").replacements[0], "ابن‌سینا");
   assert.equal(result.fixes.length, 0);
   assert.equal(applyFixes(input, result.fixes), input);
   assert.equal(byRule(run("محمد بن علی")).length, 0);
