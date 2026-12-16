@@ -10,10 +10,7 @@ const SOURCE_P71_73 = Object.freeze({
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
 const SEPARATOR = "[ \\u200c]*";
-
-function escapeRegExp(value) {
-  return value;
-}
+const OPTIONAL_DIACRITICS = "[\\u064b-\\u065f\\u0670]*";
 
 function makeEntry(tokens, separators, options = {}) {
   return Object.freeze({
@@ -23,41 +20,46 @@ function makeEntry(tokens, separators, options = {}) {
       index === 0 ? token : separators[index - 1] + token
     ).join(""),
     group: options.group,
-    autoFix: options.autoFix === true,
+    autoFix: options.autoFix !== false,
     note: options.note || null
   });
 }
 
 const ENTRIES = Object.freeze([
+  // Printed page 71: exact examples of compound prepositions.
   ...[
-    [["از", "جهت"], [""]],
-    [["از", "طریق"], [""]],
-    [["از", "لحاظ"], [""]],
-    [["از", "نظر"], [""]],
-    [["بر", "اساس"], [""]],
-    [["بر", "حسب"], [""]],
-    [["بر", "خلاف"], [""]],
-    [["به", "سبب"], ["‌"]],
-    [["به", "طور"], ["‌"]],
-    [["بعد", "از"], [""]],
-    [["به", "علاوه"], ["‌"]],
-    [["به", "وسیلۀ"], ["‌"]],
-    [["پیش", "از"], ["‌"]],
-    [["در", "ضمن"], [""]],
-    [["راجع", "به"], ["‌"]],
-    [["علاوه", "بر"], ["‌"]],
-    [["مبنی", "بر"], ["‌"]]
-  ].map(([tokens, separators]) => makeEntry(tokens, separators, {
-    group: "compound-preposition", autoFix: true
-  })),
+    ["از", "جهت", "ازجهتِ"],
+    ["از", "طریق", "ازطریقِ"],
+    ["از", "لحاظ", "ازلحاظِ"],
+    ["از", "نظر", "ازنظرِ"],
+    ["بر", "اساس", "براساسِ"],
+    ["بر", "حسب", "برحسبِ"],
+    ["بر", "خلاف", "برخلافِ"],
+    ["به", "سبب", "به‌سببِ"],
+    ["به", "طور", "به‌طورِ"],
+    ["بعد", "از", "بعداز"],
+    ["به", "علاوه", "به‌علاوهٔ"],
+    ["به", "وسیله", "به‌وسیلهٔ"],
+    ["پیش", "از", "پیش‌از"],
+    ["در", "ضمن", "درضمنِ"],
+    ["راجع", "به", "راجع‌به"],
+    ["علاوه", "بر", "علاوه‌بر"],
+    ["مبنی", "بر", "مبنی‌بر"]
+  ].map(([first, second, replacement]) => makeEntry(
+    [first, second], [replacement.slice(first.length, -second.length)], {
+      group: "compound-preposition"
+    }
+  )),
 
+  // The two three-part prepositions on page 71 retain full spaces.
   ...[
     ["از", "برای", "خاطر"],
     ["با", "توجه", "به"]
   ].map((tokens) => makeEntry(tokens, [" ", " "], {
-    group: "three-part-preposition", autoFix: true
+    group: "three-part-preposition"
   })),
 
+  // Printed page 72: compound conjunctions built with «که».
   ...[
     [["آنجا", "که"], [""]],
     [["آن", "گاه", "که"], ["‌", "‌"]],
@@ -68,29 +70,31 @@ const ENTRIES = Object.freeze([
     [["با", "آن", "که"], ["", ""]],
     [["با", "این", "که"], ["", ""]],
     [["بی", "آن", "که"], ["‌", ""]],
+    [["چنان", "که"], ["‌"]],
+    [["چون", "که"], ["‌"]],
     [["در", "حالی", "که"], ["", "‌"]],
     [["در", "صورتی", "که"], ["", "‌"]],
     [["زیرا", "که"], [""]],
+    [["همین", "که"], ["‌"]]
   ].map(([tokens, separators]) => makeEntry(tokens, separators, {
-    group: "conjunction-with-ke", autoFix: true
+    group: "conjunction-with-ke"
   })),
 
   makeEntry(["بل", "که"], [""], {
-    group: "conjunction-exception", autoFix: true
+    group: "conjunction-exception"
   }),
 
+  // «که» is separated from the variable nominal part of an open group.
   ...[
     [["آن", "گونه", "که"], ["‌", " "]],
     [["این", "طور", "که"], ["‌", " "]],
     [["به", "طوری", "که"], ["‌", " "]],
-    [["به", "گونه‌ای", "که"], ["‌", " "]],
     [["به", "نحوی", "که"], ["‌", " "]]
   ].map(([tokens, separators]) => makeEntry(tokens, separators, {
-    group: "open-conjunction-with-ke",
-    autoFix: false,
-    note: "جزء اسمیِ پیش از «که» در این ساخت باز است؛ میان آن و «که» فاصلهٔ کامل می‌آید."
+    group: "open-conjunction-with-ke"
   })),
 
+  // Printed page 73: compound conjunctions without «که».
   ...[
     [["از", "این", "رو"], ["", "‌"]],
     [["از", "این", "گذشته"], ["", "‌"]],
@@ -103,15 +107,16 @@ const ENTRIES = Object.freeze([
     [["در", "ضمن"], [""]],
     [["و", "گرنه"], [""]]
   ].map(([tokens, separators]) => makeEntry(tokens, separators, {
-    group: "conjunction-without-ke", autoFix: true
+    group: "conjunction-without-ke"
   })),
 
+  // The three-part «به هر ... که» conjunctions use full spaces throughout.
   ...[
     ["به", "هر", "دلیل", "که"],
     ["به", "هر", "سبب", "که"],
     ["به", "هر", "علت", "که"]
   ].map((tokens) => makeEntry(tokens, [" ", " ", " "], {
-    group: "long-conjunction", autoFix: true
+    group: "long-conjunction"
   }))
 ]);
 
@@ -120,7 +125,9 @@ function analyzeCompoundConnectives(inputText) {
   const diagnostics = [];
 
   for (const entry of ENTRIES) {
-    const body = entry.tokens.map(escapeRegExp).join(SEPARATOR);
+    const body = entry.tokens
+      .map((token, index) => token + (index < entry.tokens.length - 1 ? OPTIONAL_DIACRITICS : ""))
+      .join(SEPARATOR);
     const pattern = new RegExp(BOUNDARY + "(" + body + ")" + END, "gu");
     for (const match of inputText.matchAll(pattern)) {
       const actual = match[2];
@@ -134,11 +141,9 @@ function analyzeCompoundConnectives(inputText) {
         start,
         end,
         text: actual,
-        message: entry.note || (
-          entry.group === "long-conjunction"
-            ? "طبق تبصرهٔ صفحهٔ ۷۳، میان اجزای این حرف ربطِ بیش از سه‌جزئی فاصلهٔ کامل می‌آید."
-            : "طبق نمونهٔ صریح صفحات ۷۱ تا ۷۳، فاصله‌گذاری این حرف اضافه یا حرف ربط مرکب باید اصلاح شود."
-        ),
+        message: entry.group === "long-conjunction"
+          ? "طبق تبصرهٔ صفحهٔ ۷۳، میان همۀ اجزای این حرف ربطِ بیش از سه‌جزئی فاصلهٔ کامل می‌آید."
+          : "طبق نمونهٔ صریح صفحات ۷۱ تا ۷۳، فاصله‌گذاری این حرف اضافه یا حرف ربط مرکب باید اصلاح شود.",
         replacements: [entry.replacement],
         severity: autoFix ? "error" : "suggestion",
         autoFix,
