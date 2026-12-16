@@ -224,6 +224,19 @@ const CORRECTIONS = Object.freeze([
     trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
   })),
 
+  // Printed page 64: lexicalized exceptions to ordinary compound spacing.
+  ...[
+    ["آب خیز", "آبخیز"], ["آب دار", "آبدار"], ["آتش بار", "آتشبار"],
+    ["آش پز", "آشپز"], ["استان دار", "استاندار"], ["بخش دار", "بخشدار"],
+    ["بنک دار", "بنکدار"], ["پاس دار", "پاسدار"], ["جان باز", "جانباز"],
+    ["حساب دار", "حسابدار"], ["راه دار", "راهدار"], ["رگ بار", "رگبار"],
+    ["رنگ رز", "رنگرز"], ["زه تاب", "زهتاب"], ["سال گرد", "سالگرد"],
+    ["سال نما", "سالنما"], ["فرمان دار", "فرماندار"], ["که ربا", "کهربا"],
+    ["مه تاب", "مهتاب"], ["ول گرد", "ولگرد"]
+  ].map(([trigger, replacement]) => ({
+    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+  })),
+
   // Printed page 64: exact اتباع compounds.
   ...[
     ["پول مول", "پول‌مول"], ["پول و پله", "پول‌وپله"],
