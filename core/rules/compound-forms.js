@@ -96,6 +96,7 @@ function analyzeCompoundForms(inputText, context = {}) {
   }
 
   for (const entry of ALTERNATIVE_FORMS) {
+    if (context.mode === "typing") break;
     const pattern = new RegExp(BOUNDARY + escapeRegExp(entry.trigger) + END, "gu");
     for (const match of inputText.matchAll(pattern)) {
       const start = match.index + match[1].length;
