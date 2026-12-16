@@ -54,6 +54,23 @@ test("recognizes نمی with the same half-space behavior", () => {
   assert.equal(result.fixes[0].replacement, "نمی‌رود");
 });
 
+test("covers the printed همی‌گوید example but preserves emphatic همی", () => {
+  const prefixForm = run("در متن کهن همی گوید.");
+  assert.equal(prefixForm.diagnostics.length, 1);
+  assert.equal(prefixForm.diagnostics[0].text, "همی گوید");
+  assert.equal(prefixForm.fixes[0].replacement, "همی‌گوید");
+
+  for (const emphatic of ["همی نیست اندر دوزخ", "صبر بر جفای او سه‌لتر آید همی"]) {
+    const result = run(emphatic);
+    assert.equal(result.diagnostics.length, 0, emphatic);
+    assert.equal(result.fixes.length, 0, emphatic);
+  }
+});
+
+test("uses the printed second-edition page range for می and همی", () => {
+  assert.equal(miHalfSpaceRule.source.locator, "ص ۴۰، بخش پیشوندهای «می» و «همی»");
+});
+
 test("finds multiple occurrences in a full review text", () => {
   const input = "می شود و نمی رود؛ سپس می نویسد.";
   const result = run(input);
