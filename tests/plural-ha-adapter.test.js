@@ -31,11 +31,11 @@ test("uses a suggestion, not an error or automatic fix, for optional attached fo
   assert.equal(result.conflicts.length, 0);
 });
 test("uses lexicon metadata for explicit mandatory examples", () => {
-  const input = "خانهها، میوهها، پیهها، بهها، سفیهها و فقیهها", result = run(input);
+  const input = "خانهها، میوهها، بمبها، پلهها، سفینهها و فقیهها", result = run(input);
   const required = byRule(result, requiredPluralHaRule.id);
   assert.equal(required.length, 6);
   assert.ok(required.every((item) => item.severity === "error"));
-  assert.equal(applyFixes(input, result.fixes), "خانه‌ها، میوه‌ها، پیه‌ها، به‌ها، سفیه‌ها و فقیه‌ها");
+  assert.equal(applyFixes(input, result.fixes), "خانه‌ها، میوه‌ها، بمب‌ها، پله‌ها، سفینه‌ها و فقیه‌ها");
 });
 test("lexicon classifies explicit examples by documented reason", () => {
   assert.equal(pluralHaLexicon.hasFeature("آنزیم", "pluralHaRequired", true), true);
