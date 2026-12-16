@@ -60,10 +60,12 @@ test("supports an injected lexicon without depending on the bundled seed", () =>
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 1);
   assert.equal(applyFixes("واژهها", result.fixes), "واژه‌ها");
 });
-test("requires separation after final y, ط and ظ", () => {
+test("requires separation after final y but only recommends it after ط and ظ", () => {
   const input = "نیها، خط‌مشیها، استنباطها و تلفظها", result = run(input);
-  assert.equal(byRule(result, requiredPluralHaRule.id).length, 4);
-  assert.equal(applyFixes(input, result.fixes), "نی‌ها، خط‌مشی‌ها، استنباط‌ها و تلفظ‌ها");
+  assert.equal(byRule(result, requiredPluralHaRule.id).length, 2);
+  assert.equal(byRule(result, recommendedPluralHaRule.id).length, 2);
+  assert.ok(byRule(result, recommendedPluralHaRule.id).every((item) => item.autoFix === null));
+  assert.equal(applyFixes(input, result.fixes), "نی‌ها، خط‌مشی‌ها، استنباطها و تلفظها");
 });
 test("recognizes additional explicit examples from the standard", () => {
   const result = run("آنزیمها، حساسیتها، دانستنیها، نشستها و فردوسیها");
