@@ -118,6 +118,20 @@ test("covers the remaining explicit forms in the Academy's copula table", () => 
   assert.equal(result.diagnostics.length, 17);
 });
 
+test("matches the exact joined possessive forms for توجّه and سعی", () => {
+  const input = [
+    "توجّه ام", "توجّه ات", "توجّه اش", "توجّه مان", "توجّه تان", "توجّه شان",
+    "سعی ام", "سعی ات", "سعی اش", "سعی مان", "سعی تان", "سعی شان"
+  ].join("؛ ");
+  const expected = [
+    "توجّهم", "توجّهت", "توجّهش", "توجّهمان", "توجّهتان", "توجّهشان",
+    "سعیم", "سعیت", "سعیش", "سعیمان", "سعیتان", "سعیشان"
+  ].join("؛ ");
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), expected);
+  assert.equal(result.diagnostics.length, 12);
+});
+
 test("keeps the رهروشان table form as a non-automatic ambiguity", () => {
   const result = run("رهرو شان");
   assert.equal(result.diagnostics.length, 1);
