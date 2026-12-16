@@ -2,11 +2,13 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
-const { fixedCompoundsRule } = require("../core/rules/fixed-compounds.js");
+const { fixedCompoundsRule, CORRECTIONS } = require("../core/rules/fixed-compounds.js");
 const { analyzeExperimentalText, experimentalRules } = require("../core/experimental-engine.js");
 
 function run(text, mode = "review", enabled = true) {
@@ -19,6 +21,21 @@ function run(text, mode = "review", enabled = true) {
 function byRule(result) {
   return result.diagnostics.filter((item) => item.ruleId === fixedCompoundsRule.id);
 }
+
+test("keeps safe typing corrections synchronized with the review rule", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../content.js"), "utf8");
+  const block = source.match(/const fixedCompoundCorrections = new Map\\(\\[([\\s\\S]*?)\\]\\);/u);
+  assert.ok(block, "legacy fixed compound map must exist");
+  const legacyPairs = [...block[1].matchAll(/\\["([^"]+)",\\s*"([^"]+)"\\]/gu)];
+  const legacyMap = new Map(legacyPairs.map((match) => [match[1], match[2]]));
+
+  for (const item of CORRECTIONS.filter((entry) => entry.autoFix !== false)) {
+    assert.equal(legacyMap.get(item.trigger), item.replacement, item.trigger);
+  }
+  for (const item of CORRECTIONS.filter((entry) => entry.autoFix === false)) {
+    assert.equal(legacyMap.has(item.trigger), false, item.trigger);
+  }
+});
 
 test("corrects explicit spacing examples from printed pages 34–35", () => {
   const input = "این طور، هر کدام، هیچ کس، چنان که";
