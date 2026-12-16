@@ -70,7 +70,7 @@ test("lexicalized exceptions and already joined forms are preserved", () => {
     ...ACCEPTED_JOINED_EXCEPTIONS,
     ...ACCEPTED_ZWNJ_EXCEPTIONS,
     "آبلیمو", "آب‌لیمو", "تخممرغ", "تخم‌مرغ",
-    "برونداد", "پسماند", "پیشرفت", "چشمداشت", "رویداد", "عملکرد", "گرامیداشت",
+    "برون‌داد", "برونداد", "پس‌ماند", "پسماند", "پیشرفت", "چشمداشت", "رویداد", "عملکرد", "گرامی‌داشت", "گرامیداشت",
     "در باغ", "دوست صمیمی", "نامهٔ من"
   ].join("، ");
   assert.equal(byRule(run(input)).length, 0);
