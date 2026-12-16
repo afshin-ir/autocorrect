@@ -2,6 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const data = require("../data/book-approved-spellings.json");
 const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
 const { analyzeExperimentalText, analyzeExperimentalRule, experimentalRules } = require("../core/experimental-engine.js");
