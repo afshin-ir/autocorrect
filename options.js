@@ -220,7 +220,7 @@ function renderCultureManager() {
     if (cultureAmbiguous.has(word)) {
       const ambiguous = document.createElement("small");
       ambiguous.className = "culture-ambiguous-label";
-      ambiguous.textContent = "این مدخل با صورت مرجّح دیگری هم‌کلید است؛ تا رفع ابهام تصحیح نمی‌شود.";
+      ambiguous.textContent = "این مدخل با صورت مرجّح دیگری هم‌کلید است؛ تا رفع ابهام پیشنهادی داده نمی‌شود.";
       copy.append(ambiguous);
     }
 
