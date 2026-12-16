@@ -42,7 +42,7 @@ test("keeps registry defaults when no legacy setting is stored", () => {
 
 test("the compound preference controls every compound rule in review mode", () => {
   const { analyzeExperimentalText } = require("../core/experimental-engine.js");
-  const input = "ایخدا؛ بهانه گیر؛ آب لیمو";
+  const input = "ایخدا؛ بهانه گیر؛ آب لیمو؛ از جهت";
   const compoundRuleIds = [
     "fa.compounds.explicit-examples",
     "fa.compounds.page66-explicit-forms",
