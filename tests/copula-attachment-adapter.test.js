@@ -30,6 +30,7 @@ const lexicon = createLexicon({
     { form: "پا", sourceId: source.id },
     { form: "عمو", sourceId: source.id },
     { form: "دانشجو", sourceId: source.id },
+    { form: "رادیو", sourceId: source.id },
     { form: "ایران", sourceId: source.id },
     { form: "ایرانی", sourceId: source.id },
     { form: "روزه", sourceId: source.id, features: { finalHe: "ambiguous" } }
@@ -230,6 +231,15 @@ test("uses the corrected printed-page locators for all three Academy tables", ()
   const indefinite = run("خانه ای").diagnostics[0];
   assert.match(copula.source.locator, /ص ۴۳–۴۴/u);
   assert.match(possessive.source.locator, /ص ۴۵–۴۶/u);
+  assert.match(indefinite.source.locator, /ص ۴۷/u);
+});
+
+test("attributes mediating yeh to the correct Academy table", () => {
+  const possessive = run("عمو یم").diagnostics[0];
+  const copula = run("دانشجو ییم").diagnostics[0];
+  const indefinite = run("رادیو یی").diagnostics[0];
+  assert.match(possessive.source.locator, /ص ۴۵–۴۶/u);
+  assert.match(copula.source.locator, /ص ۴۳–۴۴/u);
   assert.match(indefinite.source.locator, /ص ۴۷/u);
 });
 
