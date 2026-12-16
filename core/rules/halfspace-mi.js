@@ -39,6 +39,7 @@ const miHalfSpaceRule = Object.freeze({
         text: original,
         message: "پیشوند «می/نمی» باید با نیم‌فاصله به فعل متصل شود.",
         replacements: [replacement],
+        source: SOURCE,
         autoFix: {
           replacement,
           policy: "safe-only"
