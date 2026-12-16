@@ -330,7 +330,14 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 14)
+        self.assertEqual(len(result["ruleIds"]), 15)
+        self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
+        number_result = self._experimental_engine_result("بیست‌وسوم")
+        self.assertEqual(number_result["fixed"], "بیست و سوم")
+        self.assertTrue(any(
+            item["ruleId"] == "fa.numbers.explicit-examples"
+            for item in number_result["diagnostics"]
+        ))
         self.assertGreater(result["lexicon"]["entryCount"], 300)
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))
