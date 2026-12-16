@@ -94,13 +94,9 @@ test("applies the «که» compounds while preserving the listed lexical excepti
 
 test("does not infer spacing for «را» from suffix shape or ignore its lexical exceptions", () => {
   const input = "کتاب را؛ من را؛ مرا؛ چرا آمدی؟؛ چرا که نه؛ این‌که را می‌دانم";
-  assert.equal(byRule(run(input)).length, 0);
-  assert.equal(
-    applyFixes(input, byRule(run(input)).map((item) => ({
-      start: item.start, end: item.end, replacement: item.replacements[0]
-    }))),
-    input
-  );
+  const result = run(input);
+  assert.equal(byRule(result).length, 0);
+  assert.equal(applyFixes(input, result.fixes), input);
 });
 
 test("limits «چه» corrections to the explicit lexicalized examples", () => {
