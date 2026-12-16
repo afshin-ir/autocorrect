@@ -42,13 +42,13 @@ test("comparative exceptions are limited to the explicit 1401 list", () => {
   );
 });
 
-test("bi-gharār example is attributed to the 1401 rule", () => {
+test("bi-gharār example is attributed to the second-edition rule", () => {
   const result = analyzeExperimentalText("بی قرار", { mode: "review" });
   const diagnostic = result.diagnostics.find((item) => item.ruleId === "fa.halfspace.prefix-bi");
 
   assert.ok(diagnostic);
   assert.deepEqual(diagnostic.replacements, ["بی‌قرار"]);
-  assert.equal(diagnostic.source.title, "دستور خط فارسی (ویراست جدید)");
+  assert.equal(diagnostic.source.title, "دستور خطّ فارسی (ویراست دوم)");
   assert.equal(diagnostic.source.locator, "ص ۳۹، بخش فاصله‌گذاری «بی»");
 });
 
