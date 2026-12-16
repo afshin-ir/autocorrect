@@ -96,7 +96,7 @@ function scanSource(value) {
       const delimiter = DELIMITERS.find((candidate) =>
         value.startsWith(candidate, index)
       );
-      if (delimiter) {
+      if (delimiter && !(delimiter === " - " && !value.slice(start, index).trim())) {
         parts.push(value.slice(start, index));
         partRanges.push({ start, end: index });
         separators.push(delimiter);
