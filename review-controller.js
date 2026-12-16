@@ -41,6 +41,12 @@
             : {},
           disabled: Array.isArray(storage.preferredWordDisabled)
             ? storage.preferredWordDisabled.filter((word) => typeof word === "string")
+            : [],
+          customEntries: Array.isArray(storage.preferredWordCustomEntries)
+            ? storage.preferredWordCustomEntries.filter((entry) =>
+              entry && typeof entry === "object" && !Array.isArray(entry) &&
+              typeof entry.form === "string" && ["preferred", "accepted"].includes(entry.type)
+            )
             : []
         })
       })).then((snapshot) => {
@@ -122,7 +128,8 @@
     browser.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== "local" || !Object.keys(changes).some((key) =>
         key.endsWith("Enabled") || key === "reviewShowSuggestions" || key === "reviewShowWarnings" ||
-        key === "preferredWordOverrides" || key === "preferredWordDisabled"
+        key === "preferredWordOverrides" || key === "preferredWordDisabled" ||
+        key === "preferredWordCustomEntries"
       )) return;
       policySnapshot = null;
       policyPromise = null;
