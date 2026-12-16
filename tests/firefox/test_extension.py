@@ -532,5 +532,29 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         )
 
 
+    def test_page66_silent_heh_compounds_are_corrected_during_typing(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, expected in [
+            ("بهانه گیر", "بهانه‌گیر"),
+            ("پایه دار", "پایه‌دار"),
+            ("کنارهگیر", "کناره‌گیر"),
+        ]:
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda driver, expected=expected:
+                    driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
+            )
+
+    def test_page66_proper_name_compounds_remain_user_choice_during_typing(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys("تهران گردی", Keys.SPACE)
+        self.wait.until(
+            lambda driver:
+                driver.find_element(By.ID, "plain").get_attribute("value") == "تهران گردی "
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
