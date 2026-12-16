@@ -141,8 +141,12 @@ test("keeps the رهروشان table form as a non-automatic ambiguity", () => {
   assert.equal(result.fixes.length, 0);
 });
 
-test("does not choose between the book's two accepted forms for توای or جزءاند", () => {
-  const input = "تو ای؛ جزء اند";
+test("does not choose between the book's accepted alternatives in suffix tables", () => {
+  const input = [
+    "تو ای", "تویی", "تو است", "توست",
+    "دانا است", "داناست", "دانشجو است", "دانشجوست", "رهرو است",
+    "جزء اند", "جزئند", "جزءاند"
+  ].join("؛ ");
   const result = run(input);
   assert.equal(result.diagnostics.length, 0);
   assert.equal(result.fixes.length, 0);
