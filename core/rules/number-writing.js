@@ -15,6 +15,7 @@ function escapeRegExp(value) {
 const ENTRIES = Object.freeze([
   // Printed pages 67–68: number compounds. Keep these suggestions context-sensitive.
   { parts: ["۴۷", "سالگی"], separators: [""], kind: "compound", autoFix: false },
+  { parts: ["پنج", "تن"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["پنج", "لایه"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["سی", "سالگی"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هشت", "بهشت"], separators: ["‌"], kind: "compound", autoFix: false },
@@ -23,7 +24,7 @@ const ENTRIES = Object.freeze([
   { parts: ["دوهزار", "و", "پانصد", "ساله"], separators: ["", "", ""], kind: "compound", autoFix: false },
   { parts: ["ده", "پانزده"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["ده", "چرخ"], separators: ["‌"], kind: "compound", autoFix: false },
-  { parts: ["هفت", "فلک"], separators: ["‌"], kind: "compound", autoFix: false },
+  { parts: ["نه", "فلک"], separators: ["‌"], kind: "compound", autoFix: false },
   // Printed pages 67–68: mathematical numbers without waw.
   { parts: ["یک", "صد"], separators: ["‌"], accepted: ["یکصد"], kind: "cardinal", autoFix: true },
   { parts: ["چهار", "صد"], separators: [""], kind: "cardinal", autoFix: true },
