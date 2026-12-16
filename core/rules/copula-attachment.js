@@ -36,22 +36,22 @@ const ZWNJ_EST_PATTERN = /([\p{L}\p{M}])\u200c+است(?=$|[^\p{L}\p{M}\p{N}_])/g
 const SOURCE_COPULA = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۲، جدول «مجموعهٔ ام، ای، است، ایم، اید، اند»"
+  locator: "ص ۴۳–۴۴، جدول «مجموعهٔ ام، ای، است، ایم، اید، اند»"
 });
 const SOURCE_POSSESSIVE = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۴، جدول «ضمایر ملکی و مفعولی»"
+  locator: "ص ۴۵–۴۶، جدول «ضمایر ملکی و مفعولی»"
 });
 const SOURCE_INDEFINITE = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۶، جدول «یای نکره و مصدری و نسبت»"
+  locator: "ص ۴۷، جدول «یای نکره و مصدری و نسبت»"
 });
 const SOURCE_TIHU_PRONUNCIATION = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)؛ همراه با دادهٔ تلفظ Tihu",
   publisher: "فرهنگستان زبان و ادب فارسی؛ Tihu NLP",
-  locator: "ص ۴۶؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
+  locator: "ص ۴۷؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
   pronunciationSource: Object.freeze({
     title: "Tihu Persia Dictionary",
     publisher: "Tihu NLP",
