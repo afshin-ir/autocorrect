@@ -182,7 +182,7 @@ test("reports the Academy source and keeps automatic fixes within safe-only poli
   const result = run("خانه ای");
   assert.equal(result.diagnostics[0].source.title, "دستور خطّ فارسی (ویراست دوم)");
   assert.equal(result.diagnostics[0].source.url, undefined);
-  assert.match(result.diagnostics[0].source.locator, /ص ۴۶/u);
+  assert.match(result.diagnostics[0].source.locator, /ص ۴۷/u);
   assert.equal(result.diagnostics[0].autoFix.policy, "safe-only");
 });
 
