@@ -1,0 +1,42 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const { copulaAttachmentRule } = require("../core/rules/copula-attachment.js");
+const { suffixGiyRule } = require("../core/rules/suffix-giy.js");
+const { fixedCompoundsRule, CORRECTIONS } = require("../core/rules/fixed-compounds.js");
+const { prefixBiRules } = require("../core/rules/prefix-bi.js");
+const { prefixHamRules } = require("../core/rules/prefix-ham.js");
+const { compoundSyntaxRule } = require("../core/rules/compound-syntax.js");
+const { compoundConnectivesRule } = require("../core/rules/compound-connectives.js");
+const { compoundFormsRule } = require("../core/rules/compound-forms.js");
+const { numberWritingRule } = require("../core/rules/number-writing.js");
+const { bookApprovedSpellingsRule } = require("../core/rules/book-approved-spellings.js");
+
+const BOOK_TITLE = "دستور خطّ فارسی (ویراست دوم)";
+
+test("all active book-based rules identify the second edition and expose no unverified legacy PDF URL", () => {
+  const rules = [
+    copulaAttachmentRule,
+    suffixGiyRule,
+    fixedCompoundsRule,
+    ...prefixBiRules,
+    ...prefixHamRules,
+    compoundSyntaxRule,
+    compoundConnectivesRule,
+    compoundFormsRule,
+    numberWritingRule,
+    bookApprovedSpellingsRule
+  ];
+
+  for (const rule of rules) {
+    assert.equal(rule.source.title.startsWith(BOOK_TITLE), true, rule.id);
+    assert.equal(rule.source.url, undefined, rule.id);
+  }
+
+  for (const correction of CORRECTIONS) {
+    assert.equal(correction.source.title, BOOK_TITLE, correction.trigger);
+    assert.equal(correction.source.url, undefined, correction.trigger);
+  }
+});
