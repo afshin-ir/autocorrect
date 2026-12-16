@@ -19,7 +19,8 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     halfSpaceComparativeEnabled: true,
     halfSpaceHamEnabled: false,
     fixedCompoundsEnabled: true,
-    bookPreferredSpellingsEnabled: false
+    bookPreferredSpellingsEnabled: false,
+    preferredWordsEnabled: true
   });
   assert.equal(mapped["fa.halfspace.mi"], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHaEnabled) assert.equal(mapped[id], true);
@@ -33,6 +34,7 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     "fa.compounds.prepositions-conjunctions"
   ]) assert.equal(mapped[id], true);
   assert.equal(mapped["fa.spellings.book-approved-general"], false);
+  assert.equal(mapped["fa.spellings.culture-dictionary"], true);
   assert.deepEqual(BOOK_RULE_SETTINGS.bookPreferredSpellingsEnabled, ["fa.spellings.book-approved-general"]);
 });
 
