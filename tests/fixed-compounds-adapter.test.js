@@ -164,8 +164,8 @@ test("covers explicit present-stem and repeated-compound examples on pages 61–
   }
 });
 
-test("preserves full-space repetitions and context-dependent conjunctions", () => {
-  const input = "خیس خیس، داغ داغ، آب و هوا";
+test("preserves full-space repetitions and rejects unsupported lookalikes", () => {
+  const input = "خیس خیس، داغ داغ، آب و هوا، کم کمک، بین تاریخ";
   assert.equal(byRule(run(input)).length, 0);
 });
 
