@@ -1,21 +1,10 @@
 "use strict";
 
 const GUIDE_SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویرایش جدید)",
+  title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۳۹، قاعدهٔ پسوندهای «تر» و «ترین»",
+  locator: "ص ۴۰، قاعدهٔ پسوندهای «تر» و «ترین»",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
-});
-const DICTIONARY_SOURCE = Object.freeze({
-  title: "فرهنگ املایی خط فارسی بر اساس دستور خط فارسی",
-  publisher: "فرهنگستان زبان و ادب فارسی",
-  authors: "علی‌اشرف صادقی و زهرا زندی‌مقدم",
-  locator: "مدخل «تر، ترین»",
-  url: "https://afshin-ir.github.io/emla/dictionary.html"
-});
-const LEGACY_SOURCE = Object.freeze({
-  title: "رفتار پیشین افزونهٔ دستورخط",
-  locator: "content.js، attachedSuperlativeExceptions"
 });
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
@@ -26,6 +15,8 @@ const SPACED_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ") +(" + SUFFIX + ")" 
 const HALF_SPACED_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ")\\u200c(" + SUFFIX + ")" + END, "gu");
 const ATTACHED_SUPERLATIVE_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ")(ترین)" + END, "gu");
 const NON_JOINING = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
+// Exact lexical guard: this is a proper name, not the superlative suffix «ترین».
+const LEXICALIZED_SUPERLATIVE_GUARDS = new Set(["نسترین"]);
 
 function getLexicon(context) {
   const lexicon = context && context.lexicon;
@@ -42,13 +33,6 @@ function findFeatureEntry(form, featureName, context) {
   return lexicon.lookup(form).find((entry) =>
     Object.prototype.hasOwnProperty.call(entry.features, featureName)
   ) || null;
-}
-
-function sourceForEntry(entry) {
-  if (!entry) return GUIDE_SOURCE;
-  if (entry.sourceId === "academy-orthographic-dictionary") return DICTIONARY_SOURCE;
-  if (entry.sourceId === "legacy-project-rule") return LEGACY_SOURCE;
-  return GUIDE_SOURCE;
 }
 
 function formatComparative(stem, suffix) {
@@ -94,14 +78,14 @@ function analyzeStandardForms(inputText, context = {}) {
       const replacement = exceptionEntry
         ? exceptionEntry.features[featureName]
         : formatComparative(stem, suffix);
-      const source = sourceForEntry(exceptionEntry);
+      const source = GUIDE_SOURCE;
       const report = makeDiagnostic(
         inputText,
         match,
         replacement,
         source,
         exceptionEntry
-          ? "این صورت در فرهنگ املایی به‌صورت پیوسته ثبت شده است."
+          ? "این صورت از استثناهای صریح دستور خط است."
           : "پسوند تفضیلی/عالی با نیم‌فاصله از پایهٔ واژه جدا می‌شود."
       );
       if (report) diagnostics.push(report);
@@ -112,7 +96,7 @@ function analyzeStandardForms(inputText, context = {}) {
     if (match[2].endsWith("\u200c")) continue;
     const stem = match[2].replace(/\u200c+$/u, "");
     const whole = stem + match[3];
-    if (lexicon.hasFeature(whole, "attachedSuperlativeException", true)) continue;
+    if (LEXICALIZED_SUPERLATIVE_GUARDS.has(whole)) continue;
     const replacement = formatComparative(stem, match[3]);
     const report = makeDiagnostic(
       inputText,

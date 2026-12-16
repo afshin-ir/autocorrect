@@ -10,13 +10,6 @@ const sources = Object.freeze([
     url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
     version: "۱۴۰۱",
     attribution: "فرهنگستان زبان و ادب فارسی"
-  },
-  {
-    id: "legacy-project-rule",
-    title: "رفتار پیشین افزونهٔ دستورخط",
-    license: "Original project rule data",
-    url: null,
-    attribution: "قواعد و استثناهای ثبت‌شده در content.js؛ برای ردیابی سازگاری"
   }
 ]);
 

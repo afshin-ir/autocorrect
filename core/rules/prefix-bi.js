@@ -1,16 +1,11 @@
 "use strict";
 
 const SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویرایش جدید)",
+  title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۳۸–۳۹، بخش فاصله‌گذاری «بی»",
+  locator: "ص ۳۹، بخش فاصله‌گذاری «بی»",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
-const LEGACY_SOURCE = Object.freeze({
-  title: "رفتار پیشین افزونهٔ دستورخط",
-  locator: "content.js، فهرست biPrefixWords"
-});
-
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const WORD = "[\\p{L}\\p{M}\\u200c]+";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
@@ -34,15 +29,6 @@ function getLexicon(context) {
 function hasFeature(stem, feature, context) {
   const lexicon = getLexicon(context);
   return Boolean(lexicon && lexicon.hasFeature(stem, feature, true));
-}
-
-function sourceFor(stem, context) {
-  const lexicon = getLexicon(context);
-  if (lexicon && typeof lexicon.lookup === "function" &&
-      lexicon.lookup(stem).some((entry) => entry.sourceId === "legacy-project-rule")) {
-    return LEGACY_SOURCE;
-  }
-  return SOURCE;
 }
 
 function isPartOfLexicalizedGiyPhrase(inputText, match, context) {
@@ -114,27 +100,27 @@ const prefixBiRule = Object.freeze({
       if (isPartOfLexicalizedGiyPhrase(inputText, match, context)) continue;
       const stem = match[2];
       if (hasFeature(stem, "biLexicalized", context)) {
-        add(match, "بی" + stem, sourceFor(stem, context), "این واژه به‌صورت پیوسته نوشته می‌شود.");
+        add(match, "بی" + stem, SOURCE, "این واژه به‌صورت پیوسته نوشته می‌شود.");
       } else if (hasFeature(stem, "biPrefix", context)) {
-        add(match, "بی‌" + stem, sourceFor(stem, context), "پیشوند «بی» با نیم‌فاصله به واژهٔ پس از خود متصل می‌شود.");
+        add(match, "بی‌" + stem, SOURCE, "پیشوند «بی» با نیم‌فاصله به واژهٔ پس از خود متصل می‌شود.");
       }
     }
 
     for (const match of collectMatches(inputText, HALF_SPACED_PATTERN)) {
       const stem = match[2];
       if (hasFeature(stem, "biLexicalized", context)) {
-        add(match, "بی" + stem, sourceFor(stem, context), "این واژه به‌صورت پیوسته نوشته می‌شود.");
+        add(match, "بی" + stem, SOURCE, "این واژه به‌صورت پیوسته نوشته می‌شود.");
       } else if (hasFeature(stem, "biPreposition", context)) {
-        add(match, "بی " + stem, sourceFor(stem, context), "«بی» در نقش حرف اضافه با فاصلهٔ کامل نوشته می‌شود.");
+        add(match, "بی " + stem, SOURCE, "«بی» در نقش حرف اضافه با فاصلهٔ کامل نوشته می‌شود.");
       }
     }
 
     for (const match of collectMatches(inputText, ATTACHED_PATTERN)) {
       const stem = match[2];
       if (hasFeature(stem, "biPrefix", context)) {
-        add(match, "بی‌" + stem, sourceFor(stem, context), "پیشوند «بی» با نیم‌فاصله به واژهٔ پس از خود متصل می‌شود.");
+        add(match, "بی‌" + stem, SOURCE, "پیشوند «بی» با نیم‌فاصله به واژهٔ پس از خود متصل می‌شود.");
       } else if (hasFeature(stem, "biPreposition", context)) {
-        add(match, "بی " + stem, sourceFor(stem, context), "«بی» در نقش حرف اضافه با فاصلهٔ کامل نوشته می‌شود.");
+        add(match, "بی " + stem, SOURCE, "«بی» در نقش حرف اضافه با فاصلهٔ کامل نوشته می‌شود.");
       }
     }
 

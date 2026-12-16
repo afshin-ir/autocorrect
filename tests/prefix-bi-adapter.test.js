@@ -35,7 +35,8 @@ test("corrects attached forms of known بی-prefix words", () => {
   const result = run(input);
   assert.equal(byRule(result, prefixBiRule.id).length, 2);
   assert.equal(applyFixes(input, result.fixes), "بی‌توجه و بی‌قرار");
-  assert.equal(byRule(result, prefixBiRule.id)[1].source.title, "رفتار پیشین افزونهٔ دستورخط");
+  assert.equal(byRule(result, prefixBiRule.id)[1].source.title, "دستور خط فارسی (ویراست جدید)");
+  assert.equal(byRule(result, prefixBiRule.id)[1].source.locator, "ص ۳۹، بخش فاصله‌گذاری «بی»");
 });
 
 test("writes lexicalized exceptions without a half-space", () => {
