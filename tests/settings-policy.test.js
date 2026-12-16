@@ -16,13 +16,15 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     halfSpaceHaEnabled: true,
     halfSpaceBiEnabled: false,
     halfSpaceComparativeEnabled: true,
-    halfSpaceHamEnabled: false
+    halfSpaceHamEnabled: false,
+    preferredWordsEnabled: true
   });
   assert.equal(mapped["fa.halfspace.mi"], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHaEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceBiEnabled) assert.equal(mapped[id], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceComparativeEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHamEnabled) assert.equal(mapped[id], false);
+  assert.equal(mapped["fa.lexicon.preferred-words"], true);
 });
 
 test("keeps registry defaults when no legacy setting is stored", () => {
@@ -44,19 +46,17 @@ test("mapped legacy switches actually enable and disable their review rules", ()
   assert.ok(disabled.diagnostics.every((item) => item.ruleId !== "fa.halfspace.mi"));
 });
 
-test("does not map broad or not-yet-integrated legacy controls", () => {
+test("does not map broad legacy controls that still need rule separation", () => {
   const mapped = mapLegacyRuleSettings({
     halfSpaceSuffixEnabled: false,
     yayeNakerahEnabled: false,
-    fixedCompoundsEnabled: false,
-    preferredWordsEnabled: true
+    fixedCompoundsEnabled: false
   });
   assert.deepEqual(mapped, {});
   assert.deepEqual(UNMAPPED_LEGACY_SETTINGS, [
     "halfSpaceSuffixEnabled",
     "yayeNakerahEnabled",
-    "fixedCompoundsEnabled",
-    "preferredWordsEnabled"
+    "fixedCompoundsEnabled"
   ]);
 });
 
