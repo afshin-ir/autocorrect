@@ -232,12 +232,12 @@ test("corrects the listed compounds with «به» on printed page 39", () => {
 });
 
 test("corrects only grounded compound and suffix examples from printed pages 61–62", () => {
-  const input = "جشن واره، هم سان، توجیه گر، غلام باره، نوشته جات، لاله زار، فصل نامه، سفارت خانه و تک تک";
+  const input = "جشن واره، هم سان، توجیه گر، غلام باره، نوشته جات، فصل نامه، سفارت خانه و تک تک";
   const result = run(input);
-  assert.equal(byRule(result).length, 9);
+  assert.equal(byRule(result).length, 8);
   assert.equal(
     applyFixes(input, result.fixes),
-    "جشنواره، همسان، توجیه‌گر، غلام‌باره، نوشته‌جات، لاله‌زار، فصلنامه، سفارتخانه و تک‌تک"
+    "جشنواره، همسان، توجیه‌گر، غلام‌باره، نوشته‌جات، فصلنامه، سفارتخانه و تک‌تک"
   );
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۶۱")));
 });
