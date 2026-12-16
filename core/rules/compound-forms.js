@@ -108,8 +108,11 @@ function analyzeCompoundForms(inputText, context = {}) {
     }
   }
 
+  const modeFiltered = context.mode === "typing"
+    ? diagnostics.filter((item) => item.autoFix !== null)
+    : diagnostics;
   const seen = new Set();
-  return diagnostics
+  return modeFiltered
     .sort((a, b) => a.start - b.start || b.end - a.end)
     .filter((item) => {
       const key = item.start + ":" + item.end;
