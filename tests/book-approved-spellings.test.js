@@ -62,6 +62,15 @@ test("keeps semantic homographs as separate records rather than collapsing them"
   assert.ok(lut.every((entry) => entry.note));
 });
 
+test("preserves exact proper-name spellings from the corrected Word table", () => {
+  const savoj = data.proper_names.find((entry) => entry.forms.includes("ساوجبالغ"));
+  assert.deepEqual(savoj?.forms, ["ساوجبالغ", "ساوجبالق"]);
+  assert.deepEqual(savoj?.preferred, ["ساوجبالغ"]);
+  const saghlab = data.proper_names.find((entry) => entry.forms.includes("سقالب"));
+  assert.deepEqual(saghlab?.forms, ["سقالب", "صقالب"]);
+  assert.deepEqual(saghlab?.preferred, ["سقالب", "صقالب"]);
+});
+
 test("retains the book's historical and administrative cautions", () => {
   for (const [first, expected] of [
     ["استخر", "اصطخر"],
