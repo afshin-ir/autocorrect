@@ -20,7 +20,7 @@ function legacyScan(inputText) {
 
     const start = match.index + match[1].length;
     const beforeStart = inputText.slice(0, start);
-    if (/(^|[^\p{L}\p{M}\p{N}_])(?:در|فرا|فرو|ور) $/u.test(beforeStart)) continue;
+    if (/(^|[^\p{L}\p{M}\p{N}_])(?:در|فرا|ور) $/u.test(beforeStart)) continue;
     const text = inputText.slice(start, end);
     const replacement = match[2] + "\u200c" + match[3];
     if (text !== replacement) results.push({ start, end, text, replacement });
