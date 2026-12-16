@@ -61,7 +61,7 @@ const SUGGESTIONS = Object.freeze([
 
 const ACCEPTED_JOINED_EXCEPTIONS = Object.freeze([
   "آبرو", "تختخواب", "رختخواب",
-  "پساب", "خوشاب", "شبنم", "کوهپایه", "گلاب", "گلبرگ"
+  "پساب", "خوشاب", "شبنم", "کوهپایه", "گالب", "گلبرگ"
 ]);
 
 const ACCEPTED_ZWNJ_EXCEPTIONS = Object.freeze([
