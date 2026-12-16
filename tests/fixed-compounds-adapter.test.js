@@ -582,6 +582,7 @@ test("uses the rulebook as the source for every correction", () => {
 test("does not match fixed examples inside a ZWNJ-connected word", () => {
   assert.equal(byRule(run("پیش‌این طور؛ پیش‌بهانه گیر")).length, 0);
   assert.equal(byRule(run("کم کمک")).length, 0);
+  assert.equal(byRule(run("خیس خیس، داغ داغ")).length, 0);
   assert.equal(byRule(run("حوال‌جات، سبزی‌جات، قبال‌جات، کارخان‌جات")).length, 0);
 });
 
