@@ -13,6 +13,10 @@ const { compoundConnectivesRule } = require("../core/rules/compound-connectives.
 const { compoundFormsRule } = require("../core/rules/compound-forms.js");
 const { numberWritingRule } = require("../core/rules/number-writing.js");
 const { bookApprovedSpellingsRule } = require("../core/rules/book-approved-spellings.js");
+const { indefiniteYaAfterHehRule, indefiniteYaAmbiguousRule } = require("../core/rules/indefinite-ya.js");
+const { pluralHaRules } = require("../core/rules/plural-ha.js");
+const { suffixComparativeRules } = require("../core/rules/suffix-comparative.js");
+const { verbalSuffixRule } = require("../core/rules/verbal-suffix.js");
 
 const BOOK_TITLE = "دستور خطّ فارسی (ویراست دوم)";
 
@@ -27,7 +31,12 @@ test("all active book-based rules identify the second edition and expose no unve
     compoundConnectivesRule,
     compoundFormsRule,
     numberWritingRule,
-    bookApprovedSpellingsRule
+    bookApprovedSpellingsRule,
+    indefiniteYaAfterHehRule,
+    indefiniteYaAmbiguousRule,
+    ...pluralHaRules,
+    ...suffixComparativeRules,
+    verbalSuffixRule
   ];
 
   for (const rule of rules) {
