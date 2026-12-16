@@ -616,3 +616,8 @@ test("preserves the book's joined lexicalized exceptions on pages 63–64", () =
   assert.equal(byRule(run(input)).length, 0);
 });
 
+
+test("preserves the full spaces required in book titles on page 66", () => {
+  const input = "تجارب الامم، تذکرة الاولیاء، حدیقة الحقیقه، درة التاج، مجالس النفائس، نهج البلاغه";
+  assert.equal(byRule(run(input)).length, 0);
+});
