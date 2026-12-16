@@ -1,0 +1,244 @@
+"use strict";
+
+const SOURCE_P34_35 = Object.freeze({
+  title: "دستور خط فارسی (ویراست جدید)",
+  publisher: "فرهنگستان زبان و ادب فارسی",
+  locator: "ص ۳۴–۳۵، فاصله‌گذاری واژه‌های دستوری و ترکیب‌های واژگانی‌شده",
+  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+});
+const SOURCE_P36 = Object.freeze({
+  title: "دستور خط فارسی (ویراست جدید)",
+  publisher: "فرهنگستان زبان و ادب فارسی",
+  locator: "ص ۳۶، نام‌ها و ترکیب‌های خاص",
+  url: SOURCE_P34_35.url
+});
+const SOURCE_P36_37 = Object.freeze({
+  title: "دستور خط فارسی (ویراست جدید)",
+  publisher: "فرهنگستان زبان و ادب فارسی",
+  locator: "ص ۳۶–۳۷، نمونه‌های پیشوندی و ترکیبی",
+  url: SOURCE_P34_35.url
+});
+const SOURCE_P38 = Object.freeze({
+  title: "دستور خط فارسی (ویراست جدید)",
+  publisher: "فرهنگستان زبان و ادب فارسی",
+  locator: "ص ۳۸، ساخت‌های دارای «به»",
+  url: SOURCE_P34_35.url
+});
+const SOURCE_P59_63 = Object.freeze({
+  title: "دستور خط فارسی (ویراست جدید)",
+  publisher: "فرهنگستان زبان و ادب فارسی",
+  locator: "ص ۵۹–۶۳، نمونه‌های ترکیب و پسوند",
+  url: SOURCE_P34_35.url
+});
+
+const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
+const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
+const LEXICALIZED_ANY_WORDS = new Set([
+  "هرآینه", "هرازگاهی", "هرچند", "هرطور", "هرکدام", "هرکس", "هرکه", "هرگاه", "هرگونه", "هریک",
+  "هیچکدام", "هیچکس", "هیچگاه", "هیچگونه", "هیچیک"
+]);
+const FIXED_ZWNJ_WORDS = new Set([
+  "این‌طور", "آن‌طور", "این‌گونه", "آن‌گونه", "همان‌جا", "همین‌جا", "همان‌جور", "همین‌جور",
+  "همان‌که", "همین‌که", "همان‌گونه", "همین‌گونه", "چنان‌که", "چون‌که"
+]);
+
+const CORRECTIONS = Object.freeze([
+  // Printed pages 34–35.
+  ...[
+    ["این طور", "این‌طور"], ["اینطور", "این‌طور"], ["آن طور", "آن‌طور"], ["آنگونه", "آن‌گونه"],
+    ["آن گونه", "آن‌گونه"], ["این گونه", "این‌گونه"], ["اینگونه", "این‌گونه"],
+    ["همان جا", "همان‌جا"], ["همانجا", "همان‌جا"], ["همین جا", "همین‌جا"], ["همینجا", "همین‌جا"],
+    ["همان جور", "همان‌جور"], ["همانجور", "همان‌جور"], ["همین جور", "همین‌جور"], ["همینجور", "همین‌جور"],
+    ["همان که", "همان‌که"], ["همین که", "همین‌که"],
+    ["همان گونه", "همان‌گونه"], ["همانگونه", "همان‌گونه"], ["همین گونه", "همین‌گونه"], ["همینگونه", "همین‌گونه"],
+    ["چنان که", "چنان‌که"], ["چنانکه", "چنان‌که"], ["چون که", "چون‌که"], ["چونکه", "چون‌که"],
+    ["هیچ کدام", "هیچکدام"], ["هیچ کس", "هیچکس"], ["هیچ گاه", "هیچگاه"], ["هیچ گونه", "هیچگونه"], ["هیچ یک", "هیچیک"],
+    ["هر کدام", "هرکدام"], ["هر کس", "هرکس"], ["هر که", "هرکه"], ["هر گاه", "هرگاه"], ["هر گونه", "هرگونه"], ["هر یک", "هریک"],
+    ["چه طور", "چطور"], ["چه‌طور", "چطور"], ["چه قدر", "چقدر"], ["چه‌قدر", "چقدر"],
+    ["چه گونه", "چگونه"], ["چه‌گونه", "چگونه"]
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P34_35 })),
+
+  // Printed page 36: proper names. Keep these as suggestions because their
+  // interpretation depends on recognizing the complete personal/place name.
+  ...[
+    ["ابا عبدالله", "اباعبدالله"], ["ابن سینا", "ابن‌سینا"], ["ابو القاسم", "ابوالقاسم"],
+    ["ابو طالب", "ابوطالب"], ["ابو عبید جوزجانی", "ابوعبید جوزجانی"],
+    ["ابو علی", "ابوعلی"], ["بو علی", "بوعلی"], ["ابو نصر فارابی", "ابونصر فارابی"],
+    ["ابی عبدالله", "ابی‌عبدالله"], ["ام سلمه", "ام‌سلمه"], ["ام البنین", "ام‌البنین"],
+    ["بن علی", "بن‌علی"], ["بو الوفای خوارزمی", "بوالوفای خوارزمی"], ["بنت الهدی", "بنت‌الهدی"],
+    ["محمد‌بن زکریای رازی", "محمد بن زکریای رازی"], ["محمد بن‌زکریای رازی", "محمد بن زکریای رازی"],
+    ["محمد‌ابن زکریای رازی", "محمد ابن زکریای رازی"], ["محمد ابن‌زکریای رازی", "محمد ابن زکریای رازی"],
+    ["حسین‌بن علی", "حسین بن علی"], ["حسین بن‌علی", "حسین بن علی"],
+    ["حسین‌ابن علی", "حسین ابن علی"], ["حسین ابن‌علی", "حسین ابن علی"],
+    ["فاطمه‌بنت رسول‌الله", "فاطمه بنت رسول‌الله"], ["فاطمه بنت‌رسول‌الله", "فاطمه بنت رسول‌الله"]
+  ].map(([trigger, replacement]) => ({
+    trigger, replacement, source: SOURCE_P36, severity: "suggestion", autoFix: false
+  })),
+
+  // Printed pages 36–37: exact prefix examples.
+  ...[
+    ["ابر رسانا", "ابررسانا"], ["ارتا دندانپزشکی", "ارتادندانپزشکی"], ["باقاعده", "باقاعده"],
+    ["با قاعده", "باقاعده"], ["باز آفرینی", "بازآفرینی"], ["بر آورد", "برآورد"],
+    ["پاد زهر", "پادزهر"], ["پر انرژی", "پرانرژی"], ["پیرا پزشکی", "پیراپزشکی"],
+    ["پیشا تولدی", "پیشاتولدی"], ["پسا تحریم", "پساتحریم"], ["ترا کنش", "تراکنش"],
+    ["چند منظوره", "چندمنظوره"], ["در خواست", "درخواست"], ["دگر دیسی", "دگردیسی"],
+    ["رایان نامه", "رایانامه"], ["زیر مجموعه", "زیرمجموعه"], ["فرا جناحی", "فراجناحی"],
+    ["فرا یند", "فرایند"], ["فرو مایه", "فرومایه"], ["ناخود آگاه", "ناخودآگاه"],
+    ["وا کنش", "واکنش"], ["ورد ست", "وردست"],
+    ["برون مرزی", "برون‌مرزی"], ["برونمرزی", "برون‌مرزی"],
+    ["بوم شناسی", "بوم‌شناسی"], ["بومشناسی", "بوم‌شناسی"],
+    ["تک درس", "تک‌درس"], ["تکدرس", "تک‌درس"], ["درون مداری", "درون‌مداری"], ["درونمداری", "درون‌مداری"],
+    ["زیست فناوری", "زیست‌فناوری"], ["زیستفناوری", "زیست‌فناوری"],
+    ["میان واکه‌ای", "میان‌واکه‌ای"], ["میانواکه‌ای", "میان‌واکه‌ای"],
+    ["نیم بند", "نیم‌بند"], ["نیمبند", "نیم‌بند"]
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P36_37 })),
+
+  // Printed page 38: combinations with «به».
+  ...[
+    ["به خصوص", "به‌خصوص"], ["به سختی", "به‌سختی"], ["به محض", "به‌محض"],
+    ["به موجب", "به‌موجب"], ["به جهت", "به‌جهت"]
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P38 })),
+
+  // Printed pages 59–63: explicit compound and suffix examples.
+  ...[
+    ["جشن واره", "جشنواره"], ["سنگ واره", "سنگواره"], ["گاه واره", "گاهواره"], ["ماه واره", "ماهواره"],
+    ["هم سان", "همسان"], ["یک سان", "یکسان"],
+    ["توجیه گر", "توجیه‌گر"], ["افراط گری", "افراط‌گری"], ["لاابالی گری", "لاابالی‌گری"],
+    ["برق آسا", "برق‌آسا"], ["غول آسا", "غول‌آسا"], ["خشم آگین", "خشم‌آگین"], ["شرم آگین", "شرم‌آگین"],
+    ["شکم باره", "شکم‌باره"], ["غلام باره", "غلام‌باره"],
+    ["بدلی جات", "بدلی‌جات"], ["ترشی جات", "ترشی‌جات"], ["نوشته جات", "نوشته‌جات"],
+    ["سرخ فام", "سرخ‌فام"], ["آتش فام", "آتش‌فام"], ["تلخ وش", "تلخ‌وش"], ["لولی وش", "لولی‌وش"],
+    ["سفارت خانه", "سفارتخانه"], ["غسال خانه", "غسالخانه"], ["کتاب خانه", "کتابخانه"],
+    ["گل خانه", "گلخانه"], ["می خانه", "میخانه"], ["اساس نامه", "اساسنامه"], ["بخش نامه", "بخشنامه"],
+    ["دانش نامه", "دانشنامه"], ["سال نامه", "سالنامه"], ["شاه نامه", "شاهنامه"], ["فصل نامه", "فصلنامه"],
+    ["قطع نامه", "قطعنامه"], ["قول نامه", "قولنامه"], ["ماه نامه", "ماهنامه"],
+    ["تک تک", "تک‌تک"], ["جفت جفت", "جفت‌جفت"], ["فرد فرد", "فردفرد"],
+    ["دست به دست", "دست‌به‌دست"], ["رو به رو", "روبه‌رو"], ["دور ا دور", "دورادور"]
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P59_63 })),
+
+  // These verbal examples depend on the intended syntactic construction.
+  ...[
+    ["در گرفت", "درگرفت"], ["فرا می گیرد", "فرامی‌گیرد"]
+  ].map(([trigger, replacement]) => ({
+    trigger, replacement, source: SOURCE_P59_63, severity: "suggestion", autoFix: false
+  }))
+]);
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function makeDiagnostic(inputText, start, end, replacement, source, options = {}) {
+  const text = inputText.slice(start, end);
+  if (!text || text === replacement) return null;
+  const autoFix = options.autoFix === false
+    ? null
+    : { replacement, policy: "safe-only" };
+  return {
+    start,
+    end,
+    text,
+    message: options.message || `طبق نمونهٔ دستور خط، صورت درست «${replacement}» است.`,
+    replacements: [replacement],
+    severity: options.severity || (autoFix ? "error" : "suggestion"),
+    autoFix,
+    source
+  };
+}
+
+function collectExactCorrections(inputText) {
+  const diagnostics = [];
+  for (const entry of CORRECTIONS) {
+    const pattern = new RegExp(BOUNDARY + escapeRegExp(entry.trigger) + END, "gu");
+    for (const match of inputText.matchAll(pattern)) {
+      const start = match.index + match[1].length;
+      const end = start + entry.trigger.length;
+      const report = makeDiagnostic(inputText, start, end, entry.replacement, entry.source, {
+        severity: entry.severity,
+        autoFix: entry.autoFix
+      });
+      if (report) diagnostics.push(report);
+    }
+  }
+  return diagnostics;
+}
+
+function collectPrefixSpacingCorrections(inputText) {
+  const diagnostics = [];
+  const prefixPattern = new RegExp(
+    BOUNDARY + "(هر|هیچ|همین|همان)\\u200c([\\p{L}\\p{M}]+)" + END,
+    "gu"
+  );
+  for (const match of inputText.matchAll(prefixPattern)) {
+    const prefix = match[2];
+    const suffix = match[3];
+    const start = match.index + match[1].length;
+    const end = start + match[2].length + 1 + suffix.length;
+    const whole = prefix + suffix;
+    const canonical = prefix + "\u200c" + suffix;
+    if ((prefix === "همین" || prefix === "همان") && FIXED_ZWNJ_WORDS.has(canonical)) continue;
+    const replacement = prefix === "همین" || prefix === "همان"
+      ? prefix + " " + suffix
+      : LEXICALIZED_ANY_WORDS.has(whole) ? whole : prefix + " " + suffix;
+    const report = makeDiagnostic(inputText, start, end, replacement, SOURCE_P34_35);
+    if (report) diagnostics.push(report);
+  }
+
+  const demonstrativePattern = new RegExp(
+    BOUNDARY + "(این|آن)\\u200c([\\p{L}\\p{M}]+)" + END,
+    "gu"
+  );
+  for (const match of inputText.matchAll(demonstrativePattern)) {
+    const joined = match[2] + "\u200c" + match[3];
+    if (FIXED_ZWNJ_WORDS.has(joined) || ["این‌که", "آن‌که", "این‌چه", "آن‌چه"].includes(joined)) continue;
+    const start = match.index + match[1].length;
+    const end = start + match[2].length + 1 + match[3].length;
+    const report = makeDiagnostic(inputText, start, end, match[2] + " " + match[3], SOURCE_P34_35);
+    if (report) diagnostics.push(report);
+  }
+
+  const vocativePattern = new RegExp(BOUNDARY + "ای\\u200c([\\p{L}\\p{M}]+)" + END, "gu");
+  for (const match of inputText.matchAll(vocativePattern)) {
+    const start = match.index + match[1].length;
+    const end = start + 2 + match[2].length;
+    const report = makeDiagnostic(inputText, start, end, "ای " + match[2], SOURCE_P34_35);
+    if (report) diagnostics.push(report);
+  }
+  return diagnostics;
+}
+
+function analyzeFixedCompounds(inputText) {
+  if (typeof inputText !== "string" || !inputText) return [];
+  const diagnostics = [
+    ...collectExactCorrections(inputText),
+    ...collectPrefixSpacingCorrections(inputText)
+  ];
+  const seen = new Set();
+  return diagnostics
+    .sort((a, b) => a.start - b.start || b.end - a.end)
+    .filter((item) => {
+      const key = `${item.start}:${item.end}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+const fixedCompoundsRule = Object.freeze({
+  id: "fa.compounds.explicit-examples",
+  category: "orthography",
+  defaultEnabled: true,
+  defaultSeverity: "error",
+  source: SOURCE_P34_35,
+  autoFixPolicy: "safe-only",
+  modes: Object.freeze(["typing", "review"]),
+  analyze: analyzeFixedCompounds
+});
+
+module.exports = {
+  fixedCompoundsRule,
+  analyzeFixedCompounds,
+  CORRECTIONS,
+  LEXICALIZED_ANY_WORDS,
+  FIXED_ZWNJ_WORDS
+};
