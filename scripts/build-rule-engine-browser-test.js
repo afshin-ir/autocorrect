@@ -5,7 +5,9 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const ENTRY = "core/experimental-engine.js";
-const OUTPUT = path.join(ROOT, "tests/firefox/fixtures/rule-engine.bundle.js");
+const requestedOutput = process.argv[2] || "tests/firefox/fixtures/rule-engine.bundle.js";
+const OUTPUT = path.resolve(ROOT, requestedOutput);
+if (!OUTPUT.startsWith(ROOT + path.sep)) throw new Error("Output must remain inside repository root.");
 const modules = new Map();
 
 function resolveDependency(fromFile, specifier) {
