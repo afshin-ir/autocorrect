@@ -404,3 +404,83 @@ test("pilot: guide-only examples keep alternative, spelling, explanation and gra
     assert.equal(validateSemanticAnnotation(annotation).valid, true, item.role);
   }
 });
+
+
+test("pilot: explanatory parenthetical text is distinct from a meaning or synonym", () => {
+  const cases = [
+    {
+      text: "آب‌سپهر",
+      rawText: "(= هیدروسفر)",
+      role: "meaning_or_synonym",
+      claim: "راهنمای صفحهٔ ۲۰ آب‌سپهر (= هیدروسفر) را نمونهٔ معنی یا مترادف معرفی می‌کند."
+    },
+    {
+      text: "-شان",
+      rawText: "(ضمیر متصل ملکی برای سوم شخص جمع)",
+      role: "explanation_or_example",
+      claim: "راهنمای صفحهٔ ۲۰ پس از -شان توضیحی دربارهٔ کارکرد دستوری/صرفی آن می‌آورد."
+    }
+  ];
+
+  const annotations = cases.map((item) => ({
+    segments: [{
+      segmentIndex: 0,
+      text: item.text,
+      role: "headword",
+      formStatus: "unknown",
+      evidenceIds: []
+    }],
+    relations: [],
+    parentheticalAnnotations: [{
+      groupId: "paren-1",
+      segmentIndex: 0,
+      rawText: item.rawText,
+      role: item.role,
+      targetSegmentIndices: [],
+      evidenceIds: ["guide-example"],
+      confidence: "high"
+    }],
+    evidence: [
+      evidence("guide-example", "source_notation_guide", item.claim, 20, "specific-example")
+    ]
+  }));
+
+  for (let index = 0; index < annotations.length; index += 1) {
+    const result = validateSemanticAnnotation(annotations[index]);
+    assert.equal(result.valid, true);
+    assert.equal(
+      annotations[index].parentheticalAnnotations[0].role,
+      cases[index].role
+    );
+  }
+
+  assert.notEqual(cases[0].role, cases[1].role);
+  assert.notEqual(cases[1].role, "spelling_variation");
+});
+
+test("pilot: an ambiguous explanatory-looking parenthesis remains unknown without entry evidence", () => {
+  const annotation = {
+    segments: [{
+      segmentIndex: 0,
+      text: "واژهٔ نمونه",
+      role: "headword",
+      formStatus: "unknown",
+      evidenceIds: []
+    }],
+    relations: [],
+    parentheticalAnnotations: [{
+      groupId: "paren-1",
+      segmentIndex: 0,
+      rawText: "(برای نمونه)",
+      role: "unknown",
+      targetSegmentIndices: [],
+      evidenceIds: [],
+      confidence: "unassessed"
+    }],
+    evidence: []
+  };
+
+  assert.equal(validateSemanticAnnotation(annotation).valid, true);
+  assert.equal(annotation.parentheticalAnnotations[0].role, "unknown");
+});
+
