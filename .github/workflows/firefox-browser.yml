@@ -49,7 +49,6 @@ jobs:
           mkdir -p dist
           zip -qr dist/dasturkhat-test.xpi \
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
-            book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
 
       - name: اجرای آزمون‌ها در Firefox واقعی

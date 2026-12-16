@@ -19,7 +19,7 @@ function formatComparative(stem, suffix) {
 const constantsStart = source.indexOf("  const halfSpaceSettings =");
 const constantsEnd = source.indexOf("  browser.runtime.sendMessage", constantsStart);
 const matcherStart = source.indexOf("  function findHalfSpaceMatch(text) {");
-const matcherEnd = source.indexOf("\n  function normalizePreferredKey", matcherStart);
+const matcherEnd = source.indexOf("\n  function findCorrection(text) {", matcherStart);
 
 assert.notEqual(constantsStart, -1, "half-space rule data must exist");
 assert.notEqual(constantsEnd, -1, "half-space rule data must have a clear boundary");

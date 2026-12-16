@@ -2,14 +2,6 @@
   let rules = [];
   let rulesReady = false;
   let halfSpaceSettingsReady = false;
-  let preferredWordsReady = false;
-  let preferredWordsEnabled = false;
-  let preferredWords = new Map();
-  let preferredWordMaxLength = 0;
-  let preferredWordSource = [];
-  let preferredWordOverrides = {};
-  let preferredWordDisabled = new Set();
-  let preferredSettingsReady = false;
   const halfSpaceSettings = { mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
   const halfSpaceExceptions = new Set(["تنها", "رها", "بها", "آها", "مها"]);
   const biPrefixWords = ["تردید", "توجّه", "توجه", "حاصل", "حساب", "حوصله", "جهت", "قرار"];
@@ -101,17 +93,7 @@
     })
     .catch(() => {});
 
-  browser.runtime.sendMessage({ type: "autocorrect:get-preferred-words" })
-    .then((data) => {
-      preferredWordSource = Array.isArray(data?.words) ? data.words : [];
-      rebuildPreferredWordIndex();
-    })
-    .catch(() => { preferredWordsReady = true; });
-
   browser.storage.local.get({
-    preferredWordsEnabled: false,
-    preferredWordOverrides: {},
-    preferredWordDisabled: [],
     halfSpaceMiEnabled: true,
     halfSpaceHaEnabled: true,
     halfSpaceSuffixEnabled: true,
@@ -121,15 +103,6 @@
     yayeNakerahEnabled: true,
     fixedCompoundsEnabled: true
   }).then((settings) => {
-    preferredWordsEnabled = settings.preferredWordsEnabled === true;
-    preferredWordOverrides = settings.preferredWordOverrides && typeof settings.preferredWordOverrides === "object"
-      ? settings.preferredWordOverrides
-      : {};
-    preferredWordDisabled = new Set(Array.isArray(settings.preferredWordDisabled)
-      ? settings.preferredWordDisabled.filter((word) => typeof word === "string")
-      : []);
-    preferredSettingsReady = true;
-    rebuildPreferredWordIndex();
     halfSpaceSettings.mi = settings.halfSpaceMiEnabled !== false;
     halfSpaceSettings.ha = settings.halfSpaceHaEnabled !== false;
     halfSpaceSettings.suffix = settings.halfSpaceSuffixEnabled !== false;
@@ -156,21 +129,6 @@
     if (changes.rules) {
       rules = normalizeRules(changes.rules.newValue);
       rulesReady = true;
-    }
-    if (changes.preferredWordsEnabled) {
-      preferredWordsEnabled = changes.preferredWordsEnabled.newValue === true;
-    }
-    if (changes.preferredWordOverrides) {
-      preferredWordOverrides = changes.preferredWordOverrides.newValue && typeof changes.preferredWordOverrides.newValue === "object"
-        ? changes.preferredWordOverrides.newValue
-        : {};
-      rebuildPreferredWordIndex();
-    }
-    if (changes.preferredWordDisabled) {
-      preferredWordDisabled = new Set(Array.isArray(changes.preferredWordDisabled.newValue)
-        ? changes.preferredWordDisabled.newValue.filter((word) => typeof word === "string")
-        : []);
-      rebuildPreferredWordIndex();
     }
     if (changes.halfSpaceMiEnabled) {
       halfSpaceSettings.mi = changes.halfSpaceMiEnabled.newValue !== false;
@@ -440,62 +398,6 @@
       }
     }
 
-    return null;
-  }
-
-  function normalizePreferredKey(value) {
-    return value.normalize("NFC")
-      .replace(/[\u064b-\u0652]/gu, "")
-      .replace(/[\s\u200c]+/gu, "");
-  }
-
-  function rebuildPreferredWordIndex() {
-    if (!preferredSettingsReady) return;
-    const candidates = new Map();
-    const ambiguous = new Set();
-    preferredWordMaxLength = 0;
-    for (const word of preferredWordSource) {
-      if (typeof word !== "string" || preferredWordDisabled.has(word)) continue;
-      const key = normalizePreferredKey(word);
-      if (!key) continue;
-      const replacement = typeof preferredWordOverrides[word] === "string" && preferredWordOverrides[word].trim()
-        ? preferredWordOverrides[word]
-        : word;
-      if (candidates.has(key) && candidates.get(key) !== replacement) ambiguous.add(key);
-      else candidates.set(key, replacement);
-      preferredWordMaxLength = Math.max(preferredWordMaxLength, word.length);
-    }
-    for (const key of ambiguous) candidates.delete(key);
-    preferredWords = candidates;
-    preferredWordsReady = true;
-  }
-
-  function isKnownJoinedBiVariant(text) {
-    const key = normalizePreferredKey(text);
-    return biPrefixWords.some((word) => key === normalizePreferredKey("بی" + word)) ||
-      ["بیچون و چرا", "بیچونوچرا", "بیچون‌وچرا"].some((form) => key === normalizePreferredKey(form));
-  }
-
-  function findPreferredWordMatch(text) {
-    if (!preferredWordsEnabled || !preferredWordsReady || !preferredWords.size) return null;
-    const tailLength = Math.max(preferredWordMaxLength * 2 + 2, 2);
-    const offset = Math.max(0, text.length - tailLength);
-    const tail = text.slice(offset);
-    for (let start = 0; start < tail.length; start++) {
-      if (start > 0 && /[\p{L}\p{M}\p{N}_\u200c]/u.test(tail[start - 1])) continue;
-      if (start === 0 && offset > 0 && /[\p{L}\p{M}\p{N}_\u200c]/u.test(text[offset - 1])) continue;
-      const typed = tail.slice(start);
-      if (!/^[\p{L}\p{M}\p{N}_\u200c ]+$/u.test(typed)) continue;
-      const key = normalizePreferredKey(typed);
-      const replacement = preferredWords.get(key);
-      const startsBiPrefix = replacement?.startsWith("بی‌");
-      const hasBiBoundary = typed.startsWith("بی ") || typed.startsWith("بی‌");
-      if (startsBiPrefix && !hasBiBoundary &&
-          !(halfSpaceSettings.bi && isKnownJoinedBiVariant(typed))) continue;
-      if (replacement && typed !== replacement) {
-        return { start: offset + start, end: text.length, replace: replacement };
-      }
-    }
     return null;
   }
 

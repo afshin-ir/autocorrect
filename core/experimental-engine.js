@@ -17,8 +17,6 @@ const { prefixHamRules } = require("./rules/prefix-ham.js");
 const { indefiniteYaAmbiguousRule } = require("./rules/indefinite-ya.js");
 const { copulaAttachmentRule } = require("./rules/copula-attachment.js");
 const { suffixGiyRule } = require("./rules/suffix-giy.js");
-const { preferredWordsRule } = require("./rules/preferred-words.js");
-const { createPreferredWordIndex } = require("./preferred-words.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
@@ -28,8 +26,7 @@ const experimentalRules = Object.freeze([
   ...prefixHamRules,
   copulaAttachmentRule,
   indefiniteYaAmbiguousRule,
-  suffixGiyRule,
-  preferredWordsRule
+  suffixGiyRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
@@ -53,6 +50,5 @@ module.exports = {
   applyFixes,
   mapLegacyRuleSettings,
   readReviewPreferences,
-  filterReviewDiagnostics,
-  createPreferredWordIndex
+  filterReviewDiagnostics
 };

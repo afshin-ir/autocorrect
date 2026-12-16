@@ -23,7 +23,6 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
     "fa.halfspace.prefix-ham",
     "fa.halfspace.prefix-ham-ambiguous"
   ]),
-  preferredWordsEnabled: Object.freeze(["fa.lexicon.preferred-words"])
 });
 
 /*
