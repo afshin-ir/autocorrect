@@ -183,6 +183,24 @@ test("offers review-only suggestions for the listed lexicalized پیش-/پس- co
   }
 });
 
+test("offers review-only suggestions for the explicit Arabic «ب» forms and به‌لیمو", () => {
+  const examples = [
+    ["بال عکس", "بالعکس"], ["برأی العین", "برأی‌العین"],
+    ["به ذاته", "بذاته"], ["به شخصه", "بشخصه"], ["به علاوه", "بعلاوه"],
+    ["به عینه", "بعینه"], ["به نفسه", "بنفسه"], ["ما بازاء", "مابازاء"],
+    ["به لیمو", "به‌لیمو"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+    assert.ok(byRule(result)[0].source.locator.includes("۳۹"), input);
+  }
+});
+
 test("corrects the listed compounds with «به» on printed page 39", () => {
   const input = "به خصوص، به سختی، به محض، به موجب و به جهت";
   const result = run(input);
