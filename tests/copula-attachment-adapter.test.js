@@ -63,6 +63,42 @@ test("handles possessive and object suffixes after known consonant-final words",
 });
 
 
+test("matches the Academy's explicit suffix-table forms for exceptional final vowels and hamzas", () => {
+  const input = [
+    "تو ام", "تو ایم", "مترو اید", "رهرو ای",
+    "دانشجو ای", "دانشجو ایم", "دانشجو اید", "دانشجو اند",
+    "رادیو ام", "رادیو ات", "رادیو اش", "رادیو مان", "رادیو تان", "رادیو شان",
+    "طوبی ام", "طوبی ایم", "طوبی اید", "طوبی اند", "طوبی ای",
+    "طوبی ات", "طوبی اش", "طوبی مان", "طوبی تان", "طوبی شان",
+    "خلأ ام", "خلأ ای", "خلأ ایم", "خلأ اید", "خلأ اند",
+    "خلأ مان", "خلأ تان", "خلأ شان",
+    "جزء ام", "جزء ای", "جزء ایم", "جزء اید",
+    "جزء ات", "جزء اش", "جزء مان", "جزء تان", "جزء شان"
+  ].join("؛ ");
+  const expected = [
+    "توام", "توایم", "مترواید", "رهروی",
+    "دانشجویی", "دانشجویم", "دانشجویید", "دانشجویند",
+    "رادیوام", "رادیوات", "رادیواش", "رادیومان", "رادیوتان", "رادیوشان",
+    "طوبایم", "طوباییم", "طوبایید", "طوبایند", "طوبایی",
+    "طوبایت", "طوبایش", "طوبایمان", "طوبایتان", "طوبایشان",
+    "خلأم", "خلأی", "خلأیم", "خلأید", "خلأند",
+    "خلأمان", "خلأتان", "خلأشان",
+    "جزئم", "جزئی", "جزئیم", "جزئید",
+    "جزئت", "جزئش", "جزئمان", "جزئتان", "جزئشان"
+  ].join("؛ ");
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), expected);
+  assert.equal(result.diagnostics.length, 39);
+  assert.ok(result.diagnostics.every((item) => item.autoFix?.policy === "safe-only"));
+});
+
+test("does not choose between the book's two accepted forms for توای or جزءاند", () => {
+  const input = "تو ای؛ جزء اند";
+  const result = run(input);
+  assert.equal(result.diagnostics.length, 0);
+  assert.equal(result.fixes.length, 0);
+});
+
 test("uses the licensed Hazm word list for common consonant-final stems", () => {
   assert.equal(knownWords.has("کتاب"), true);
   assert.equal(knownWords.has("برادر"), true);
