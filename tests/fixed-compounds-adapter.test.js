@@ -563,6 +563,14 @@ test("covers every explicit prefix example from printed pages 37–38", () => {
   }
 });
 
+test("writes «گیاه‌شناس» with a half-space as required by the verbal-stem compound rule", () => {
+  const input = "گیاه شناس، گیاهشناس";
+  const result = run(input);
+  assert.equal(byRule(result).length, 2);
+  assert.equal(applyFixes(input, result.fixes), "گیاه‌شناس، گیاه‌شناس");
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۶۱")));
+});
+
 test("covers the explicit «به» compounds from printed page 38 only", () => {
   const examples = [
     ["به خصوص", "به‌خصوص"], ["به سختی", "به‌سختی"],
