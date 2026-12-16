@@ -40,10 +40,10 @@ function twoFormAnnotation(left, right, relationType, entryPage, entryClaim, con
 
 test("pilot: slash records equal-preference spellings without assigning standard status", () => {
   const annotation = twoFormAnnotation(
-    "آب‌آلویی",
-    "آب‌آلوئی",
+    "آبایی",
+    "آبائی",
     "equal_preference_spelling_variants",
-    23,
+    24,
     "دو صورت در یک مدخل و یک سطر چاپی آمده‌اند.",
     "راهنمای منبع می‌گوید / میان دو ضبط املاییِ بی‌برتری ترجیحی قرار می‌گیرد."
   );
@@ -68,10 +68,10 @@ test("pilot: comma records first-form preference without declaring the second fo
 
 test("pilot: spaced hyphen records rule-based versus more frequent form", () => {
   const annotation = twoFormAnnotation(
-    "آب‌پوش",
-    "آبپوش",
+    "آب‌رسانی",
+    "آبرسانی",
     "rule_based_vs_more_frequent",
-    24,
+    26,
     "دو صورت در یک مدخل و یک سطر چاپی آمده‌اند.",
     "راهنمای منبع می‌گوید صورت نخست مطابق قاعده و صورت دوم پربسامدتر است."
   );
@@ -80,11 +80,11 @@ test("pilot: spaced hyphen records rule-based versus more frequent form", () => 
   assert.ok(annotation.segments.every((segment) => segment.formStatus === "unknown"));
 });
 
-test("pilot: parenthetical medial-letter notation is annotated separately from spelling status", () => {
+test("pilot: a guide-specific optional medial letter is not treated as an independent spelling form", () => {
   const annotation = {
     segments: [{
       segmentIndex: 0,
-      text: "آب‌آزما",
+      text: "الدرمبلدرم",
       role: "headword",
       formStatus: "unknown",
       evidenceIds: []
@@ -93,15 +93,14 @@ test("pilot: parenthetical medial-letter notation is annotated separately from s
     parentheticalAnnotations: [{
       groupId: "paren-1",
       segmentIndex: 0,
-      rawText: "(ی)",
+      rawText: "(و)",
       role: "omitted_medial_letter",
       targetSegmentIndices: [],
-      evidenceIds: ["entry", "convention"],
+      evidenceIds: ["guide-example"],
       confidence: "high"
     }],
     evidence: [
-      evidence("entry", "explicit_entry", "صورت آب‌آزما(ی) با حرف ی داخل پرانتز در مدخل ثبت شده است.", 23),
-      evidence("convention", "source_notation_guide", "راهنمای منبع کاربرد پرانتز برای حذف حرف میانجی را توضیح می‌دهد.", 20)
+      evidence("guide-example", "source_notation_guide", "راهنمای صفحهٔ ۲۰ نمونهٔ الدرم(و)بلدرم را برای نشان‌دادن حذف واو عطف می‌آورد.", 20, "specific-example")
     ]
   };
   const result = validateSemanticAnnotation(annotation);
