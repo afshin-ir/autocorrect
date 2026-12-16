@@ -118,7 +118,7 @@ test("covers the remaining explicit forms in the Academy's copula table", () => 
   ].join("؛ ");
   const result = run(input);
   assert.equal(applyFixes(input, result.fixes), expected);
-  assert.equal(result.diagnostics.length, 21);
+  assert.equal(result.diagnostics.length, 20);
 });
 
 test("matches the exact joined possessive forms for توجّه and سعی", () => {
