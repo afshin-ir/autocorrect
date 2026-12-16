@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
   LEGACY_RULE_SETTINGS,
+  BOOK_RULE_SETTINGS,
   UNMAPPED_LEGACY_SETTINGS,
   mapLegacyRuleSettings,
   readReviewPreferences,
@@ -17,7 +18,8 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     halfSpaceBiEnabled: false,
     halfSpaceComparativeEnabled: true,
     halfSpaceHamEnabled: false,
-    fixedCompoundsEnabled: true
+    fixedCompoundsEnabled: true,
+    bookPreferredSpellingsEnabled: false
   });
   assert.equal(mapped["fa.halfspace.mi"], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHaEnabled) assert.equal(mapped[id], true);
@@ -30,6 +32,8 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     "fa.compounds.pages67-68-explicit-forms",
     "fa.compounds.prepositions-conjunctions"
   ]) assert.equal(mapped[id], true);
+  assert.equal(mapped["fa.spellings.book-approved-general"], false);
+  assert.deepEqual(BOOK_RULE_SETTINGS.bookPreferredSpellingsEnabled, ["fa.spellings.book-approved-general"]);
 });
 
 test("ignores the retired preferredWordsEnabled setting", () => {
