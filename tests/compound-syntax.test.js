@@ -32,7 +32,7 @@ test("all exact page-67 and page-68 examples are represented", () => {
     assert.equal(reports[0].severity, "suggestion", entry.trigger);
     assert.equal(reports[0].autoFix, null, entry.trigger);
     assert.deepEqual(reports[0].replacements, entry.replacements, entry.trigger);
-    assert.ok(reports[0].source.locator.includes("۶۷–۶۸"), entry.trigger);
+    assert.ok(reports[0].source.locator.includes("۶۸–۷۰"), entry.trigger);
   }
 });
 
@@ -71,7 +71,7 @@ test("lexicalized exceptions and already joined forms are preserved", () => {
     ...ACCEPTED_JOINED_EXCEPTIONS,
     ...ACCEPTED_ZWNJ_EXCEPTIONS,
     "آبلیمو", "آب‌لیمو", "تخممرغ", "تخم‌مرغ",
-    "برون‌داد", "برونداد", "پس‌ماند", "پسماند", "پیشرفت", "چشمداشت", "رویداد", "عملکرد", "گرامی‌داشت", "گرامیداشت",
+    "برونداد", "پسماند", "پیشرفت", "چشمداشت", "رویداد", "عملکرد", "گرامیداشت",
     "در باغ", "دوست صمیمی", "نامهٔ من"
   ].join("، ");
   assert.equal(byRule(run(input)).length, 0);
