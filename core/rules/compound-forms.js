@@ -22,36 +22,35 @@ const REQUIRED_ZWNJ = Object.freeze([
 const CANONICAL_SHORT_FORMS = Object.freeze(["دانشجو", "رهبر", "کامران", "نامزد"]);
 
 const ALTERNATIVE_FORMS = Object.freeze([
-  // Printed page 68, clause 12: proper-name compounds.
-  { trigger: "تهران گردی", replacements: ["تهران‌گردی", "تهرانگردی"] },
-  { trigger: "حافظ پژوهی", replacements: ["حافظ‌پژوهی", "حافظپژوهی"] },
-  { trigger: "سعدی صفت", replacements: ["سعدی‌صفت", "سعدیصفت"] },
-  { trigger: "عیسی دم", replacements: ["عیسی‌دم", "عیسیدم"] },
+  // Printed page 68, clause 12: proper-name compounds, in the exact book forms.
+  { trigger: "تهران گردی", replacements: ["تهران‌گردی"] },
+  { trigger: "حافظ پژوهی", replacements: ["حافظ‌پژوهی"] },
+  { trigger: "سعدی صفت", replacements: ["سعدی‌صفت"] },
+  { trigger: "عیسی دم", replacements: ["عیسی‌دم"] },
 
   // Printed page 68, clause 13: exact compound-adjective examples.
-  { trigger: "اجل رسیده", replacements: ["اجل‌رسیده", "اجلرسیده"] },
-  { trigger: "اخلال کننده", replacements: ["اخلال‌کننده", "اخلالکننده"] },
-  { trigger: "ازدحام خبر", replacements: ["ازدحام‌خبر", "ازدحامخبر"] },
-  { trigger: "از ما بهتران", replacements: ["ازمابهتران", "ازما‌بهتران"] },
-  { trigger: "از خدا بی خبر", replacements: ["ازخدابی‌خبر", "ازخدابیخبر"] },
-  { trigger: "بادمجان دورقاب چین", replacements: ["بادمجان\u200cدورقاب\u200cچین", "بادمجان"+"دورقاب"+"چین"] },
-  { trigger: "پاک دامن", replacements: ["پاک‌دامن", "پاکدامن"] },
-  { trigger: "پاک رأی", replacements: ["پاک‌رأی", "پاکرأی"] },
-  { trigger: "پر رفت و آمد", replacements: ["پررفت‌وآمد", "پر‌رفت‌وآمد"] },
-  { trigger: "پر فروش", replacements: ["پرفروش", "پر‌فروش"] },
-  { trigger: "تمام وقت", replacements: ["تمام‌وقت", "تماموقت"] },
-  { trigger: "حق شناس", replacements: ["حق‌شناس", "حقشناس"] },
-  { trigger: "حقیقت جو", replacements: ["حقیقت‌جو", "حقیقتجو"] },
-  { trigger: "خوش برخورد", replacements: ["خوش‌برخورد", "خوشبرخورد"] },
-  { trigger: "درس خوان", replacements: ["درس‌خوان", "درسخوان"] },
-  { trigger: "زمین خوار", replacements: ["زمین‌خوار", "زمینخوار"] },
-  { trigger: "سیه چشم", replacements: ["سیه‌چشم", "سیهچشم"] },
-  { trigger: "شاه نشین", replacements: ["شاه‌نشین", "شاهنشین"] },
-  { trigger: "عافیت طلب", replacements: ["عافیت‌طلب", "عافیتطلب"] },
-  { trigger: "مصلحت بین", replacements: ["مصلحت‌بین", "مصلحتبین"] },
-  { trigger: "نمک پرورده", replacements: ["نمک‌پرورده", "نمکپرورده"] },
-  { trigger: "نیک بخت", replacements: ["نیک‌بخت", "نیکبخت"] },
-  { trigger: "یاری دهنده", replacements: ["یاری‌دهنده", "یاریدهنده"] }
+  { trigger: "اجل رسیده", replacements: ["اجل‌رسیده"] },
+  { trigger: "اخلال کننده", replacements: ["اخلال‌کننده"] },
+  { trigger: "از خدا بی خبر", replacements: ["ازخدابی‌خبر"] },
+  { trigger: "از ما بهتران", replacements: ["ازمابهتران"] },
+  { trigger: "بادمجان دورقاب چین", replacements: ["بادمجان‌دورقاب‌چین"] },
+  { trigger: "پاک دامن", replacements: ["پاک‌دامن"] },
+  { trigger: "پاک رأی", replacements: ["پاک‌رأی"] },
+  { trigger: "پر رفت و آمد", replacements: ["پررفت‌وآمد"] },
+  { trigger: "پر فروش", replacements: ["پرفروش"] },
+  { trigger: "تمام وقت", replacements: ["تمام‌وقت"] },
+  { trigger: "حق شناس", replacements: ["حق‌شناس"] },
+  { trigger: "حقیقت جو", replacements: ["حقیقت‌جو"] },
+  { trigger: "خوش برخورد", replacements: ["خوش‌برخورد"] },
+  { trigger: "درس خوان", replacements: ["درس‌خوان"] },
+  { trigger: "زمین خوار", replacements: ["زمین‌خوار"] },
+  { trigger: "سیه چشم", replacements: ["سیه‌چشم"] },
+  { trigger: "شاه نشین", replacements: ["شاه‌نشین"] },
+  { trigger: "عافیت طلب", replacements: ["عافیت‌طلب"] },
+  { trigger: "مصلحت بین", replacements: ["مصلحت‌بین"] },
+  { trigger: "نمک پرورده", replacements: ["نمک‌پرورده"] },
+  { trigger: "نیک بخت", replacements: ["نیک‌بخت"] },
+  { trigger: "یاری دهنده", replacements: ["یاری‌دهنده"] }
 ].map((entry) => Object.freeze({
   trigger: entry.trigger,
   replacements: Object.freeze(entry.replacements)
@@ -103,7 +102,7 @@ function analyzeCompoundForms(inputText) {
       const end = start + entry.trigger.length;
       const report = makeReport(inputText, start, end, [...entry.replacements], {
         autoFix: false,
-        message: "طبق بندهای ۱۲ و ۱۳ صفحهٔ ۶۸، نیم‌فاصله یا پیوسته‌نویسی مجاز است؛ یکی از صورت‌های معیار را انتخاب کنید."
+        message: "طبق نمونهٔ صریح بندهای ۱۲ و ۱۳ صفحهٔ ۶۸، این ترکیب به این صورت نوشته می‌شود؛ انتخاب نهایی با شماست."
       });
       if (report) diagnostics.push(report);
     }
