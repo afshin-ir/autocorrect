@@ -70,6 +70,7 @@ test("lexicalized exceptions and already joined forms are preserved", () => {
   const input = [
     ...ACCEPTED_JOINED_EXCEPTIONS,
     ...ACCEPTED_ZWNJ_EXCEPTIONS,
+    "یاری‌دهنده", "یاریدهنده",
     "آبلیمو", "آب‌لیمو", "تخممرغ", "تخم‌مرغ",
     "برونداد", "پسماند", "پیشرفت", "چشمداشت", "رویداد", "عملکرد", "گرامیداشت",
     "در باغ", "دوست صمیمی", "نامهٔ من"
