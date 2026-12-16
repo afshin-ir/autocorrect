@@ -510,8 +510,6 @@
         replace: exactMatch.rule.replace
       };
     }
-    const preferredMatch = findPreferredWordMatch(text);
-    if (preferredMatch) return preferredMatch;
     return findHalfSpaceMatch(text);
   }
 
