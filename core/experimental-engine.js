@@ -21,6 +21,7 @@ const { fixedCompoundsRule } = require("./rules/fixed-compounds.js");
 const { numberWritingRule } = require("./rules/number-writing.js");
 const { compoundFormsRule } = require("./rules/compound-forms.js");
 const { compoundSyntaxRule } = require("./rules/compound-syntax.js");
+const { compoundConnectivesRule } = require("./rules/compound-connectives.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
@@ -34,7 +35,8 @@ const experimentalRules = Object.freeze([
   fixedCompoundsRule,
   numberWritingRule,
   compoundFormsRule,
-  compoundSyntaxRule
+  compoundSyntaxRule,
+  compoundConnectivesRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
