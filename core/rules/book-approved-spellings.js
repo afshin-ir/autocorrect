@@ -26,13 +26,15 @@ for (const entry of bookSpellings.general) {
   generalFrequency.set(key, (generalFrequency.get(key) || 0) + 1);
 }
 const properNameKeys = new Set(bookSpellings.proper_names.map(formsKey));
+const properNameForms = new Set(bookSpellings.proper_names.flatMap((entry) => entry.forms));
 
 const candidateEntries = Object.freeze(bookSpellings.general
   .filter((entry) =>
     entry.preferred.length === 1 &&
     !entry.note &&
     generalFrequency.get(formsKey(entry)) === 1 &&
-    !properNameKeys.has(formsKey(entry))
+    !properNameKeys.has(formsKey(entry)) &&
+    entry.forms.every((form) => !properNameForms.has(form))
   )
   .map((entry) => Object.freeze({
     forms: Object.freeze([...entry.forms]),
