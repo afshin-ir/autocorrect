@@ -9,17 +9,17 @@ const SOURCE = Object.freeze({
 
 function normalizeCultureKey(value) {
   return value.normalize("NFC")
-    .replace(/[\\u064b-\\u0652]/gu, "")
-    .replace(/[\\s\\u200c]+/gu, "");
+    .replace(/[\u064b-\u0652]/gu, "")
+    .replace(/[\s\u200c]+/gu, "");
 }
 
 const BASE_WORDS = Object.freeze(cultureData.words.filter((word) =>
   typeof word === "string" && word.length > 0
 ));
 const MAX_WORD_LENGTH = BASE_WORDS.reduce((max, word) => Math.max(max, word.length), 0);
-const BOUNDARY_BEFORE = /[\\p{L}\\p{M}\\p{N}_\\u200c]/u;
-const ALLOWED = /[\\p{L}\\p{M}\\p{N}_\\u200c ]/u;
-const WORD_TOKEN = /[\\p{L}\\p{M}\\p{N}_\\u200c]+/gu;
+const BOUNDARY_BEFORE = /[\p{L}\p{M}\p{N}_\u200c]/u;
+const ALLOWED = /[\p{L}\p{M}\p{N}_\u200c ]/u;
+const WORD_TOKEN = /[\p{L}\p{M}\p{N}_\u200c]+/gu;
 const indexCache = new WeakMap();
 const EMPTY_SETTINGS = Object.freeze({});
 
@@ -70,7 +70,7 @@ function analyzeCultureSpellings(inputText, context = {}) {
     for (let j = i; j < tokens.length && j < i + maxTokens; j++) {
       if (j > i) {
         const separator = inputText.slice(tokens[j - 1].end, tokens[j].start);
-        if (!/^[\\s\\u200c]*$/u.test(separator)) break;
+        if (!/^[\s\u200c]*$/u.test(separator)) break;
         combined += separator + tokens[j].text;
       }
       const replacement = index.get(normalizeCultureKey(combined));
