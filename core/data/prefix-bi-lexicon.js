@@ -5,18 +5,11 @@ const { createLexicon } = require("../lexicon.js");
 const sources = Object.freeze([
   {
     id: "academy-orthography-1401",
-    title: "دستور خط فارسی (ویرایش جدید)",
+    title: "دستور خط فارسی (ویراست جدید)",
     license: "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
     url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
     version: "۱۴۰۱",
     attribution: "فرهنگستان زبان و ادب فارسی"
-  },
-  {
-    id: "legacy-project-rule",
-    title: "رفتار پیشین افزونهٔ دستورخط",
-    license: "Original project rule data",
-    url: null,
-    attribution: "قواعد و استثناهای ثبت‌شده در content.js؛ برای ردیابی سازگاری"
   }
 ]);
 
@@ -34,8 +27,8 @@ const entries = Object.freeze([
     features: { biPreposition: true, biPrepositionReason: "explicit-prepositional-example" }
   },
   {
-    form: "قرار", sourceId: "legacy-project-rule",
-    features: { biPrefix: true, biPrefixReason: "legacy-compatibility" }
+    form: "قرار", sourceId: "academy-orthography-1401",
+    features: { biPrefix: true, biPrefixReason: "explicit-example" }
   }
 ]);
 
