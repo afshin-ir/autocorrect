@@ -13,7 +13,7 @@ const miHalfSpaceRule = Object.freeze({
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "error",
-  source: null,
+  source: SOURCE,
   autoFixPolicy: "safe-only",
   modes: Object.freeze(["typing", "review"]),
   analyze(inputText) {
