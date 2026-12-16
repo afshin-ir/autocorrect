@@ -365,12 +365,13 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 20)
+        self.assertEqual(len(result["ruleIds"]), 21)
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page68-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.pages69-70-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
         self.assertIn("fa.spellings.book-approved-general", result["ruleIds"])
+        self.assertIn("fa.spellings.culture-dictionary", result["ruleIds"])
         number_result = self._experimental_engine_result("بیست‌وسوم")
         self.assertEqual(number_result["fixed"], "بیست و سوم")
         self.assertTrue(any(
@@ -390,6 +391,31 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))
         self.assertIn("tihu-persian-pronunciation-dictionary", source_ids)
+
+    def test_culture_dictionary_is_optional_and_suggestion_only_in_real_firefox(self):
+        result = self.driver.execute_script("""
+            const api = window.DasturkhatRuleEngine;
+            const input = "آب صاف کن";
+            const defaultResult = api.analyze(input, { mode: "review" });
+            const enabled = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({ preferredWordsEnabled: true }),
+              context: { cultureSpellings: { overrides: {}, disabled: [] } }
+            });
+            return {
+              defaultMatches: defaultResult.diagnostics.filter((item) =>
+                item.ruleId === "fa.spellings.culture-dictionary"
+              ),
+              enabledMatches: enabled.diagnostics.filter((item) =>
+                item.ruleId === "fa.spellings.culture-dictionary"
+              )
+            };
+        """)
+        self.assertEqual(result["defaultMatches"], [])
+        self.assertEqual(len(result["enabledMatches"]), 1)
+        self.assertEqual(result["enabledMatches"][0]["replacements"], ["آب‌صاف‌کُن"])
+        self.assertIsNone(result["enabledMatches"][0]["autoFix"])
+        self.assertEqual(result["enabledMatches"][0]["severity"], "suggestion")
 
     def test_book_approved_spelling_is_highlighted_as_review_suggestion(self):
         editor = self.driver.find_element(By.ID, "editable")
