@@ -102,20 +102,20 @@ test("covers the remaining explicit forms in the Academy's copula table", () => 
   const input = [
     "تو اند",
     "رهرو ام", "رهرو یم", "رهرو ید", "رهرو اند",
-    "دانا ام", "دانا ایم", "دانا اید", "دانا اند",
+    "دانا ام", "دانا ای", "دانا ایم", "دانا اید", "دانا اند",
     "تیزپی ام", "تیزپی ای",
     "ایرانی ام", "ایرانی ای", "ایرانی ایم", "ایرانی اید", "ایرانی اند"
   ].join("؛ ");
   const expected = [
     "تواند",
     "رهروم", "رهرویم", "رهروید", "رهروند",
-    "دانایم", "داناییم", "دانایید", "دانایند",
+    "دانایم", "دانایی", "داناییم", "دانایید", "دانایند",
     "تیزپی‌ام", "تیزپی‌ای",
     "ایرانی‌ام", "ایرانی‌ای", "ایرانی‌ایم", "ایرانی‌اید", "ایرانی‌اند"
   ].join("؛ ");
   const result = run(input);
   assert.equal(applyFixes(input, result.fixes), expected);
-  assert.equal(result.diagnostics.length, 16);
+  assert.equal(result.diagnostics.length, 17);
 });
 
 test("does not choose between the book's two accepted forms for توای or جزءاند", () => {
