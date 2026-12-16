@@ -17,6 +17,9 @@ const reviewShowWarningsInput = $("review-show-warnings");
 const cultureToggle = $("culture-toggle");
 const cultureSearchInput = $("culture-search");
 const cultureResultsElement = $("culture-results");
+const cultureCustomInput = $("culture-custom-form");
+const cultureCustomType = $("culture-custom-type");
+const cultureCustomEntriesElement = $("culture-custom-entries");
 const rulesToggle = $("rules-toggle");
 const rulesContent = $("rules-content");
 const ruleInputs = [halfSpaceMiInput, halfSpaceHaInput, halfSpaceSuffixInput, halfSpaceBiInput, halfSpaceComparativeInput, halfSpaceHamInput, halfSpaceYaInput, halfSpaceFixedInput, preferredWordsInput];
@@ -36,6 +39,7 @@ let cultureKeyByWord = new Map();
 let cultureAmbiguous = new Set();
 let cultureOverrides = {};
 let cultureDisabled = new Set();
+let cultureCustomEntries = [];
 let editingCultureWord = null;
 
 async function loadDefaultRules() {
@@ -78,6 +82,7 @@ async function loadCultureSettings() {
   const settings = await browser.storage.local.get({
     preferredWordOverrides: {},
     preferredWordDisabled: [],
+    preferredWordCustomEntries: [],
     culturePanelExpanded: false
   });
   cultureOverrides = settings.preferredWordOverrides && typeof settings.preferredWordOverrides === "object"
@@ -86,9 +91,24 @@ async function loadCultureSettings() {
   cultureDisabled = new Set(Array.isArray(settings.preferredWordDisabled)
     ? settings.preferredWordDisabled.filter((word) => cultureWordSet.has(word))
     : []);
+  cultureCustomEntries = normalizeCustomCultureEntries(settings.preferredWordCustomEntries);
   rebuildCultureAmbiguity();
   setCulturePanelExpanded(settings.culturePanelExpanded === true);
   renderCultureManager();
+}
+
+function normalizeCustomCultureEntries(value) {
+  if (!Array.isArray(value)) return [];
+  const byKey = new Map();
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
+        typeof entry.form !== "string" || !["preferred", "accepted"].includes(entry.type)) continue;
+    const form = entry.form.normalize("NFC").trim();
+    if (!form || form.length > 128 || /[\\u0000-\\u001f\\u007f]/u.test(form)) continue;
+    const key = normalizeCultureKey(form);
+    if (key) byKey.set(key, { form, type: entry.type });
+  }
+  return [...byKey.values()];
 }
 
 function rebuildCultureAmbiguity() {
@@ -121,7 +141,7 @@ function setCulturePanelExpanded(expanded) {
 }
 
 function updateCultureSummary() {
-  $("culture-summary").textContent = `${Object.keys(cultureOverrides).length.toLocaleString("fa-IR")} ویرایش · ${cultureDisabled.size.toLocaleString("fa-IR")} خاموش`;
+  $("culture-summary").textContent = `${Object.keys(cultureOverrides).length.toLocaleString("fa-IR")} ویرایش · ${cultureDisabled.size.toLocaleString("fa-IR")} خاموش · ${cultureCustomEntries.length.toLocaleString("fa-IR")} شخصی`;
 }
 
 function setCultureStatus(message, error = false) {
@@ -130,12 +150,45 @@ function setCultureStatus(message, error = false) {
   status.classList.toggle("error", error);
 }
 
+function renderCustomCultureEntries(query) {
+  cultureCustomEntriesElement.replaceChildren();
+  const foldedQuery = query.toLocaleLowerCase("fa");
+  const normalizedQuery = normalizeCultureKey(query);
+  const visible = cultureCustomEntries.filter((entry) => !query ||
+    entry.form.toLocaleLowerCase("fa").includes(foldedQuery) ||
+    normalizeCultureKey(entry.form).includes(normalizedQuery)
+  );
+  for (const entry of visible) {
+    const row = document.createElement("div");
+    row.className = "culture-row";
+    const copy = document.createElement("div");
+    copy.className = "culture-word-copy";
+    const term = document.createElement("strong");
+    term.textContent = entry.form;
+    const detail = document.createElement("small");
+    detail.textContent = entry.type === "preferred" ? "صورت مرجّح شخصی" : "صورت پذیرفته‌شدهٔ شخصی";
+    copy.append(term, detail);
+    const actions = document.createElement("div");
+    actions.className = "culture-actions";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "culture-action disable";
+    remove.textContent = "حذف";
+    remove.addEventListener("click", () => removeCustomCultureEntry(entry));
+    actions.append(remove);
+    row.append(copy, actions);
+    cultureCustomEntriesElement.append(row);
+  }
+  $("culture-custom-empty").hidden = visible.length !== 0;
+}
+
 function renderCultureManager() {
   updateCultureSummary();
   cultureResultsElement.replaceChildren();
   const query = cultureSearchInput.value.trim();
   const empty = $("culture-empty");
   const summary = $("culture-results-summary");
+  renderCustomCultureEntries(query);
   if (!query) {
     summary.textContent = "برای دیدن مدخل‌ها، بخشی از واژه را جست‌وجو کن.";
     empty.hidden = true;
@@ -245,6 +298,42 @@ function renderCultureManager() {
     actions.append(edit, toggle);
     row.append(copy, actions);
     cultureResultsElement.append(row);
+  }
+}
+
+async function saveCustomCultureEntry() {
+  const form = cultureCustomInput.value.normalize("NFC").trim();
+  const type = cultureCustomType.value;
+  if (!form) return setCultureStatus("صورت شخصی نمی‌تواند خالی باشد.", true);
+  if (form.length > 128 || /[\\u0000-\\u001f\\u007f]/u.test(form)) {
+    return setCultureStatus("صورت شخصی باید کوتاه‌تر از ۱۲۸ نویسه و بدون نویسهٔ کنترلی باشد.", true);
+  }
+  if (!["preferred", "accepted"].includes(type)) return setCultureStatus("نوع مدخل معتبر نیست.", true);
+  const key = normalizeCultureKey(form);
+  if (!key) return setCultureStatus("صورت واردشده معتبر نیست.", true);
+  cultureCustomEntries = [
+    ...cultureCustomEntries.filter((entry) => normalizeCultureKey(entry.form) !== key),
+    { form, type }
+  ];
+  try {
+    await browser.storage.local.set({ preferredWordCustomEntries: cultureCustomEntries });
+    cultureCustomInput.value = "";
+    renderCultureManager();
+    setCultureStatus(type === "preferred" ? "صورت مرجّح شخصی افزوده شد." : "صورت پذیرفته‌شده افزوده شد.");
+  } catch {
+    setCultureStatus("ذخیرهٔ مدخل شخصی ناموفق بود.", true);
+  }
+}
+
+async function removeCustomCultureEntry(entry) {
+  const key = normalizeCultureKey(entry.form);
+  cultureCustomEntries = cultureCustomEntries.filter((item) => normalizeCultureKey(item.form) !== key);
+  try {
+    await browser.storage.local.set({ preferredWordCustomEntries: cultureCustomEntries });
+    renderCultureManager();
+    setCultureStatus("مدخل شخصی حذف شد.");
+  } catch {
+    setCultureStatus("حذف مدخل شخصی ناموفق بود.", true);
   }
 }
 
@@ -572,6 +661,10 @@ cultureToggle.addEventListener("click", async () => {
   }
 });
 cultureSearchInput.addEventListener("input", renderCultureManager);
+$("culture-custom-add").addEventListener("click", saveCustomCultureEntry);
+cultureCustomInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") saveCustomCultureEntry();
+});
 
 function beginEdit(rule) {
   hideSuggestions();
@@ -693,9 +786,13 @@ $("import-file").addEventListener("change", async (event) => {
       if (Array.isArray(data.preferredWordDisabled)) {
         cultureDisabled = new Set([...cultureDisabled, ...data.preferredWordDisabled.filter((word) => cultureWordSet.has(word))]);
       }
+      if (Array.isArray(data.preferredWordCustomEntries)) {
+        cultureCustomEntries = normalizeCustomCultureEntries(data.preferredWordCustomEntries);
+      }
       await browser.storage.local.set({
         preferredWordOverrides: cultureOverrides,
-        preferredWordDisabled: [...cultureDisabled]
+        preferredWordDisabled: [...cultureDisabled],
+        preferredWordCustomEntries: cultureCustomEntries
       });
       rebuildCultureAmbiguity();
       renderCultureManager();
@@ -713,12 +810,13 @@ $("export").addEventListener("click", async () => {
   try {
     const state = await browser.runtime.sendMessage({ type: "autocorrect:get-rule-state" });
     const data = {
-      version: 3,
+      version: 4,
       added: state.added,
       removed: state.removed,
       disabled: state.disabled,
       preferredWordOverrides: cultureOverrides,
-      preferredWordDisabled: [...cultureDisabled]
+      preferredWordDisabled: [...cultureDisabled],
+      preferredWordCustomEntries: cultureCustomEntries
     };
     const now = new Date();
     const date = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
