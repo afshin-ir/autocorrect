@@ -279,6 +279,48 @@ test("covers explicit present-stem and repeated-compound examples on pages 61–
   }
 });
 
+test("offers review-only suggestions for the page-61 suffix examples", () => {
+  const examples = [
+    ["پانزده گانه", "پانزده‌گانه"], ["پنج گانه", "پنج‌گانه"],
+    ["ده گانه", "ده‌گانه"], ["سی ام", "سی‌ام"],
+    ["سی امی", "سی‌امی"], ["سی امین", "سی‌امین"],
+    ["دروازه بان", "دروازه‌بان"], ["دیوانه وار", "دیوانه‌وار"],
+    ["زباله دان", "زباله‌دان"], ["علاقه مند", "علاقه‌مند"],
+    ["الله زار", "الله‌زار"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+});
+
+test("offers review-only suggestions for page-62 lexicalized exceptions", () => {
+  const examples = [
+    ["بزرگ‌وار", "بزرگوار"], ["سوگ‌وار", "سوگوار"],
+    ["عیال‌وار", "عیالوار"], ["ماه‌وار", "ماهوار"],
+    ["پری‌وش", "پریوش"], ["آب‌شار", "آبشار"], ["الف‌با", "الفبا"],
+    ["دست‌آس", "دستاس"], ["پس آب", "پساب"], ["خوش آب", "خوشاب"],
+    ["شب نم", "شبنم"], ["کوه پایه", "کوهپایه"],
+    ["اخم آلو", "اخمالو"], ["خواب آلو", "خوابالو"],
+    ["نما وا", "نماوا"], ["نما هنگ", "نماهنگ"],
+    ["بی فام", "بی‌فام"], ["تک فام", "تک‌فام"], ["فام تن", "فام‌تن"],
+    ["حوال‌جات", "حوالجات"], ["سبزی‌جات", "سبزیجات"],
+    ["قبال‌جات", "قبالجات"], ["کارخان‌جات", "کارخانجات"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+});
+
 test("offers review-only suggestions for the page-64–65 linker and repetition examples", () => {
   const examples = [
     ["پول مول", "پول‌مول"], ["پول و پله", "پول‌وپله"],
