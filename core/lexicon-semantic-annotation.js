@@ -216,9 +216,12 @@ function validateSemanticAnnotation(annotation) {
     );
     if (item.role !== "unknown" && refs.length &&
       !evidenceFor(refs, (evidenceItem) =>
-        evidenceItem.kind === "explicit_entry" || evidenceItem.kind === "editorial_review"
+        evidenceItem.kind === "explicit_entry" ||
+        evidenceItem.kind === "editorial_review" ||
+        (evidenceItem.kind === "source_notation_guide" &&
+          evidenceItem.scope === "specific-example")
       )) {
-      add(`${path}.evidenceIds`, "a classified parenthetical role requires direct entry-level or editorial evidence identifying this group's function");
+      add(`${path}.evidenceIds`, "a classified parenthetical role requires direct entry-level/editorial evidence, or a source-guide example explicitly identifying this exact function");
     }
     if (item.confidence && !CONFIDENCE_LEVELS.has(item.confidence)) {
       add(`${path}.confidence`, "is not a supported confidence level");
