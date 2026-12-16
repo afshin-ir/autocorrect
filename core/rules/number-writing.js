@@ -14,7 +14,7 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
 }
 const ENTRIES = Object.freeze([
-  // Printed page 65: number compounds. Keep these suggestions context-sensitive.
+  // Printed page 67: number compounds. Keep these suggestions context-sensitive.
   { parts: ["۴۷", "سالگی"], separators: [""], kind: "compound", autoFix: false },
   { parts: ["پنج", "تن"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["پنج", "لایه"], separators: ["‌"], kind: "compound", autoFix: false },
@@ -27,7 +27,7 @@ const ENTRIES = Object.freeze([
   { parts: ["ده", "پانزده"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["ده", "چرخ"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هفت", "فلک"], separators: ["‌"], kind: "compound", autoFix: false },
-  // Printed page 65: mathematical numbers without waw.
+  // Printed page 67: mathematical numbers without waw.
   { parts: ["یک", "صد"], separators: ["‌"], accepted: ["یکصد"], kind: "cardinal", autoFix: true },
   { parts: ["چهار", "صد"], separators: [""], kind: "cardinal", autoFix: true },
   { parts: ["شش", "صد"], separators: ["‌"], accepted: ["ششصد"], kind: "cardinal", autoFix: true },
@@ -37,17 +37,17 @@ const ENTRIES = Object.freeze([
   { parts: ["یازده", "هزار"], separators: ["‌"], kind: "cardinal", autoFix: true },
   { parts: ["یک", "میلیون"], separators: ["‌"], kind: "cardinal", autoFix: true },
   { parts: ["صد", "میلیارد"], separators: [""], kind: "cardinal", autoFix: true },
-  // Printed page 65: mathematical numbers with waw.
+  // Printed page 67: mathematical numbers with waw.
   { parts: ["بیست", "و", "یک"], separators: [" ", " "], kind: "waw-cardinal", autoFix: true },
   { parts: ["نود", "و", "پنج"], separators: [" ", " "], kind: "waw-cardinal", autoFix: true },
   { parts: ["یک‌صد", "و", "پنجاه", "و", "نه"], separators: [" ", " ", " ", " "], kind: "waw-cardinal", autoFix: true },
   { parts: ["هزار", "و", "دویست", "و", "شصت", "و", "سه"], separators: [" ", " ", " ", " ", " ", " "], kind: "waw-cardinal", autoFix: true },
-  // Printed page 66: ordinal numbers.
+  // Printed page 68: ordinal numbers.
   { parts: ["بیست", "و", "سوم"], separators: [" ", " "], kind: "ordinal", autoFix: true },
   { parts: ["سی", "و", "یکمین"], separators: [" ", " "], kind: "ordinal", autoFix: true },
   { parts: ["یک", "صد", "و", "چهل", "و", "چهارم"], separators: ["‌", " ", " ", " ", " "], kind: "ordinal", autoFix: true },
   { parts: ["دوهزار", "و", "شش‌صدمین"], separators: [" ", " "], kind: "ordinal", autoFix: true },
-  // Printed page 66: fractional numbers.
+  // Printed page 68: fractional numbers.
   { parts: ["یک", "چهارم"], separators: ["‌"], kind: "fraction", autoFix: true },
   { parts: ["دو", "پنجم"], separators: [""], kind: "fraction", autoFix: true },
   { parts: ["چهار", "ششم"], separators: [""], kind: "fraction", autoFix: true },
