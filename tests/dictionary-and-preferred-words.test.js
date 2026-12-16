@@ -40,6 +40,14 @@ test("does not auto-rewrite spellings explicitly accepted by the second edition"
   }
 });
 
+test("preserves the silent waw and treats the short-yeh mark as distinct from hamza", () => {
+  const byTrigger = new Map(dictionary.rules.map((item) => [item.trigger, item.replace]));
+  assert.equal(byTrigger.get("هٔ"), "ۀ");
+  for (const word of ["خوان", "خواهر", "خویش"]) {
+    assert.equal(byTrigger.has(word), false, word);
+  }
+});
+
 test("retired orthographic and second-edition word lists are not shipped", () => {
   assert.equal(existsSync(join(root, "preferred-words.json")), false);
   assert.equal(existsSync(join(root, "book-variants.json")), false);
