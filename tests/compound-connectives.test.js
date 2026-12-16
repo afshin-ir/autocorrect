@@ -24,7 +24,7 @@ function byRule(result) {
 }
 
 test("contains only explicit examples from printed pages 71–73", () => {
-  assert.equal(ENTRIES.length, 53);
+  assert.equal(ENTRIES.length, 52);
   assert.ok(ENTRIES.every((entry) => entry.tokens.length >= 2));
 });
 
@@ -47,13 +47,17 @@ test("preserves full spaces in the explicitly listed three-part prepositions", (
 });
 
 test("corrects the exact «که» conjunction examples on printed page 72", () => {
-  const input = "آنجا که؛ آن گاه که؛ از آنجا که؛ از آن که؛ از این که؛ از بهر آن که؛ با آن که؛ با این که؛ بی آن که؛ چنان که؛ چون که؛ در حالی که؛ در صورتی که؛ زیرا که؛ همین که";
+  const input = "آنجا که؛ آن گاه که؛ از آنجا که؛ از آن که؛ از این که؛ از بهر آن که؛ با آن که؛ با این که؛ بی آن که؛ چنان که؛ چون که؛ در حالی که؛ در صورتی که؛ زیرا که";
   const result = run(input);
-  assert.equal(byRule(result).length, 15);
+  assert.equal(byRule(result).length, 14);
   assert.equal(
     applyFixes(input, result.fixes),
-    "آنجاکه؛ آن‌گاه‌که؛ ازآنجاکه؛ ازآنکه؛ ازاینکه؛ ازبهرآنکه؛ باآنکه؛ بااینکه؛ بی‌آنکه؛ چنان‌که؛ چون‌که؛ درحالی‌که؛ درصورتی‌که؛ زیراکه؛ همین‌که"
+    "آنجاکه؛ آن‌گاه‌که؛ ازآنجاکه؛ ازآنکه؛ ازاینکه؛ ازبهرآنکه؛ باآنکه؛ بااینکه؛ بی‌آنکه؛ چنان‌که؛ چون‌که؛ درحالی‌که؛ درصورتی‌که؛ زیراکه"
   );
+});
+
+test("does not attribute «همین‌که» to pages 71–73", () => {
+  assert.equal(analyzeCompoundConnectives("همین که").length, 0);
 });
 
 test("keeps the explicit exception «بلکه» unchanged", () => {
