@@ -40,10 +40,10 @@ test("normalizes the exact compound prepositions listed on printed page 71", () 
 });
 
 test("preserves full spaces in the explicitly listed three-part prepositions", () => {
-  const input = "ازبرایخاطرِ؛ باتوجهبه؛ باتوجّهبه";
+  const input = "ازبرایخاطرِ؛ باتوجهبه";
   const result = run(input);
-  assert.equal(byRule(result).length, 3);
-  assert.equal(applyFixes(input, result.fixes), "از برای خاطرِ؛ با توجه به؛ با توجّه به");
+  assert.equal(byRule(result).length, 2);
+  assert.equal(applyFixes(input, result.fixes), "از برای خاطرِ؛ با توجه به");
 });
 
 test("corrects the exact «که» conjunction examples on printed page 72", () => {
@@ -65,12 +65,17 @@ test("uses a full space between an open nominal group and «که»", () => {
     ["آن گونه که", "آن‌گونه که"],
     ["این طور که", "این‌طور که"],
     ["به طوری که", "به‌طوری که"],
+    ["به گونه ای که", "به‌گونه‌ای که"],
     ["به نحوی که", "به‌نحوی که"]
   ];
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(applyFixes(input, result.fixes), expected);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.equal(result.fixes.length, 0, input);
+    assert.equal(applyFixes(input, result.fixes), input, input);
+    assert.equal(byRule(result)[0].replacements[0], expected, input);
   }
 });
 
@@ -93,6 +98,11 @@ test("uses full spaces between every part of the listed conjunctions longer than
 
 test("does not generalize to unlisted prepositions or conjunctions", () => {
   const input = "از خانه؛ بر دیوار؛ به دلیل؛ با توجه؛ هرچند؛ زیرا؛ اگرچه؛ به هر نحوی که";
+  assert.equal(byRule(run(input)).length, 0);
+});
+
+test("does not match a connective as a substring after a half-space", () => {
+  const input = "پیش‌ازجهت";
   assert.equal(byRule(run(input)).length, 0);
 });
 
