@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { validateSemanticAnnotation } = require("../core/lexicon-semantic-annotation.js");
 
-function evidence(evidenceId, kind, claim, printedPage) {
+function evidence(evidenceId, kind, claim, printedPage, scope = null) {
   return {
     evidenceId,
     kind,
@@ -13,7 +13,8 @@ function evidence(evidenceId, kind, claim, printedPage) {
     locator: {
       printedPage,
       sourceRecord: `pilot:${evidenceId}`
-    }
+    },
+    ...(scope ? { scope } : {})
   };
 }
 
@@ -128,12 +129,12 @@ test("pilot: the guide's parenthetical synonym example is not generalized to eve
       confidence: "high"
     }],
     evidence: [
-      evidence("guide-example", "explicit_entry", "کتاب در مثال راهنمای خود آبدارک (= دم‌جنبانک) را برای معنی یا مترادف می‌آورد.", 20)
+      evidence("guide-example", "source_notation_guide", "کتاب در مثال راهنمای خود آبدارک (= دم‌جنبانک) را برای معنی یا مترادف می‌آورد.", 20, "specific-example")
     ]
   };
   assert.equal(validateSemanticAnnotation(annotation).valid, true);
 
-  annotation.evidence[0].kind = "source_notation_guide";
+  annotation.evidence[0].scope = "general-convention";
   const result = validateSemanticAnnotation(annotation);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((item) =>
