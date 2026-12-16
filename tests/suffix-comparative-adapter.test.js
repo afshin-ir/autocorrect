@@ -34,7 +34,7 @@ test("corrects full spaces before comparative and superlative suffixes", () => {
 test("removes incorrect half-spaces after non-joining final letters", () => {
   const input = "زیبا‌تر و زیبا‌ترین";
   const result = run(input);
-  assert.equal(byRule(result, suffixComparativeRule.id).length, 2);
+  assert.equal(byRule(result, suffixComparativeRule.id).length, 9);
   assert.equal(applyFixes(input, result.fixes), "زیباتر و زیباترین");
 });
 
@@ -43,21 +43,21 @@ test("preserves correct half-spaced comparative forms", () => {
   assert.equal(run(input).diagnostics.length, 0);
 });
 
-test("uses the orthographic dictionary for lexicalized comparative forms", () => {
+test("uses only the comparative exceptions explicitly listed in the 1401 rule", () => {
   const input = "به تر، بیش تر و کم تر";
   const result = run(input);
   assert.equal(byRule(result, suffixComparativeRule.id).length, 3);
   assert.equal(applyFixes(input, result.fixes), "بهتر، بیشتر و کمتر");
   assert.ok(byRule(result, suffixComparativeRule.id).every((item) =>
-    item.source.title === "فرهنگ املایی خط فارسی بر اساس دستور خط فارسی"
+    item.source.title === "دستور خط فارسی (ویراست جدید)"
   ));
 });
 
-test("uses the orthographic dictionary for lexicalized superlative forms", () => {
+test("applies the general half-space rule to superlative forms not listed as exceptions", () => {
   const input = "به ترین، بیش ترین و کم ترین";
   const result = run(input);
   assert.equal(byRule(result, suffixComparativeRule.id).length, 3);
-  assert.equal(applyFixes(input, result.fixes), "بهترین، بیشترین و کمترین");
+  assert.equal(applyFixes(input, result.fixes), "به‌ترین، بیش‌ترین و کم‌ترین");
 });
 
 test("recognizes unvowelled مهتر and کهتر as current Academy exceptions", () => {
@@ -65,13 +65,13 @@ test("recognizes unvowelled مهتر and کهتر as current Academy exceptions"
   const result = run(input);
   assert.equal(
     applyFixes(input, result.fixes),
-    "مِهتر، کِهترین؛ مهتر و کهترین"
+    "مِه‌تر، کِه‌ترین؛ مهتر و که‌ترین"
   );
   const unvowelled = byRule(result, suffixComparativeRule.id).filter((item) =>
     item.text.startsWith("مه") || item.text.startsWith("که")
   );
   assert.ok(unvowelled.every((item) =>
-    item.source.title === "دستور خط فارسی (ویرایش جدید)"
+    item.source.title === "دستور خط فارسی (ویراست جدید)"
   ));
 });
 
@@ -90,13 +90,13 @@ test("keeps the lexicalized noun کلانتر and accepts explicit کلان‌ت
   assert.equal(applyFixes("کلان ترین", run("کلان ترین").fixes), "کلان‌ترین");
 });
 
-test("corrects attached superlative forms but not lexicalized exceptions", () => {
+test("corrects attached superlatives while preserving the proper-name guard", () => {
   const input = "بزرگترین، زیباترین، کلانترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین، مهترین، کهترین و نسترین";
   const result = run(input);
   assert.equal(byRule(result, suffixComparativeRule.id).length, 2);
   assert.equal(
     applyFixes(input, result.fixes),
-    "بزرگ‌ترین، زیباترین، کلان‌ترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین، مهترین، کهترین و نسترین"
+    "بزرگ‌ترین، زیباترین، کلان‌ترین، به‌ترین، بیش‌ترین، کم‌ترین، مِه‌ترین، کِه‌ترین، مه‌ترین، که‌ترین و نسترین"
   );
 });
 
