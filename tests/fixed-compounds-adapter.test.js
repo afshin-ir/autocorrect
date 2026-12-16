@@ -52,7 +52,7 @@ test("follows lexicalized exceptions and connected forms on printed pages 34–3
 });
 
 test("does not flag the book's canonical lexicalized forms", () => {
-  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هرازگاهی، هرچند، هرطور، هرکدام، هر یک، هیچکس، همین‌که";
+  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هرازگاهی، هرچند، هرطور، هرکدام، هر یک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، همین‌که";
   assert.equal(byRule(run(input)).length, 0);
 });
 
@@ -64,11 +64,29 @@ test("does not guess between the three documented readings of این/آن + که
 test("keeps the exact full-space and half-space exceptions on printed page 35", () => {
   const input = "هرازگاهی، هر از گاهی، هر‌ازگاهی، هریک، هر‌یک، هیچکدام، هیچکس، هیچگاه، هیچگونه، هیچیک، هیچ‌کس، هیچ کدام";
   const result = run(input);
-  assert.equal(byRule(result).length, 6);
+  assert.equal(byRule(result).length, 10);
   assert.equal(
     applyFixes(input, result.fixes),
-    "هرازگاهی، هرازگاهی، هرازگاهی، هر یک، هر یک، هیچکدام، هیچکس، هیچگاه، هیچگونه، هیچیک، هیچکس، هیچکدام"
+    "هرازگاهی، هرازگاهی، هرازگاهی، هر یک، هر یک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، هیچ‌کس، هیچ‌کدام"
   );
+});
+
+test("preserves all five lexicalized «هیچ» forms with ZWNJ and repairs spaced or joined variants", () => {
+  const examples = [
+    ["کدام", "هیچ‌کدام"],
+    ["کس", "هیچ‌کس"],
+    ["گاه", "هیچ‌گاه"],
+    ["گونه", "هیچ‌گونه"],
+    ["یک", "هیچ‌یک"]
+  ];
+  for (const [suffix, canonical] of examples) {
+    for (const input of [`هیچ ${suffix}`, `هیچ${suffix}`]) {
+      const result = run(input);
+      assert.equal(byRule(result).length, 1, input);
+      assert.equal(applyFixes(input, result.fixes), canonical, input);
+    }
+    assert.equal(byRule(run(canonical)).length, 0, canonical);
+  }
 });
 
 test("applies general full-space rules while preserving listed ZWNJ exceptions", () => {
