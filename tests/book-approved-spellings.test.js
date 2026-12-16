@@ -62,6 +62,19 @@ test("keeps semantic homographs as separate records rather than collapsing them"
   assert.ok(lut.every((entry) => entry.note));
 });
 
+test("retains the book's historical and administrative cautions", () => {
+  for (const [first, expected] of [
+    ["استخر", "اصطخر"],
+    ["استهبانات", "اصطهبانات"],
+    ["توالش", "وزارت کشور"]
+  ]) {
+    const entry = data.proper_names.find((item) => item.forms[0] === first);
+    assert.ok(entry?.note?.includes(expected), first);
+  }
+  assert.ok(data.general.find((entry) => entry.forms.includes("پیشخوان")).note.includes("بسامد فراوان"));
+  assert.ok(data.general.find((entry) => entry.forms.includes("دُکمه")).note.includes("گمه"));
+});
+
 test("preserves multiple preferred spellings in the proper-name appendix", () => {
   const find = (first) => data.proper_names.find((entry) => entry.forms[0] === first);
   for (const [first, preferred] of [
@@ -77,7 +90,7 @@ test("preserves multiple preferred spellings in the proper-name appendix", () =>
     ["تهماسب", ["تهماسب", "طهماسب"]],
     ["تهمورث", ["تهمورث", "طهمورث"]],
     ["سرپل‌زهاب", ["سرپل‌ذهاب", "سرپل‌زهاب"]],
-    ["سقلاب", ["سقلاب", "صقلاب"]],
+    ["سقالب", ["سقالب", "صقالب"]],
     ["صغری", ["صغری", "صغرا"]],
     ["کبری", ["کبری", "کبرا"]]
   ]) {
