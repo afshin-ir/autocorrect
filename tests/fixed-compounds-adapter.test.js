@@ -240,6 +240,45 @@ test("keeps proper-name constructions as suggestions, not automatic fixes", () =
   assert.equal(byRule(run("محمد بن علی")).length, 0);
 });
 
+test("covers every explicit prefix example from printed pages 36–37", () => {
+  const examples = [
+    ["ابر رسانا", "ابررسانا"], ["ارتا دندانپزشکی", "ارتادندانپزشکی"],
+    ["بین رشته‌ای", "بینارشته‌ای"], ["بین‌رشته‌ای", "بینارشته‌ای"],
+    ["با قاعده", "باقاعده"], ["باز آفرینی", "بازآفرینی"], ["بر آورد", "برآورد"],
+    ["پاد زهر", "پادزهر"], ["پر انرژی", "پرانرژی"], ["پیرا پزشکی", "پیراپزشکی"],
+    ["پیشا تولدی", "پیشاتولدی"], ["پسا تحریم", "پساتحریم"], ["ترا کنش", "تراکنش"],
+    ["چند منظوره", "چندمنظوره"], ["در خواست", "درخواست"], ["دگر دیسی", "دگردیسی"],
+    ["رایان نامه", "رایانامه"], ["زیر مجموعه", "زیرمجموعه"], ["فرا جناحی", "فراجناحی"],
+    ["فرا یند", "فرایند"], ["فرو مایه", "فرومایه"], ["ناخود آگاه", "ناخودآگاه"],
+    ["وا کنش", "واکنش"], ["ورد ست", "وردست"],
+    ["برون مرزی", "برون‌مرزی"], ["برونمرزی", "برون‌مرزی"],
+    ["بوم شناسی", "بوم‌شناسی"], ["بومشناسی", "بوم‌شناسی"],
+    ["تک درس", "تک‌درس"], ["تکدرس", "تک‌درس"],
+    ["درون مداری", "درون‌مداری"], ["درونمداری", "درون‌مداری"],
+    ["زیست فناوری", "زیست‌فناوری"], ["زیستفناوری", "زیست‌فناوری"],
+    ["میان واکه‌ای", "میان‌واکه‌ای"], ["میانواکه‌ای", "میان‌واکه‌ای"],
+    ["نیم بند", "نیم‌بند"], ["نیمبند", "نیم‌بند"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(applyFixes(input, result.fixes), expected, input);
+  }
+});
+
+test("covers the explicit «به» compounds from printed page 38 only", () => {
+  const examples = [
+    ["به خصوص", "به‌خصوص"], ["به سختی", "به‌سختی"],
+    ["به محض", "به‌محض"], ["به موجب", "به‌موجب"], ["به جهت", "به‌جهت"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(applyFixes(input, result.fixes), expected, input);
+  }
+  assert.equal(byRule(run("به خانه، به مدرسه، به دلیل")).length, 0);
+});
+
 test("keeps all listed prefixed-verb cases as suggestions, never automatic fixes", () => {
   const input = "در گرفت، در نگرفت، در می گرفت، در نمی گرفت، فرا گرفتن، فرا گرفت، فرا گرفته، فرا نگیرد، فرا می گیرد، ور آمد، ور می آید، ور نمی آید";
   const result = run(input);
