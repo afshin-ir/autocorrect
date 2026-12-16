@@ -1,6 +1,6 @@
 "use strict";
 
-const preferredData = require("../../preferred-words.json");
+const preferredData = require("../preferred-words.json");
 
 function normalizePreferredKey(value) {
   if (typeof value !== "string") return "";
