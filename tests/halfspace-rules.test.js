@@ -17,6 +17,14 @@ function formatComparative(stem, suffix) {
   return cleanStem + (nonJoining.has(finalLetter) ? "" : "\u200c") + suffix;
 }
 
+function findEngineRuleCorrection(text, ruleId) {
+  const result = analyzeExperimentalRule(text, ruleId, { mode: "typing" });
+  const candidates = result.fixes.filter((fix) => fix.end === text.length);
+  if (candidates.length !== 1) return null;
+  const fix = candidates[0];
+  return { start: fix.start, end: fix.end, replace: fix.replacement };
+}
+
 const constantsStart = source.indexOf("  const halfSpaceSettings =");
 const constantsEnd = source.indexOf("  browser.runtime.sendMessage", constantsStart);
 const matcherStart = source.indexOf("  function findHalfSpaceMatch(text) {");
