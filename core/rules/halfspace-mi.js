@@ -1,5 +1,11 @@
 "use strict";
 
+const SOURCE = Object.freeze({
+  title: "دستور خطّ فارسی (ویراست دوم)",
+  publisher: "فرهنگستان زبان و ادب فارسی",
+  locator: "ص ۴۰، بخش پیشوندهای «می» و «همی»"
+});
+
 const MI_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])(نمی|می) +([\p{L}\p{M}\u200c]+)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 
 const miHalfSpaceRule = Object.freeze({
