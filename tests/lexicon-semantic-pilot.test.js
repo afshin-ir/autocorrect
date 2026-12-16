@@ -113,7 +113,7 @@ test("pilot: the guide's parenthetical synonym example is not generalized to eve
   const annotation = {
     segments: [{
       segmentIndex: 0,
-      text: "آب‌سپهر",
+      text: "آتشپاره",
       role: "headword",
       formStatus: "unknown",
       evidenceIds: []
@@ -122,7 +122,7 @@ test("pilot: the guide's parenthetical synonym example is not generalized to eve
     parentheticalAnnotations: [{
       groupId: "paren-1",
       segmentIndex: 0,
-      rawText: "(= هیدروسفر)",
+      rawText: "(= بسیار زرنگ)",
       role: "meaning_or_synonym",
       targetSegmentIndices: [],
       evidenceIds: ["guide-example"],
@@ -184,7 +184,7 @@ test("pilot: a parenthetical gloss is not treated as an alternate spelling", () 
       confidence: "high"
     }],
     evidence: [
-      evidence("entry", "explicit_entry", "مدخل آب‌سپهر (= هیدروسفر) در صفحهٔ چاپی ۲۷ ثبت شده است.", 27)
+      evidence("entry", "explicit_entry", "مدخل آتشپاره (= بسیار زرنگ) در صفحهٔ چاپی ۳۲ ثبت شده است.", 32)
     ]
   };
   assert.equal(validateSemanticAnnotation(annotation).valid, true);
