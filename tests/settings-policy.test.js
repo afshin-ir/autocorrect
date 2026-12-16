@@ -24,7 +24,11 @@ test("maps each independent legacy option to its exact rule IDs", () => {
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceBiEnabled) assert.equal(mapped[id], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceComparativeEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHamEnabled) assert.equal(mapped[id], false);
-  assert.equal(mapped["fa.compounds.explicit-examples"], true);
+  for (const id of [
+    "fa.compounds.explicit-examples",
+    "fa.compounds.page66-explicit-forms",
+    "fa.compounds.pages67-68-explicit-forms"
+  ]) assert.equal(mapped[id], true);
 });
 
 test("ignores the retired preferredWordsEnabled setting", () => {
@@ -35,7 +39,29 @@ test("keeps registry defaults when no legacy setting is stored", () => {
   assert.deepEqual(mapLegacyRuleSettings({}), {});
 });
 
-test("mapped legacy switches actually enable and disable their review rules", () => {
+test("the compound preference controls every compound rule in review mode", () => {
+  const { analyzeExperimentalText } = require("../core/experimental-engine.js");
+  const input = "ایخدا؛ بهانه گیر؛ آب لیمو";
+  const compoundRuleIds = [
+    "fa.compounds.explicit-examples",
+    "fa.compounds.page66-explicit-forms",
+    "fa.compounds.pages67-68-explicit-forms"
+  ];
+  const enabled = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ fixedCompoundsEnabled: true })
+  });
+  const disabled = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ fixedCompoundsEnabled: false })
+  });
+  for (const id of compoundRuleIds) {
+    assert.ok(enabled.diagnostics.some((item) => item.ruleId === id), id);
+    assert.ok(disabled.diagnostics.every((item) => item.ruleId !== id), id);
+  }
+});
+
+test("mapped legacy half-space switches actually enable and disable their review rules", () => {
   const { analyzeExperimentalText } = require("../core/experimental-engine.js");
   const input = "می شود";
   const enabled = analyzeExperimentalText(input, {
