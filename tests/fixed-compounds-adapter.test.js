@@ -175,7 +175,7 @@ test("corrects only grounded compound and suffix examples from printed pages 61�
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۶۱")));
 });
 
-test("covers the explicit suffix and lexicalized examples on printed pages 59–60", () => {
+test("covers the explicit suffix and lexicalized examples on printed pages 61–62", () => {
   const examples = [
     ["جشن واره", "جشنواره"], ["سنگ واره", "سنگواره"], ["گاه واره", "گاهواره"], ["ماه واره", "ماهواره"],
     ["هم سان", "همسان"], ["یک سان", "یکسان"],
