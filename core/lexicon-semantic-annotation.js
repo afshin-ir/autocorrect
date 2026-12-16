@@ -26,6 +26,7 @@ const PARENTHETICAL_ROLES = new Set([
   "spelling_variation",
   "explanation_or_example",
   "grammatical_category",
+  "subject_field",
   "unknown"
 ]);
 
