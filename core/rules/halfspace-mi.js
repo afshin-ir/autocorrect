@@ -6,7 +6,7 @@ const SOURCE = Object.freeze({
   locator: "ص ۴۰، بخش پیشوندهای «می» و «همی»"
 });
 
-const MI_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])(نمی|می) +([\p{L}\p{M}\u200c]+)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
+const MI_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])(نمی|می|همی(?= +گوید)) +([\p{L}\p{M}\u200c]+)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 
 const miHalfSpaceRule = Object.freeze({
   id: "fa.halfspace.mi",
