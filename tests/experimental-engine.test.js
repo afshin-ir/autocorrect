@@ -13,7 +13,7 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   const ids = sources.map((source) => source.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.includes("academy-orthography-1401"));
-  assert.ok(ids.includes("academy-orthographic-dictionary"));
+  assert.equal(ids.includes("academy-orthographic-dictionary"), false);
   assert.ok(ids.includes("legacy-project-rule"));
   assert.ok(ids.includes("tihu-persian-pronunciation-dictionary"));
   assert.ok(experimentalLexicon.hasFeature("خانه", "pluralHaRequired", true));
@@ -24,6 +24,31 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   assert.equal(experimentalLexicon.hasFeature("گره", "finalHe", "pronounced"), true);
   assert.equal(experimentalLexicon.hasFeature("توجیه", "finalHe", "pronounced"), true);
   assert.equal(experimentalLexicon.hasFeature("بی علاقه گی", "suffixGiyReplacement", "بی‌علاقگی"), true);
+});
+
+test("comparative exceptions are limited to the explicit 1401 list", () => {
+  const input = "به تر؛ کم تر؛ مه تر؛ بیش تر؛ که تر؛ به ترین؛ کم ترین؛ بیش ترین؛ مهترین؛ کهترین";
+  const result = analyzeExperimentalText(input, { mode: "review" });
+
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "بهتر؛ کمتر؛ مهتر؛ بیشتر؛ کهتر؛ به‌ترین؛ کم‌ترین؛ بیش‌ترین؛ مه‌ترین؛ که‌ترین"
+  );
+
+  const attached = analyzeExperimentalText("بهترین؛ کمترین؛ بیشترین", { mode: "review" });
+  assert.equal(
+    applyFixes("بهترین؛ کمترین؛ بیشترین", attached.fixes),
+    "به‌ترین؛ کم‌ترین؛ بیش‌ترین"
+  );
+});
+
+test("bi-gharār example is attributed to the 1401 rule", () => {
+  const result = analyzeExperimentalText("بی قرار", { mode: "review" });
+  const diagnostic = result.diagnostics.find((item) => item.ruleId === "fa.halfspace.prefix-bi");
+
+  assert.ok(diagnostic);
+  assert.deepEqual(diagnostic.replacements, ["بی‌قرار"]);
+  assert.equal(diagnostic.source.title, "دستور خط فارسی (ویرایش جدید)");
 });
 
 test("runs all experimental rule adapters together using one composed lexicon", () => {
