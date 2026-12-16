@@ -1,40 +1,40 @@
 "use strict";
 
-const SOURCE_P34_35 = Object.freeze({
+const SOURCE_P35_36 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۳۴–۳۵، فاصله‌گذاری واژه‌های دستوری و ترکیب‌های واژگانی‌شده",
+  locator: "ص ۳۵–۳۶، فاصله‌گذاری واژه‌های دستوری و ترکیب‌های واژگانی‌شده",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
-const SOURCE_P36 = Object.freeze({
+const SOURCE_P37 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۳۶، نام‌ها و ترکیب‌های خاص",
-  url: SOURCE_P34_35.url
+  locator: "ص ۳۷، نام‌ها و ترکیب‌های خاص",
+  url: SOURCE_P35_36.url
 });
-const SOURCE_P36_37 = Object.freeze({
+const SOURCE_P37_38 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۳۶–۳۷، نمونه‌های پیشوندی و ترکیبی",
-  url: SOURCE_P34_35.url
+  locator: "ص ۳۷–۳۸، نمونه‌های پیشوندی و ترکیبی",
+  url: SOURCE_P35_36.url
 });
-const SOURCE_P38 = Object.freeze({
+const SOURCE_P39 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۳۸، ساخت‌های دارای «به»",
-  url: SOURCE_P34_35.url
+  locator: "ص ۳۹، ساخت‌های دارای «به»",
+  url: SOURCE_P35_36.url
 });
 const SOURCE_P61_65 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۶۱–۶۵، نمونه‌های ترکیب و پسوند",
-  url: SOURCE_P34_35.url
+  url: SOURCE_P35_36.url
 });
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
 const LEXICALIZED_ANY_WORDS = new Set([
-  "هرآینه", "هرچند", "هرطور", "هرکدام", "هرکس", "هرکه", "هرگاه", "هرگونه"
+  "هرآینه", "هرازگاهی", "هرچند", "هرطور", "هرکدام", "هرکس", "هرکه", "هرگاه", "هرگونه", "هریک"
 ]);
 const FIXED_ZWNJ_WORDS = new Set([
   "این‌طور", "آن‌طور", "این‌گونه", "آن‌گونه", "همان‌جا", "همین‌جا", "همان‌جور", "همین‌جور",
@@ -62,11 +62,11 @@ const CORRECTIONS = Object.freeze([
     ["هر آینه", "هرآینه"], ["هر چند", "هرچند"], ["هر طور", "هرطور"],
     ["هر کدام", "هرکدام"], ["هر کس", "هرکس"], ["هر که", "هرکه"], ["هر گاه", "هرگاه"], ["هر گونه", "هرگونه"],
     ["هر از گاهی", "هرازگاهی"], ["هر‌ازگاهی", "هرازگاهی"], ["هر ازگاهی", "هرازگاهی"],
-    ["هریک", "هر یک"], ["هر‌یک", "هر یک"],
+    ["هر یک", "هریک"], ["هر‌یک", "هریک"],
     ["چه طور", "چطور"], ["چه‌طور", "چطور"], ["چه قدر", "چقدر"], ["چه‌قدر", "چقدر"],
     ["چه گونه", "چگونه"], ["چه‌گونه", "چگونه"],
     ["ایخدا", "ای خدا"], ["ایکه", "ای که"]
-  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P34_35 })),
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P35_36 })),
 
   // Printed page 36: proper names. Keep these as suggestions because their
   // interpretation depends on recognizing the complete personal/place name.
@@ -82,7 +82,7 @@ const CORRECTIONS = Object.freeze([
     ["حسین‌ابن علی", "حسین ابن علی"], ["حسین ابن‌علی", "حسین ابن علی"],
     ["فاطمه‌بنت رسول‌الله", "فاطمه بنت رسول‌الله"], ["فاطمه بنت‌رسول‌الله", "فاطمه بنت رسول‌الله"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P36, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P37, severity: "suggestion", autoFix: false
   })),
 
   // Printed pages 36–37: exact prefix examples.
@@ -101,13 +101,13 @@ const CORRECTIONS = Object.freeze([
     ["زیست فناوری", "زیست‌فناوری"], ["زیستفناوری", "زیست‌فناوری"],
     ["میان واکه‌ای", "میان‌واکه‌ای"], ["میانواکه‌ای", "میان‌واکه‌ای"],
     ["نیم بند", "نیم‌بند"], ["نیمبند", "نیم‌بند"]
-  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P36_37 })),
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P37_38 })),
 
   // Printed page 38: combinations with «به».
   ...[
     ["به خصوص", "به‌خصوص"], ["به سختی", "به‌سختی"], ["به محض", "به‌محض"],
     ["به موجب", "به‌موجب"], ["به جهت", "به‌جهت"]
-  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P38 })),
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P39 })),
 
   // Printed pages 59–63: explicit compound and suffix examples.
   ...[
@@ -202,7 +202,7 @@ function collectPrefixSpacingCorrections(inputText) {
     const replacement = prefix === "همین" || prefix === "همان"
       ? prefix + " " + suffix
       : LEXICALIZED_ANY_WORDS.has(whole) ? whole : prefix + " " + suffix;
-    const report = makeDiagnostic(inputText, start, end, replacement, SOURCE_P34_35);
+    const report = makeDiagnostic(inputText, start, end, replacement, SOURCE_P35_36);
     if (report) diagnostics.push(report);
   }
 
@@ -215,7 +215,7 @@ function collectPrefixSpacingCorrections(inputText) {
     if (FIXED_ZWNJ_WORDS.has(joined) || ["این‌که", "آن‌که", "آن‌چه", "این‌جا", "آن‌جا"].includes(joined)) continue;
     const start = match.index + match[1].length;
     const end = start + match[2].length + 1 + match[3].length;
-    const report = makeDiagnostic(inputText, start, end, match[2] + " " + match[3], SOURCE_P34_35);
+    const report = makeDiagnostic(inputText, start, end, match[2] + " " + match[3], SOURCE_P35_36);
     if (report) diagnostics.push(report);
   }
 
@@ -223,7 +223,7 @@ function collectPrefixSpacingCorrections(inputText) {
   for (const match of inputText.matchAll(vocativePattern)) {
     const start = match.index + match[1].length;
     const end = start + 3 + match[2].length;
-    const report = makeDiagnostic(inputText, start, end, "ای " + match[2], SOURCE_P34_35);
+    const report = makeDiagnostic(inputText, start, end, "ای " + match[2], SOURCE_P35_36);
     if (report) diagnostics.push(report);
   }
   return diagnostics;
@@ -251,7 +251,7 @@ const fixedCompoundsRule = Object.freeze({
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "error",
-  source: SOURCE_P34_35,
+  source: SOURCE_P35_36,
   autoFixPolicy: "safe-only",
   modes: Object.freeze(["typing", "review"]),
   analyze: analyzeFixedCompounds
