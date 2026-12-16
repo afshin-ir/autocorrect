@@ -88,16 +88,32 @@ test("mapped legacy half-space switches actually enable and disable their review
   assert.ok(disabled.diagnostics.every((item) => item.ruleId !== "fa.halfspace.mi"));
 });
 
-test("does not map broad legacy controls that still need rule separation", () => {
-  const mapped = mapLegacyRuleSettings({
+test("maps the suffix and indefinite-ya checkboxes to independent analyzer scopes", () => {
+  const suffixOnly = mapLegacyRuleSettings({
+    halfSpaceSuffixEnabled: true,
+    yayeNakerahEnabled: false
+  });
+  assert.equal(suffixOnly["fa.vajban.copula-attachment"], true);
+  assert.equal(suffixOnly["fa.halfspace.indefinite-ya-ambiguous"], false);
+  assert.equal(suffixOnly["legacy.halfSpaceSuffixEnabled"], true);
+  assert.equal(suffixOnly["legacy.yayeNakerahEnabled"], false);
+
+  const yaOnly = mapLegacyRuleSettings({
+    halfSpaceSuffixEnabled: false,
+    yayeNakerahEnabled: true
+  });
+  assert.equal(yaOnly["fa.vajban.copula-attachment"], true);
+  assert.equal(yaOnly["fa.halfspace.indefinite-ya-ambiguous"], true);
+  assert.equal(yaOnly["legacy.halfSpaceSuffixEnabled"], false);
+  assert.equal(yaOnly["legacy.yayeNakerahEnabled"], true);
+
+  const bothOff = mapLegacyRuleSettings({
     halfSpaceSuffixEnabled: false,
     yayeNakerahEnabled: false
   });
-  assert.deepEqual(mapped, {});
-  assert.deepEqual(UNMAPPED_LEGACY_SETTINGS, [
-    "halfSpaceSuffixEnabled",
-    "yayeNakerahEnabled"
-  ]);
+  assert.equal(bothOff["fa.vajban.copula-attachment"], false);
+  assert.equal(bothOff["fa.halfspace.indefinite-ya-ambiguous"], false);
+  assert.equal(UNMAPPED_LEGACY_SETTINGS.length, 0);
 });
 
 test("review display preferences default to visible and can be disabled independently", () => {
