@@ -72,7 +72,6 @@ const ENTRIES = Object.freeze([
     [["در", "حالی", "که"], ["", "‌"]],
     [["در", "صورتی", "که"], ["", "‌"]],
     [["زیرا", "که"], [""]],
-    [["همین", "که"], [""]],
   ].map(([tokens, separators]) => makeEntry(tokens, separators, {
     group: "conjunction-with-ke"
   })),
