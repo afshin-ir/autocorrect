@@ -200,21 +200,22 @@ function removeExcludedDefaultRules(rules) {
 
 async function loadDefaultRules() {
   if (!defaultRulesPromise) {
-    defaultRulesPromise = Promise.all([
-      fetch(browser.runtime.getURL("dictionary.json")),
-      fetch(browser.runtime.getURL("book-variants.json"))
-    ]).then(async ([dictionaryResponse, bookResponse]) => {
-      if (!dictionaryResponse.ok || !bookResponse.ok) throw new Error("خواندن بانک آغازین ناموفق بود.");
-      const [dictionary, book] = await Promise.all([dictionaryResponse.json(), bookResponse.json()]);
-      const byTrigger = new Map();
-      for (const rule of [...(dictionary.rules || []), ...(book.rules || [])]) {
-        if (rule && typeof rule.trigger === "string" && typeof rule.replace === "string" && !byTrigger.has(rule.trigger)) {
-          byTrigger.set(rule.trigger, { trigger: rule.trigger, replace: rule.replace });
+    defaultRulesPromise = fetch(browser.runtime.getURL("dictionary.json"))
+      .then(async (response) => {
+        if (!response.ok) throw new Error("خواندن بانک آغازین ناموفق بود.");
+        const dictionary = await response.json();
+        const byTrigger = new Map();
+        for (const rule of (dictionary.rules || [])) {
+          if (rule && typeof rule.trigger === "string" && typeof rule.replace === "string" && !byTrigger.has(rule.trigger)) {
+            byTrigger.set(rule.trigger, { trigger: rule.trigger, replace: rule.replace });
+          }
         }
-      }
-      if (!byTrigger.has("برّسی")) byTrigger.set("برّسی", { trigger: "برّسی", replace: "بررسی" });
-      return removeExcludedDefaultRules([...byTrigger.values()]);
-    });
+        return removeExcludedDefaultRules([...byTrigger.values()]);
+      })
+      .catch((error) => {
+        defaultRulesPromise = null;
+        throw error;
+      });
   }
   return defaultRulesPromise;
 }
