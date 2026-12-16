@@ -28,28 +28,26 @@ function makeEntry(tokens, separators, options = {}) {
 const ENTRIES = Object.freeze([
   // Printed page 71: exact examples of compound prepositions.
   ...[
-    ["از", "جهت", "ازجهتِ"],
-    ["از", "طریق", "ازطریقِ"],
-    ["از", "لحاظ", "ازلحاظِ"],
-    ["از", "نظر", "ازنظرِ"],
-    ["بر", "اساس", "براساسِ"],
-    ["بر", "حسب", "برحسبِ"],
-    ["بر", "خلاف", "برخلافِ"],
-    ["به", "سبب", "به‌سببِ"],
-    ["به", "طور", "به‌طورِ"],
-    ["بعد", "از", "بعداز"],
-    ["به", "علاوه", "به‌علاوهٔ"],
-    ["به", "وسیله", "به‌وسیلهٔ"],
-    ["پیش", "از", "پیش‌از"],
-    ["در", "ضمن", "درضمنِ"],
-    ["راجع", "به", "راجع‌به"],
-    ["علاوه", "بر", "علاوه‌بر"],
-    ["مبنی", "بر", "مبنی‌بر"]
-  ].map(([first, second, replacement]) => makeEntry(
-    [first, second], [replacement.slice(first.length, -second.length)], {
-      group: "compound-preposition"
-    }
-  )),
+    [["از", "جهت"], [""]],
+    [["از", "طریق"], [""]],
+    [["از", "لحاظ"], [""]],
+    [["از", "نظر"], [""]],
+    [["بر", "اساس"], [""]],
+    [["بر", "حسب"], [""]],
+    [["بر", "خلاف"], [""]],
+    [["به", "سبب"], ["‌"]],
+    [["به", "طور"], ["‌"]],
+    [["بعد", "از"], [""]],
+    [["به", "علاوه"], ["‌"]],
+    [["به", "وسیله"], ["‌"]],
+    [["پیش", "از"], ["‌"]],
+    [["در", "ضمن"], [""]],
+    [["راجع", "به"], ["‌"]],
+    [["علاوه", "بر"], ["‌"]],
+    [["مبنی", "بر"], ["‌"]]
+  ].map(([tokens, separators]) => makeEntry(tokens, separators, {
+    group: "compound-preposition"
+  })),
 
   // The two three-part prepositions on page 71 retain full spaces.
   ...[
@@ -126,7 +124,7 @@ function analyzeCompoundConnectives(inputText) {
 
   for (const entry of ENTRIES) {
     const body = entry.tokens
-      .map((token, index) => token + (index < entry.tokens.length - 1 ? OPTIONAL_DIACRITICS : ""))
+      .map((token) => token + OPTIONAL_DIACRITICS)
       .join(SEPARATOR);
     const pattern = new RegExp(BOUNDARY + "(" + body + ")" + END, "gu");
     for (const match of inputText.matchAll(pattern)) {
