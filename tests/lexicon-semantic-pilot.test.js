@@ -217,6 +217,35 @@ test("pilot: a subject-field label is distinct from a grammatical category", () 
   assert.equal(annotation.parentheticalAnnotations[0].role, "subject_field");
 });
 
+
+test("pilot: آب‌گردی (گردشگری) uses a subject-field label, not a gloss", () => {
+  const annotation = {
+    segments: [{
+      segmentIndex: 0,
+      text: "آب‌گردی",
+      role: "headword",
+      formStatus: "unknown",
+      evidenceIds: []
+    }],
+    relations: [],
+    parentheticalAnnotations: [{
+      groupId: "paren-1",
+      segmentIndex: 0,
+      rawText: "(گردشگری)",
+      role: "subject_field",
+      targetSegmentIndices: [],
+      evidenceIds: ["entry"],
+      confidence: "high"
+    }],
+    evidence: [
+      evidence("entry", "explicit_entry", "مدخل آب‌گردی (گردشگری) در صفحهٔ چاپی ۲۹ آمده و پرانتز حوزهٔ موضوعی را مشخص می‌کند.", 29)
+    ]
+  };
+  const result = validateSemanticAnnotation(annotation);
+  assert.equal(result.valid, true);
+  assert.equal(annotation.parentheticalAnnotations[0].role, "subject_field");
+});
+
 test("pilot: two similar headwords with different parenthetical glosses remain separate entries", () => {
   const annotation = {
     segments: [
