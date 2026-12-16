@@ -383,7 +383,7 @@ function collectPrefixSpacingCorrections(inputText) {
   return diagnostics;
 }
 
-function analyzeFixedCompounds(inputText) {
+function analyzeFixedCompounds(inputText, context = {}) {
   if (typeof inputText !== "string" || !inputText) return [];
   const diagnostics = [
     ...collectExactCorrections(inputText),
@@ -391,6 +391,7 @@ function analyzeFixedCompounds(inputText) {
   ];
   const seen = new Set();
   return diagnostics
+    .filter((item) => context.mode !== "typing" || item.autoFix !== null)
     .sort((a, b) => a.start - b.start || b.end - a.end)
     .filter((item) => {
       const key = `${item.start}:${item.end}`;
