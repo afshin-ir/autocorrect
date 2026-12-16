@@ -64,7 +64,7 @@ test("does not guess between the three documented readings of این/آن + که
 test("applies the exact demonstrative compounds and preserves their canonical exceptions", () => {
   const input = "اینطور؛ آنطور؛ اینگونه؛ آنگونه؛ این طور؛ آن گونه؛ این جا؛ آن جا؛ آن چه؛ این‌خانه";
   const result = run(input);
-  assert.equal(byRule(result).length, 9);
+  assert.equal(byRule(result).length, 10);
   assert.equal(
     applyFixes(input, result.fixes),
     "این‌طور؛ آن‌طور؛ این‌گونه؛ آن‌گونه؛ این‌طور؛ آن‌گونه؛ اینجا؛ آنجا؛ آنچه؛ این خانه"
