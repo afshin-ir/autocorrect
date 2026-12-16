@@ -81,8 +81,9 @@ test("honors the registry setting when disabled", () => {
 
 test("uses the current Academy orthography as its source", () => {
   const item = run("خانه ای").diagnostics[0];
-  assert.equal(item.source.title, "دستور خط فارسی (ویرایش جدید)");
+  assert.equal(item.source.title, "دستور خطّ فارسی (ویراست دوم)");
   assert.match(item.source.locator, /ص ۴۶/u);
+  assert.equal(item.source.url, undefined);
   assert.equal(item.autoFix.policy, "safe-only");
 });
 
