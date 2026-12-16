@@ -28,7 +28,7 @@ const SUGGESTIONS = Object.freeze([
     ["هیئت مدیره", ["هیئت‌مدیره", "هیئتمدیره"]]
   ].map(([trigger, replacements]) => ({ trigger, replacements, group: "ezafe-compound" })),
 
-  // Printed page 70: compounds and group verbs whose non-operator is separated from the light verb.
+  // Printed page 69: compounds and group verbs whose non-operator is separated from the light verb.
   ...[
     ["اختصاص‌دادن", ["اختصاص دادن"]],
     ["اختصاص داده‌بودیم", ["اختصاص داده بودیم"]],
@@ -40,7 +40,7 @@ const SUGGESTIONS = Object.freeze([
     ["سخن‌گفتم", ["سخن گفتم"]]
   ].map(([trigger, replacements]) => ({ trigger, replacements, group: "compound-verb" })),
 
-  // Printed page 70, note 1: derivatives of compound/group verbs.
+  // Printed page 69, note 1: derivatives of compound/group verbs.
   ...[
     ["آشتی کنان", ["آشتی‌کنان", "آشتیکنان"]],
     ["بازسازی شده", ["بازسازی‌شده", "بازسازیشده"]],
