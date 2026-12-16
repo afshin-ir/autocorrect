@@ -62,6 +62,7 @@ test("preserves multiple preferred spellings in the proper-name appendix", () =>
   const find = (first) => data.proper_names.find((entry) => entry.forms[0] === first);
   for (const [first, preferred] of [
     ["آفریقا", ["آفریقا", "افریقا"]],
+    ["بوذرجمهر", ["بوزرجمهر", "بوذرجمهر(ی)"]],
     ["آمریکا", ["آمریکا", "امریکا"]],
     ["تالش", ["تالش", "طالش"]],
     ["تخار", ["تخار", "طخار"]],
@@ -71,6 +72,7 @@ test("preserves multiple preferred spellings in the proper-name appendix", () =>
     ["توس", ["توس", "طوس"]],
     ["تهماسب", ["تهماسب", "طهماسب"]],
     ["تهمورث", ["تهمورث", "طهمورث"]],
+    ["سرپل‌زهاب", ["سرپل‌ذهاب", "سرپل‌زهاب"]],
     ["سقلاب", ["سقلاب", "صقلاب"]],
     ["صغری", ["صغری", "صغرا"]],
     ["کبری", ["کبری", "کبرا"]]
