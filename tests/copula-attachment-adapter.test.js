@@ -155,6 +155,20 @@ test("does not choose between the book's accepted alternatives in suffix tables"
   assert.equal(result.fixes.length, 0);
 });
 
+test("preserves the Academy's already joined and spaced table examples", () => {
+  const input = [
+    "خشنودم", "خشنودی", "خشنود است", "خشنودیم", "خشنودید", "خشنودند",
+    "پاکم", "پاکی", "پاک است", "پاکیم", "پاکید", "پاک‌اند",
+    "رهروم", "رهروی", "رهرو است", "رهرویم", "رهروید", "رهروند",
+    "دانا است", "دانست", "دانایم", "دانایی", "داناییم", "دانایید", "دانایند",
+    "دانشجو است", "دانشجوست", "دانشجویی", "دانشجویم", "دانشجویید", "دانشجویند",
+    "توام", "توایم", "تواند", "مترواید"
+  ].join("؛ ");
+  const result = run(input);
+  assert.equal(result.diagnostics.length, 0);
+  assert.equal(result.fixes.length, 0);
+});
+
 test("uses the licensed Hazm word list for common consonant-final stems", () => {
   assert.equal(knownWords.has("کتاب"), true);
   assert.equal(knownWords.has("برادر"), true);
