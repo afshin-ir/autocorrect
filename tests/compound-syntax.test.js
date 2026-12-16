@@ -25,7 +25,7 @@ function byRule(result) {
   return result.diagnostics.filter((item) => item.ruleId === compoundSyntaxRule.id);
 }
 
-test("all exact page-67 and page-68 examples are represented", () => {
+test("all exact page-69 and page-70 examples are represented", () => {
   for (const entry of SUGGESTIONS) {
     const reports = byRule(run(entry.trigger));
     assert.equal(reports.length, 1, entry.trigger);
