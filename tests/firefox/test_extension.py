@@ -330,10 +330,11 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 17)
+        self.assertEqual(len(result["ruleIds"]), 18)
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page66-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.pages67-68-explicit-forms", result["ruleIds"])
+        self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
         number_result = self._experimental_engine_result("بیست‌وسوم")
         self.assertEqual(number_result["fixed"], "بیست و سوم")
         self.assertTrue(any(
@@ -375,7 +376,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("ره آورد", "ره‌آورد"),
             ("مشقت بار", "مشقت‌بار"),
             ("هرازگاهی", "هرازگاهی"),
-            ("هریک", "هر یک"),
+            ("هریک", "هریک"),
             ("این که", "این که"),
             ("این‌که", "این‌که"),
             ("آن‌که", "آن‌که"),
@@ -409,6 +410,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("به محض", "به‌محض"),
             ("به موجب", "به‌موجب"),
             ("به جهت", "به‌جهت"),
+            ("از جهت", "ازجهت"),
+            ("از این رو", "ازاین‌رو"),
             ("به خانه", "به خانه"),
             ("هیچکدام", "هیچ‌کدام"),
             ("هیچکس", "هیچ‌کس"),
