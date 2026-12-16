@@ -37,17 +37,11 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
 });
 
 /*
- * These stored controls are intentionally not mapped yet:
- * - halfSpaceSuffixEnabled: the single copula-attachment rule also handles
- *   possessives, mediators and indefinite-ya forms; disabling it would exceed
- *   the legacy control's stated scope.
- * - yayeNakerahEnabled: indefinite-ya handling is currently embedded in that
- *   same broad rule, so a safe independent toggle needs a rule split first.
+ * The legacy suffix and indefinite-ya checkboxes share one broad analyzer.
+ * Keep their scopes independent inside its context while enabling the analyzer
+ * whenever either family is enabled.
  */
-const UNMAPPED_LEGACY_SETTINGS = Object.freeze([
-  "halfSpaceSuffixEnabled",
-  "yayeNakerahEnabled"
-]);
+const UNMAPPED_LEGACY_SETTINGS = Object.freeze([]);
 
 function mapLegacyRuleSettings(storage = {}) {
   if (!storage || typeof storage !== "object" || Array.isArray(storage)) {
@@ -58,6 +52,16 @@ function mapLegacyRuleSettings(storage = {}) {
   for (const [legacyKey, ruleIds] of mappings) {
     if (typeof storage[legacyKey] !== "boolean") continue;
     for (const ruleId of ruleIds) ruleSettings[ruleId] = storage[legacyKey];
+  }
+  const hasSuffixSetting = typeof storage.halfSpaceSuffixEnabled === "boolean";
+  const hasYaSetting = typeof storage.yayeNakerahEnabled === "boolean";
+  if (hasSuffixSetting || hasYaSetting) {
+    const suffixEnabled = storage.halfSpaceSuffixEnabled !== false;
+    const yaEnabled = storage.yayeNakerahEnabled !== false;
+    ruleSettings["fa.vajban.copula-attachment"] = suffixEnabled || yaEnabled;
+    ruleSettings["fa.halfspace.indefinite-ya-ambiguous"] = yaEnabled;
+    ruleSettings["legacy.halfSpaceSuffixEnabled"] = suffixEnabled;
+    ruleSettings["legacy.yayeNakerahEnabled"] = yaEnabled;
   }
   return ruleSettings;
 }
