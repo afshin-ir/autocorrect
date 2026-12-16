@@ -1,9 +1,9 @@
 "use strict";
 
-const SOURCE_PAGES_67_68 = Object.freeze({
+const SOURCE_PAGES_68_70 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۶۷–۶۸، ترکیب‌های اضافی، مصدرهای مرکب و گروهی و مشتق‌های آن‌ها",
+  locator: "ص ۶۸–۷۰، ترکیب‌های اضافی، مصدرهای مرکب و گروهی و مشتق‌های آن‌ها",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 
@@ -69,13 +69,13 @@ const ACCEPTED_ZWNJ_EXCEPTIONS = Object.freeze([
 ]);
 
 const CONTEXTUAL_LEXICALIZED_NOUNS = Object.freeze([
-  { canonical: "برون‌داد", accepted: ["برون‌داد", "برونداد"], ambiguousSequence: "برون داد" },
-  { canonical: "پس‌ماند", accepted: ["پس‌ماند", "پسماند"], ambiguousSequence: "پس ماند" },
+  { canonical: "برونداد", accepted: ["برونداد"], ambiguousSequence: "برون داد" },
+  { canonical: "پسماند", accepted: ["پسماند"], ambiguousSequence: "پس ماند" },
   { canonical: "پیشرفت", accepted: ["پیشرفت"], ambiguousSequence: "پیش رفت" },
   { canonical: "چشمداشت", accepted: ["چشمداشت"], ambiguousSequence: "چشم داشت" },
   { canonical: "رویداد", accepted: ["رویداد"], ambiguousSequence: "روی داد" },
   { canonical: "عملکرد", accepted: ["عملکرد"], ambiguousSequence: "عمل کرد" },
-  { canonical: "گرامی‌داشت", accepted: ["گرامی‌داشت", "گرامیداشت"], ambiguousSequence: "گرامی داشت" }
+  { canonical: "گرامیداشت", accepted: ["گرامیداشت"], ambiguousSequence: "گرامی داشت" }
 ].map((entry) => Object.freeze({
   ...entry,
   accepted: Object.freeze(entry.accepted)
@@ -108,7 +108,7 @@ function analyzeCompoundSyntax(inputText) {
         replacements: [...entry.replacements],
         severity: "suggestion",
         autoFix: null,
-        source: SOURCE_PAGES_67_68
+        source: SOURCE_PAGES_68_70
       });
     }
   }
@@ -129,7 +129,7 @@ const compoundSyntaxRule = Object.freeze({
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "suggestion",
-  source: SOURCE_PAGES_67_68,
+  source: SOURCE_PAGES_68_70,
   autoFixPolicy: "safe-only",
   modes: Object.freeze(["review"]),
   analyze: analyzeCompoundSyntax
