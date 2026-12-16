@@ -131,6 +131,6 @@ test("attributes prefix rules to the second edition without an unverified PDF UR
   for (const rule of prefixHamRules) {
     assert.equal(rule.source.title, "دستور خطّ فارسی (ویراست دوم)");
     assert.equal(rule.source.url, undefined);
-    assert.equal(rule.source.locator, "ص ۴۰، بخش پیشوند «هم»");
+    assert.equal(rule.source.locator, "ص ۴۱، بخش پیشوند «هم»");
   }
 });
