@@ -67,9 +67,19 @@ test("requires separation after final y but only recommends it after ط and ظ",
   assert.ok(byRule(result, recommendedPluralHaRule.id).every((item) => item.autoFix === null));
   assert.equal(applyFixes(input, result.fixes), "نی‌ها، خط‌مشی‌ها، استنباطها و تلفظها");
 });
-test("recognizes additional explicit examples from the standard", () => {
-  const result = run("آنزیمها، حساسیتها، دانستنیها، نشستها و فردوسیها");
+test("recognizes the exact foreign-word examples on printed page 41", () => {
+  const result = run("آنزیمها، پوزیسیونها، فرمالیستها، مارکسیستها و ویتامینها");
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 5);
+});
+
+test("recognizes the exact pronounced-final-he examples on printed page 41", () => {
+  const result = run("بمبها، پلهها، سفینهها و فقیهها");
+  assert.equal(byRule(result, requiredPluralHaRule.id).length, 4);
+});
+
+test("recognizes the explicit toothy and proper-name examples", () => {
+  const result = run("پیش‌بینیها، حساسیتها، دانستنیها، نشستها، سعدیها، فردوسیها، مولویها و هدایتها");
+  assert.equal(byRule(result, requiredPluralHaRule.id).length, 8);
 });
 test("does not mistake listed non-plural words for the plural suffix", () => {
   for (const word of ["تنها", "تنهایی", "رها", "بها", "آها", "مها", "سها", "فقها", "سفها", "انتها", "اشتها", "منتها", "منها", "منهای", "گرانبها", "خونبها", "کمبها", "پربها"]) {
