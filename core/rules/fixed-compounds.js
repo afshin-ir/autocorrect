@@ -43,7 +43,7 @@ const FIXED_ZWNJ_WORDS = new Set([
 ]);
 
 const CORRECTIONS = Object.freeze([
-  // Printed pages 34–35. The rule for «را» is intentionally not generalized:
+  // Printed pages 35–36. The rule for «را» is intentionally not generalized:
   // «مرا» and «چرا» are lexical/semantic exceptions, so suffix guessing is unsafe.
   ...[
     ["این طور", "این‌طور"], ["اینطور", "این‌طور"], ["آن طور", "آن‌طور"], ["آنطور", "آن‌طور"], ["آنگونه", "آن‌گونه"],
@@ -68,7 +68,7 @@ const CORRECTIONS = Object.freeze([
     ["ایخدا", "ای خدا"], ["ایکه", "ای که"]
   ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P35_36 })),
 
-  // Printed page 36: proper names. Keep these as suggestions because their
+  // Printed page 37: proper names. Keep these as suggestions because their
   // interpretation depends on recognizing the complete personal/place name.
   ...[
     ["ابا عبدالله", "اباعبدالله"], ["ابن سینا", "ابن‌سینا"], ["ابو القاسم", "ابوالقاسم"],
@@ -85,7 +85,7 @@ const CORRECTIONS = Object.freeze([
     trigger, replacement, source: SOURCE_P37, severity: "suggestion", autoFix: false
   })),
 
-  // Printed pages 36–37: exact prefix examples.
+  // Printed pages 37–38: exact prefix examples.
   ...[
     ["ابر رسانا", "ابررسانا"], ["ارتا دندانپزشکی", "ارتادندانپزشکی"], ["بین رشته‌ای", "بینارشته‌ای"], ["بین‌رشته‌ای", "بینارشته‌ای"],
     ["با قاعده", "باقاعده"], ["باز آفرینی", "بازآفرینی"], ["بر آورد", "برآورد"],
@@ -103,7 +103,7 @@ const CORRECTIONS = Object.freeze([
     ["نیم بند", "نیم‌بند"], ["نیمبند", "نیم‌بند"]
   ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P37_38 })),
 
-  // Printed page 38: combinations with «به».
+  // Printed page 39: combinations with «به».
   ...[
     ["به خصوص", "به‌خصوص"], ["به سختی", "به‌سختی"], ["به محض", "به‌محض"],
     ["به موجب", "به‌موجب"], ["به جهت", "به‌جهت"]
