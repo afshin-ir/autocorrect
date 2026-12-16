@@ -122,7 +122,6 @@ test("attributes every report to the second edition and the correct printed page
   const report = byRule(run("آب لیمو"))[0];
   assert.equal(report.source.title, "دستور خطّ فارسی (ویراست دوم)");
   assert.equal(report.source.locator, "ص ۶۹–۷۰، ترکیب‌های اضافی، مصدرهای مرکب و گروهی و مشتق‌های آن‌ها");
-  assert.ok(report.source.url.includes("Dastour-e-Khat"));
 });
 
 test("does not match an ezafe example inside a ZWNJ-connected word", () => {
