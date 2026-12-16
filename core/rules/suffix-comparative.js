@@ -6,17 +6,6 @@ const GUIDE_SOURCE = Object.freeze({
   locator: "ص ۳۹، قاعدهٔ پسوندهای «تر» و «ترین»",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
-const DICTIONARY_SOURCE = Object.freeze({
-  title: "فرهنگ املایی خط فارسی بر اساس دستور خط فارسی",
-  publisher: "فرهنگستان زبان و ادب فارسی",
-  authors: "علی‌اشرف صادقی و زهرا زندی‌مقدم",
-  locator: "مدخل «تر، ترین»",
-  url: "https://afshin-ir.github.io/emla/dictionary.html"
-});
-const LEGACY_SOURCE = Object.freeze({
-  title: "رفتار پیشین افزونهٔ دستورخط",
-  locator: "content.js، attachedSuperlativeExceptions"
-});
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const WORD = "[\\p{L}\\p{M}\\u200c]+";
@@ -42,13 +31,6 @@ function findFeatureEntry(form, featureName, context) {
   return lexicon.lookup(form).find((entry) =>
     Object.prototype.hasOwnProperty.call(entry.features, featureName)
   ) || null;
-}
-
-function sourceForEntry(entry) {
-  if (!entry) return GUIDE_SOURCE;
-  if (entry.sourceId === "academy-orthographic-dictionary") return DICTIONARY_SOURCE;
-  if (entry.sourceId === "legacy-project-rule") return LEGACY_SOURCE;
-  return GUIDE_SOURCE;
 }
 
 function formatComparative(stem, suffix) {
@@ -94,7 +76,7 @@ function analyzeStandardForms(inputText, context = {}) {
       const replacement = exceptionEntry
         ? exceptionEntry.features[featureName]
         : formatComparative(stem, suffix);
-      const source = sourceForEntry(exceptionEntry);
+      const source = GUIDE_SOURCE;
       const report = makeDiagnostic(
         inputText,
         match,
@@ -111,8 +93,6 @@ function analyzeStandardForms(inputText, context = {}) {
   for (const match of collectMatches(inputText, ATTACHED_SUPERLATIVE_PATTERN)) {
     if (match[2].endsWith("\u200c")) continue;
     const stem = match[2].replace(/\u200c+$/u, "");
-    const whole = stem + match[3];
-    if (lexicon.hasFeature(whole, "attachedSuperlativeException", true)) continue;
     const replacement = formatComparative(stem, match[3]);
     const report = makeDiagnostic(
       inputText,
