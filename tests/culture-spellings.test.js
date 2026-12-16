@@ -3,6 +3,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { analyzeCultureSpellings, buildCultureIndex, cultureSpellingsRule, BASE_WORDS } = require("../core/rules/culture-spellings.js");
+const { analyzeExperimentalText } = require("../core/experimental-engine.js");
+const { mapLegacyRuleSettings } = require("../core/settings-policy.js");
 
 test("loads the restored culture spelling bank without changing its entries", () => {
   assert.equal(BASE_WORDS.length, 30867);
@@ -46,4 +48,23 @@ test("skips ambiguous normalized keys rather than choosing an arbitrary form", (
 test("the culture spelling rule is disabled by default and review-only", () => {
   assert.equal(cultureSpellingsRule.defaultEnabled, false);
   assert.deepEqual(cultureSpellingsRule.modes, ["review"]);
+});
+
+test("the restored checkbox enables culture suggestions only when explicitly selected", () => {
+  const input = "آب صاف کن";
+  const defaultResult = analyzeExperimentalText(input, { mode: "review" });
+  const enabled = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ preferredWordsEnabled: true }),
+    context: { cultureSpellings: { overrides: {}, disabled: [] } }
+  });
+  const disabled = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ preferredWordsEnabled: false }),
+    context: { cultureSpellings: { overrides: {}, disabled: [] } }
+  });
+  assert.ok(defaultResult.diagnostics.every((item) => item.ruleId !== cultureSpellingsRule.id));
+  assert.ok(enabled.diagnostics.some((item) => item.ruleId === cultureSpellingsRule.id));
+  assert.ok(disabled.diagnostics.every((item) => item.ruleId !== cultureSpellingsRule.id));
+  assert.ok(enabled.diagnostics.every((item) => item.autoFix === null));
 });
