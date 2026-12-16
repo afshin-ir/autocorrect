@@ -94,6 +94,14 @@ tbody tr:hover { background: #fbfcfc; }
 .status.error { color: #b54c4c; }
 .culture-manager { padding: 0; margin-bottom: 18px; }
 .culture-content { padding-bottom: 16px; }
+.culture-custom-editor { display: flex; flex-direction: column; gap: 7px; margin: 12px 0 16px; padding: 12px; border: 1px solid #e5ebea; border-radius: 7px; background: #fbfcfc; }
+.culture-custom-editor > label, .culture-custom-heading { color: #4d625e; font-size: 13px; font-weight: 600; }
+.culture-custom-fields { display: grid; grid-template-columns: minmax(0, 1fr) 170px auto; gap: 7px; }
+.culture-custom-fields input, .culture-custom-fields select { min-width: 0; min-height: 36px; padding: 6px 9px; border: 1px solid #cfd9d8; border-radius: 6px; background: #fff; font: inherit; }
+.culture-custom-editor small { color: #758581; font-size: 12px; line-height: 1.7; }
+.culture-custom-heading { margin: 12px 0 7px; }
+.culture-custom-entries { max-height: 220px; margin-bottom: 8px; }
+
 .culture-search-field { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
 .culture-search-field label { color: #4d625e; font-size: 13px; }
 .culture-results-summary { margin: 8px 0; color: #758581; font-size: 12px; }
@@ -124,6 +132,7 @@ tbody tr:hover { background: #fbfcfc; }
   .rules-title { font-size: 14px; }
   .rules-open-action { min-height: 38px; padding: 7px 10px; border-radius: 7px; }
   .culture-row { grid-template-columns: 1fr; gap: 8px; }
+  .culture-custom-fields { grid-template-columns: 1fr; }
   .culture-actions { justify-content: flex-start; }
   .toolbar { width: 100%; }
   .toolbar .button { flex: 1; min-width: 0; padding-inline: 9px; gap: 6px; font-size: 13px; }

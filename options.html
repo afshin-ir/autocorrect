@@ -166,6 +166,21 @@
       </button>
       <div id="culture-content" class="rules-content culture-content" hidden>
         <p class="rules-help">برای تغییر صورت مرجّح یا خاموش‌کردن پیشنهاد یک مدخل، آن را جست‌وجو کن. تغییرها فقط در همین دستگاه ذخیره می‌شوند؛ خاموش‌کردن فقط پیشنهاد بر پایهٔ همان مدخل را غیرفعال می‌کند.</p>
+        <div class="culture-custom-editor">
+          <label for="culture-custom-form">افزودن مدخل شخصی</label>
+          <div class="culture-custom-fields">
+            <input id="culture-custom-form" type="text" maxlength="128" autocomplete="off" placeholder="واژه یا ترکیب دلخواه">
+            <select id="culture-custom-type" aria-label="نوع مدخل شخصی">
+              <option value="preferred">صورت مرجّح</option>
+              <option value="accepted">صورت پذیرفته‌شده</option>
+            </select>
+            <button id="culture-custom-add" class="culture-action" type="button">افزودن</button>
+          </div>
+          <small>«صورت مرجّح» برای شکل‌های دیگر پیشنهاد می‌شود؛ «صورت پذیرفته‌شده» از پیشنهادهای همان صورت جلوگیری می‌کند.</small>
+        </div>
+        <p class="culture-custom-heading">مدخل‌های شخصی</p>
+        <div id="culture-custom-entries" class="culture-results culture-custom-entries"></div>
+        <p id="culture-custom-empty" class="empty" hidden>هنوز مدخل شخصی اضافه نکرده‌ای.</p>
         <div class="culture-search-field">
           <label for="culture-search">جست‌وجو در مدخل‌های فرهنگ</label>
           <input id="culture-search" class="search" type="search" autocomplete="off" placeholder="مثلاً: باغبان یا با شکوه">

@@ -349,6 +349,34 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.assertEqual(result["diagnostics"][0]["replacements"], ["آبخوان‌دار"])
         self.assertEqual(result["fixes"], [])
 
+    def test_custom_accepted_and_preferred_forms_run_in_real_firefox(self):
+        result = self.driver.execute_script("""
+            const api = window.DasturkhatRuleEngine;
+            const settings = api.mapLegacyRuleSettings({ preferredWordsEnabled: true });
+            const preferredIndex = api.createPreferredWordIndex({
+              words: [],
+              customEntries: [{ form: "نام‌ویژه", type: "preferred" }]
+            });
+            const acceptedIndex = api.createPreferredWordIndex({
+              words: ["آبخوان‌دار"],
+              customEntries: [{ form: "آبخوان دار", type: "accepted" }]
+            });
+            const preferred = api.analyze("نام ویژه", {
+              mode: "review", settings, context: { preferredWordIndex: preferredIndex }
+            });
+            const accepted = api.analyze("آبخوان‌دار", {
+              mode: "review", settings, context: { preferredWordIndex: acceptedIndex }
+            });
+            return {
+              preferred: preferred.diagnostics.filter((item) => item.ruleId === "fa.lexicon.preferred-words"),
+              accepted: accepted.diagnostics.filter((item) => item.ruleId === "fa.lexicon.preferred-words")
+            };
+        """)
+        self.assertEqual(len(result["preferred"]), 1)
+        self.assertEqual(result["preferred"][0]["replacements"], ["نام‌ویژه"])
+        self.assertEqual(result["preferred"][0]["severity"], "suggestion")
+        self.assertEqual(result["accepted"], [])
+
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
         self.assertEqual(len(result["ruleIds"]), 14)

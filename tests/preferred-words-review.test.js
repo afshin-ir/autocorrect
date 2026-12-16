@@ -74,6 +74,66 @@ test("matches the longest available multiword form and preserves UTF-16 offsets"
   assert.deepEqual(diagnostics[0].replacements, ["آبخوان‌دار"]);
 });
 
+test("custom preferred forms work without a matching seed entry", () => {
+  const index = createPreferredWordIndex({
+    words: [],
+    customEntries: [{ form: "نام‌ویژه", type: "preferred" }]
+  });
+  const diagnostics = findPreferredWordDiagnostics("نام ویژه", index);
+  assert.equal(diagnostics.length, 1);
+  assert.deepEqual(diagnostics[0].replacements, ["نام‌ویژه"]);
+});
+
+test("custom accepted forms suppress seed suggestions for their normalized key", () => {
+  const index = createPreferredWordIndex({
+    words: ["آبخوان‌دار"],
+    customEntries: [{ form: "آبخوان دار", type: "accepted" }]
+  });
+  assert.deepEqual(findPreferredWordDiagnostics("آبخوان‌دار", index), []);
+  assert.deepEqual(findPreferredWordDiagnostics("آبخوان دار", index), []);
+});
+
+test("custom preferred forms override seed preferences and disabled seed entries", () => {
+  const index = createPreferredWordIndex({
+    words: ["آبخوان‌دار"],
+    overrides: { "آبخوان‌دار": "آبخوان‌دارِ پیش‌فرض" },
+    disabled: ["آبخوان‌دار"],
+    customEntries: [{ form: "آبخوان دار", type: "preferred" }]
+  });
+  const diagnostics = findPreferredWordDiagnostics("آبخوان‌دار", index);
+  assert.equal(diagnostics.length, 1);
+  assert.deepEqual(diagnostics[0].replacements, ["آبخوان دار"]);
+});
+
+test("conflicting custom preferred forms remain unresolved", () => {
+  const index = createPreferredWordIndex({
+    words: ["آبخوان‌دار"],
+    customEntries: [
+      { form: "آبخوان دار", type: "preferred" },
+      { form: "آبخواندار", type: "preferred" }
+    ]
+  });
+  assert.deepEqual(findPreferredWordDiagnostics("آبخوان‌دار", index), []);
+});
+
+test("accepted custom entries take precedence over custom preferred entries", () => {
+  const index = createPreferredWordIndex({
+    words: [],
+    customEntries: [
+      { form: "نام‌ویژه", type: "preferred" },
+      { form: "نام ویژه", type: "accepted" }
+    ]
+  });
+  assert.deepEqual(findPreferredWordDiagnostics("نام‌ویژه", index), []);
+});
+
+test("rejects malformed custom preferred entries", () => {
+  assert.throws(() => createPreferredWordIndex({
+    words: [],
+    customEntries: [{ form: "نام", type: "unknown" }]
+  }), TypeError);
+});
+
 test("the integrated rule is review-only and controlled by the existing preference", () => {
   const input = "آبخوان دار";
   const index = createBundledPreferredWordIndex({
