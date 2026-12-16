@@ -56,7 +56,7 @@ test("uses half-space or connected spelling in listed fractions", () => {
 test("handles explicitly listed numbers without waw and preserves accepted alternatives", () => {
   const input = "یک صد، چهار صد، شش صد، هفت صد، هشت صد، دو هزار، یازده هزار، یک میلیون، صد میلیارد";
   const result = run(input);
-  assert.equal(byRule(result).length, 12);
+  assert.equal(byRule(result).length, 9);
   assert.equal(
     applyFixes(input, result.fixes),
     "یک‌صد، چهارصد، شش‌صد، هفت‌صد، هشت‌صد، دوهزار، یازده‌هزار، یک‌میلیون، صدمیلیارد"
@@ -68,6 +68,7 @@ test("keeps lexical compound-number examples as suggestions", () => {
   const input = "۴۷ سالگی، پنج تن، پنج لایه، دوهزار و پانصد ساله، ده پانزده، ده چرخ، سی سالگی، شش دانگ، هفت فلک، هشت بهشت، هفت گنبد، یک خوابه";
   const result = run(input);
   assert.equal(byRule(result).length, 9);
+  assert.equal(byRule(result).length, 12);
   assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
   assert.equal(result.fixes.length, 0);
   assert.equal(applyFixes(input, result.fixes), input);
