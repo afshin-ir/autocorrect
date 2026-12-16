@@ -169,6 +169,17 @@ test("preserves the Academy's already joined and spaced table examples", () => {
   assert.equal(result.fixes.length, 0);
 });
 
+test("preserves every printed example in the Academy's yeh table", () => {
+  const input = [
+    "برادری", "کتابی", "رهروی", "خانه‌ای", "گرهی",
+    "تیزپی‌ای", "کشتی‌ای", "رادیویی", "دانایی", "دانشجویی",
+    "طوبایی", "خلأی", "جزئی"
+  ].join("؛ ");
+  const result = run(input);
+  assert.equal(result.diagnostics.length, 0);
+  assert.equal(result.fixes.length, 0);
+});
+
 test("uses the licensed Hazm word list for common consonant-final stems", () => {
   assert.equal(knownWords.has("کتاب"), true);
   assert.equal(knownWords.has("برادر"), true);
