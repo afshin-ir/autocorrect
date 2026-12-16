@@ -95,3 +95,22 @@ function analyzeCultureSpellings(inputText, context = {}) {
   return diagnostics;
 }
 
+
+const cultureSpellingsRule = Object.freeze({
+  id: "fa.spellings.culture-dictionary",
+  category: "orthography",
+  defaultEnabled: false,
+  defaultSeverity: "suggestion",
+  source: SOURCE,
+  autoFixPolicy: "never",
+  modes: Object.freeze(["review"]),
+  analyze: analyzeCultureSpellings
+});
+
+module.exports = {
+  cultureSpellingsRule,
+  analyzeCultureSpellings,
+  buildCultureIndex,
+  normalizeCultureKey,
+  BASE_WORDS
+};
