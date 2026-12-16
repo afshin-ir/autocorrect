@@ -24,9 +24,9 @@ function byRule(result) {
 
 test("keeps safe typing corrections synchronized with the review rule", () => {
   const source = fs.readFileSync(path.join(__dirname, "../content.js"), "utf8");
-  const block = source.match(/const fixedCompoundCorrections = new Map\\(\\[([\\s\\S]*?)\\]\\);/u);
+  const block = source.match(/const fixedCompoundCorrections = new Map\(\[([\s\S]*?)\]\);/u);
   assert.ok(block, "legacy fixed compound map must exist");
-  const legacyPairs = [...block[1].matchAll(/\\["([^"]+)",\\s*"([^"]+)"\\]/gu)];
+  const legacyPairs = [...block[1].matchAll(/\["([^"]+)",\s*"([^"]+)"\]/gu)];
   const legacyMap = new Map(legacyPairs.map((match) => [match[1], match[2]]));
 
   for (const item of CORRECTIONS.filter((entry) => entry.autoFix !== false)) {
