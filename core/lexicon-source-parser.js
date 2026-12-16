@@ -12,10 +12,10 @@ const QUOTE_TO_CLOSE = Object.freeze({
   "«": "»"
 });
 const CLOSING_QUOTES = new Set(Object.values(QUOTE_TO_CLOSE));
-const SEPARATOR_MEANINGS = Object.freeze({
-  " / ": "equal-preference",
-  "،": "first-preferred",
-  " - ": "rule-based-first-frequency-second"
+const SEPARATOR_CONVENTIONS = Object.freeze({
+  " / ": "equal-preference-if-spelling-alternatives",
+  "،": "first-preferred-if-spelling-alternatives",
+  " - ": "rule-based-first-frequency-second-if-spelling-alternatives"
 });
 
 function scanSource(value) {
@@ -176,10 +176,10 @@ function parseLexiconSourceEntry(input) {
     raw,
     segments: Object.freeze(segments),
     separators: Object.freeze(scanned.separators),
-    separatorSemantics: Object.freeze(scanned.separators.map((separator) =>
+    separatorConventions: Object.freeze(scanned.separators.map((separator) =>
       Object.freeze({
         separator,
-        meaning: SEPARATOR_MEANINGS[separator] || "unclassified"
+        convention: SEPARATOR_CONVENTIONS[separator] || "unclassified"
       })
     )),
     structure: segments.length > 1 ? "multiple-segments" : "single-segment",
