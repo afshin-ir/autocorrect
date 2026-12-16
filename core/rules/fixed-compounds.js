@@ -129,7 +129,10 @@ const CORRECTIONS = Object.freeze([
 
   // These verbal examples depend on the intended syntactic construction.
   ...[
-    ["در گرفت", "درگرفت"], ["فرا می گیرد", "فرامی‌گیرد"]
+    ["در گرفت", "درگرفت"], ["در نگرفت", "درنگرفت"], ["در می گرفت", "درمی‌گرفت"],
+    ["در نمی گرفت", "درنمی‌گرفت"], ["فرا گرفتن", "فراگرفتن"], ["فرا گرفت", "فراگرفت"],
+    ["فرا گرفته", "فراگرفته"], ["فرا می گیرد", "فرامی‌گیرد"], ["ور آمد", "ورآمد"],
+    ["ور می آید", "ورمی‌آید"], ["ور نمی آید", "ورنمی‌آید"]
   ].map(([trigger, replacement]) => ({
     trigger, replacement, source: SOURCE_P59_63, severity: "suggestion", autoFix: false
   }))
