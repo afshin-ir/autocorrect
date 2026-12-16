@@ -20,6 +20,25 @@ function byRule(result) {
   return result.diagnostics.filter((item) => item.ruleId === fixedCompoundsRule.id);
 }
 
+test("preserves the Academy's Arabic-derived spelling examples on printed pages 56–57", () => {
+  const input = [
+    "برائت", "جهت", "رحمت", "قضات", "مراقبت", "نظارت",
+    "آتیه", "علاقه", "مراقبه", "معاینه", "نظاره",
+    "علاقه‌مند", "مراقبه‌ای", "معاینۀ بیمار", "نظارگان",
+    "ثقة‌الاسلام", "خاتمة‌الامر", "دایرة‌المعارف", "کاملةالوداد", "لیلة‌القدر",
+    "آیت‌اللّٰه", "حجّت‌الاسلام",
+    "زکات", "صلات", "مشکات", "حیاتی", "زکاتی", "صلاتی", "مشکاتی",
+    "المثنّیٰ", "الٰه", "الیٰ", "اولیٰ", "حتّیٰ", "علیٰ",
+    "صغریٰ", "طوبیٰ", "عیسیٰ", "کبریٰ", "مجتبیٰ", "مرتضیٰ", "مصطفیٰ", "موسیٰ", "هدیٰ",
+    "اسماعیل", "رحمان", "هارون", "اعلیحضرت", "الهی",
+    "اَعلام‌الهدیٰ", "بَدرالدُّجیٰ", "طوبیٰ‌لک", "لاتُعَدُّولاتُحصیٰ",
+    "سِدرة‌المنتهیٰ", "لاتُحصیٰ", "آل‌طاها", "یاسین"
+  ].join("؛ ");
+  const result = run(input);
+  assert.equal(byRule(result).length, 0);
+  assert.equal(result.fixes.length, 0);
+});
+
 test("attributes every fixed-compound correction to the second edition without a legacy URL", () => {
   assert.equal(fixedCompoundsRule.source.title, "دستور خطّ فارسی (ویراست دوم)");
   for (const item of CORRECTIONS) {
