@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Pronunciation classifications derived from Tihu's tihu.demo.dict.
  * The suffix-giy mappings are independently encoded from the Academy's
- * Dastour-e Khat (new edition), page 46.
+ * Dastour-e Khat (second edition), printed page 47.
  */
 "use strict";
 
@@ -9,11 +9,10 @@ const { createLexicon } = require("../lexicon.js");
 
 const sources = Object.freeze([
   {
-    "id": "academy-orthography-1401",
-    "title": "دستور خط فارسی (ویرایش جدید)",
+    "id": "academy-orthography-1404",
+    "title": "دستور خطّ فارسی (ویراست دوم)",
     "license": "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
-    "url": "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
-    "version": "۱۴۰۱",
+    "version": "۱۴۰۴",
     "attribution": "فرهنگستان زبان و ادب فارسی"
   },
   {
@@ -505,7 +504,7 @@ const entries = Object.freeze([
   },
   {
     "form": "بی علاقه گی",
-    "sourceId": "academy-orthography-1401",
+    "sourceId": "academy-orthography-1404",
     "features": {
       "suffixGiyReplacement": "بی‌علاقگی"
     }
@@ -701,7 +700,7 @@ const entries = Object.freeze([
   },
   {
     "form": "جمله گی",
-    "sourceId": "academy-orthography-1401",
+    "sourceId": "academy-orthography-1404",
     "features": {
       "suffixGiyReplacement": "جملگی"
     }
@@ -780,7 +779,7 @@ const entries = Object.freeze([
   },
   {
     "form": "خانه گی",
-    "sourceId": "academy-orthography-1401",
+    "sourceId": "academy-orthography-1404",
     "features": {
       "suffixGiyReplacement": "خانگی"
     }
@@ -2146,7 +2145,7 @@ const entries = Object.freeze([
   },
   {
     "form": "هفته گی",
-    "sourceId": "academy-orthography-1401",
+    "sourceId": "academy-orthography-1404",
     "features": {
       "suffixGiyReplacement": "هفتگی"
     }
@@ -2171,7 +2170,7 @@ const entries = Object.freeze([
   },
   {
     "form": "همه گی",
-    "sourceId": "academy-orthography-1401",
+    "sourceId": "academy-orthography-1404",
     "features": {
       "suffixGiyReplacement": "همگی"
     }
@@ -2196,7 +2195,7 @@ const entries = Object.freeze([
   },
   {
     "form": "همیشه گی",
-    "sourceId": "academy-orthography-1401",
+    "sourceId": "academy-orthography-1404",
     "features": {
       "suffixGiyReplacement": "همیشگی"
     }
@@ -2302,7 +2301,7 @@ const entries = Object.freeze([
   },
   {
     "form": "ویژه گی",
-    "sourceId": "academy-orthography-1401",
+    "sourceId": "academy-orthography-1404",
     "features": {
       "suffixGiyReplacement": "ویژگی"
     }
