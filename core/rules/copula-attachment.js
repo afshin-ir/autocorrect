@@ -73,6 +73,30 @@ const FUNCTION_WORDS = new Set([
 ]);
 const LONG_VOWELS = new Set(["ا", "و", "ی", "آ"]);
 
+const TABLE_SUFFIX_EXAMPLES = Object.freeze({
+  "تو": Object.freeze({ "ام": "توام", "ایم": "توایم", "اند": "تواند" }),
+  "مترو": Object.freeze({ "اید": "مترواید" }),
+  "رهرو": Object.freeze({ "ای": "رهروی" }),
+  "دانشجو": Object.freeze({ "ای": "دانشجویی", "ایم": "دانشجویم", "اید": "دانشجویید", "اند": "دانشجویند" }),
+  "رادیو": Object.freeze({
+    "ام": "رادیوام", "ات": "رادیوات", "اش": "رادیواش",
+    "مان": "رادیومان", "تان": "رادیوتان", "شان": "رادیوشان"
+  }),
+  "طوبی": Object.freeze({
+    "ام": "طوبایم", "ایم": "طوباییم", "اید": "طوبایید", "اند": "طوبایند",
+    "ای": "طوبایی", "ات": "طوبایت", "اش": "طوبایش",
+    "مان": "طوبایمان", "تان": "طوبایتان", "شان": "طوبایشان"
+  }),
+  "خلأ": Object.freeze({
+    "ام": "خلأم", "ای": "خلأی", "ایم": "خلأیم", "اید": "خلأید", "اند": "خلأند",
+    "مان": "خلأمان", "تان": "خلأتان", "شان": "خلأشان"
+  }),
+  "جزء": Object.freeze({
+    "ام": "جزئم", "ای": "جزئی", "ایم": "جزئیم", "اید": "جزئید",
+    "ات": "جزئت", "اش": "جزئش", "مان": "جزئمان", "تان": "جزئتان", "شان": "جزئشان"
+  })
+});
+
 function isKnown(word, context) {
   if (typeof context.isKnown === "function" && context.isKnown(word)) return true;
   const lexicon = context.lexicon;
@@ -234,15 +258,15 @@ const copulaAttachmentRule = Object.freeze({
       const start = match.index + match[1].length;
       const end = start + match[2].length + 1 + ending.length;
       const last = word[word.length - 1];
-      let replacement = null;
+      let replacement = TABLE_SUFFIX_EXAMPLES[word] && TABLE_SUFFIX_EXAMPLES[word][ending] || null;
 
-      if (last === "ه" || last === "ی") {
+      if (!replacement && (last === "ه" || last === "ی")) {
         replacement = afterHeOrYeh(word, ending, nextWord(inputText, end), context);
-      } else if (last === "ا") {
+      } else if (!replacement && last === "ا") {
         if (ending !== "ای" && !POSSESSIVE_PLURAL.has(ending)) {
           replacement = afterAlef(word, ending, context);
         }
-      } else if (!"آوءأؤئ".includes(last) && ending !== "ای") {
+      } else if (!replacement && !"آوءأؤئ".includes(last) && ending !== "ای") {
         replacement = afterConsonant(word, ending, nextWord(inputText, end), context);
       }
 
