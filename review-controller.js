@@ -35,21 +35,6 @@
       policyPromise = browser.storage.local.get(null).then((storage) => ({
         ruleSettings: engine.mapLegacyRuleSettings(storage),
         reviewPreferences: engine.readReviewPreferences(storage),
-        preferredWordIndex: engine.createPreferredWordIndex({
-          overrides: storage.preferredWordOverrides && typeof storage.preferredWordOverrides === "object" && !Array.isArray(storage.preferredWordOverrides)
-            ? storage.preferredWordOverrides
-            : {},
-          disabled: Array.isArray(storage.preferredWordDisabled)
-            ? storage.preferredWordDisabled.filter((word) => typeof word === "string")
-            : [],
-          customEntries: Array.isArray(storage.preferredWordCustomEntries)
-            ? storage.preferredWordCustomEntries.filter((entry) =>
-              entry && typeof entry === "object" && !Array.isArray(entry) &&
-              typeof entry.form === "string" && entry.form.trim() && entry.form.trim().length <= 128 &&
-              !/[\u0000-\u001f\u007f]/u.test(entry.form) && ["preferred", "accepted"].includes(entry.type)
-            )
-            : []
-        })
       })).then((snapshot) => {
         policySnapshot = snapshot;
         return snapshot;
@@ -75,7 +60,6 @@
       const result = engine.analyze(text, {
         mode: "review",
         settings: policy.ruleSettings,
-        context: { preferredWordIndex: policy.preferredWordIndex }
       });
       const diagnostics = engine.filterReviewDiagnostics(result.diagnostics, policy.reviewPreferences)
         .filter((item) =>
@@ -128,9 +112,7 @@
   if (browser.storage && browser.storage.onChanged) {
     browser.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== "local" || !Object.keys(changes).some((key) =>
-        key.endsWith("Enabled") || key === "reviewShowSuggestions" || key === "reviewShowWarnings" ||
-        key === "preferredWordOverrides" || key === "preferredWordDisabled" ||
-        key === "preferredWordCustomEntries"
+        key.endsWith("Enabled") || key === "reviewShowSuggestions" || key === "reviewShowWarnings"
       )) return;
       policySnapshot = null;
       policyPromise = null;
