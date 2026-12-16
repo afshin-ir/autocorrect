@@ -33,7 +33,7 @@ test("uses the same fixed-compound rule for typing and review corrections", () =
   }
 });
 
-test("corrects explicit spacing examples from printed pages 34–35", () => {
+test("corrects explicit spacing examples from printed pages 35–36", () => {
   const input = "این طور، هر کدام، هیچ کس، چنان که";
   const result = run(input);
   assert.equal(byRule(result).length, 4);
@@ -41,7 +41,7 @@ test("corrects explicit spacing examples from printed pages 34–35", () => {
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۵")));
 });
 
-test("follows lexicalized exceptions and connected forms on printed pages 34–36", () => {
+test("follows lexicalized exceptions and connected forms on printed pages 35–37", () => {
   const input = "این‌که، آن‌که، هر آینه، هر چند، هر طور، هر‌چند، همین‌خانه، هیچ‌کس، این‌خانه";
   const result = run(input);
   assert.equal(byRule(result).length, 6);
@@ -142,7 +142,7 @@ test("applies general full-space rules while preserving listed ZWNJ exceptions",
   assert.equal(applyFixes(input, result.fixes), "این خانه، ای خدا، همین خانه، همان‌جور، هیچ خانه");
 });
 
-test("corrects the exact prefix examples listed on printed pages 36–37", () => {
+test("corrects the exact prefix examples listed on printed pages 37–38", () => {
   const input = "ابر رسانا، با قاعده، پر انرژی، بین‌رشته‌ای، پسا تحریم";
   const result = run(input);
   assert.equal(byRule(result).length, 5);
@@ -153,7 +153,7 @@ test("corrects the exact prefix examples listed on printed pages 36–37", () =>
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۷")));
 });
 
-test("corrects the listed compounds with «به» on printed page 38", () => {
+test("corrects the listed compounds with «به» on printed page 39", () => {
   const input = "به خصوص، به سختی، به محض، به موجب و به جهت";
   const result = run(input);
   assert.equal(byRule(result).length, 5);
