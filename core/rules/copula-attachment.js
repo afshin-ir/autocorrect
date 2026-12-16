@@ -28,7 +28,6 @@ const BARE_PRESENT = new Set(["توان"]);
 const ZWNJ = "\u200c";
 const LETTER = /[\p{L}\p{M}]/u;
 const TOKEN_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+) +(ایم|اید|اند|ام|ای|ات|اش|مان|تان|شان)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
-const SPOKEN_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+) +(شون|تون|مون)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 const SEPARATE_MEDIATOR_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}]+[اوآ]) +(یم|یت|یش|یمان|یتان|یشان|یی|ییم|یید|یند)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 const INDEFINITE_VARIANT_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}]+[هی])[ \u200c]+(?:یی|ئی|ایی|ائی)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 const HAMZA_MEDIATOR_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}]+[اوآ])ئ(ی|یم|ید)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
