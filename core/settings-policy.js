@@ -32,12 +32,10 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
  *   the legacy control's stated scope.
  * - yayeNakerahEnabled: indefinite-ya handling is currently embedded in that
  *   same broad rule, so a safe independent toggle needs a rule split first.
- * - fixedCompoundsEnabled: no equivalent experimental rule is registered.
  */
 const UNMAPPED_LEGACY_SETTINGS = Object.freeze([
   "halfSpaceSuffixEnabled",
-  "yayeNakerahEnabled",
-  "fixedCompoundsEnabled"
+  "yayeNakerahEnabled"
 ]);
 
 function mapLegacyRuleSettings(storage = {}) {
