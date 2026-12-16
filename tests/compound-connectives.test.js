@@ -29,12 +29,12 @@ test("contains only explicit examples from printed pages 71–73", () => {
 });
 
 test("normalizes the exact compound prepositions listed on printed page 71", () => {
-  const input = "از جهتِ؛ از طریقِ؛ از لحاظِ؛ از نظرِ؛ بر اساسِ؛ بر حسبِ؛ بر خلافِ؛ به سببِ؛ به طورِ؛ بعد از؛ به علاوهٔ؛ به وسیلهٔ؛ پیش از؛ در ضمنِ؛ راجع به؛ علاوه بر؛ مبنی بر";
+  const input = "از جهتِ؛ از طریقِ؛ از لحاظِ؛ از نظرِ؛ بر اساسِ؛ بر حسبِ؛ بر خلافِ؛ به سببِ؛ به طورِ؛ بعد از؛ به علاوۀ؛ به وسیلۀ؛ پیش از؛ در ضمنِ؛ راجع به؛ علاوه بر؛ مبنی بر";
   const result = run(input);
   assert.equal(byRule(result).length, 17);
   assert.equal(
     applyFixes(input, result.fixes),
-    "ازجهتِ؛ ازطریقِ؛ ازلحاظِ؛ ازنظرِ؛ براساسِ؛ برحسبِ؛ برخلافِ؛ به‌سببِ؛ به‌طورِ؛ بعداز؛ به‌علاوهٔ؛ به‌وسیلهٔ؛ پیش‌از؛ درضمنِ؛ راجع‌به؛ علاوه‌بر؛ مبنی‌بر"
+    "ازجهتِ؛ ازطریقِ؛ ازلحاظِ؛ ازنظرِ؛ براساسِ؛ برحسبِ؛ برخلافِ؛ به‌سببِ؛ به‌طورِ؛ بعداز؛ به‌علاوۀ؛ به‌وسیلۀ؛ پیش‌از؛ درضمنِ؛ راجع‌به؛ علاوه‌بر؛ مبنی‌بر"
   );
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۷۱")));
 });
