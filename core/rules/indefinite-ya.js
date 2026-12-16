@@ -8,7 +8,7 @@ const SOURCE = Object.freeze({
 const PRONUNCIATION_SOURCE = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)؛ همراه با دادهٔ تلفظ Tihu",
   publisher: "فرهنگستان زبان و ادب فارسی؛ Tihu NLP",
-  locator: "ص ۴۶؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
+  locator: "ص ۴۷؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
   pronunciationSource: {
     title: "Tihu Persia Dictionary",
     publisher: "Tihu NLP",
