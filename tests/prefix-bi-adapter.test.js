@@ -128,3 +128,8 @@ test("supports both typing and review modes without mutating input", () => {
 test("honors registry settings when disabled", () => {
   assert.equal(run("بی توجه و بی دل", "review", false).diagnostics.length, 0);
 });
+
+test("does not match a بی-prefix after a ZWNJ inside another word", () => {
+  assert.equal(byRule(run("پیش‌بی تردید"), prefixBiRule.id).length, 0);
+  assert.equal(byRule(run("پیش‌بی تردید"), ambiguousPrefixBiRule.id).length, 0);
+});
