@@ -14,19 +14,16 @@ const SOURCE_P37_38 = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۳۷–۳۸، نمونه‌های پیشوندی و ترکیبی",
-  url: SOURCE_P35_36.url
 });
 const SOURCE_P39 = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۳۹، ساخت‌های دارای «به»",
-  url: SOURCE_P35_36.url
 });
 const SOURCE_P61_66 = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۶۱–۶۶، نمونه‌های ترکیب و پسوند",
-  url: SOURCE_P35_36.url
 });
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
