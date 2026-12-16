@@ -610,3 +610,9 @@ test("preserves explicitly accepted multiple forms and does not normalize betwee
   const input = "آیینمند، آیین‌مند، پرستشگر، پرستش‌گر، راهوار، رهوار، شاهوار، شهوار، پیشباز، پیشواز";
   assert.equal(byRule(run(input)).length, 0);
 });
+
+test("preserves the book's joined lexicalized exceptions on pages 63–64", () => {
+  const input = "آبخیز، آبدار، آتشبار، آشپز، استاندار، بازیکن، بخشدار، بنکدار، پاسدار، جانباز، حسابدار، راهدَار، رگبار، رنگرز، زهتاب، سالگرد، سالنما، فرماندار، کامران، کهربا، لاشخور، مهتاب، ولگرد، چنو، سکنجبین، سیصد، شاهسپرم، کمابیش، نستعلیق، ولنگاری، هشیار، همو";
+  assert.equal(byRule(run(input)).length, 0);
+});
+
