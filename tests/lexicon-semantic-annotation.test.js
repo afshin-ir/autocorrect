@@ -107,7 +107,8 @@ test("supports each documented parenthetical role when evidence is attached", ()
     "lexical_alternative",
     "spelling_variation",
     "explanation_or_example",
-    "grammatical_category"
+    "grammatical_category",
+    "subject_field"
   ];
   const annotation = baseAnnotation({
     evidence: [directEntryEvidence()],
