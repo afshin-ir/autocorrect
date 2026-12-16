@@ -554,3 +554,8 @@ test("uses the rulebook as the source for every correction", () => {
 test("does not match fixed examples inside a ZWNJ-connected word", () => {
   assert.equal(byRule(run("پیش‌این طور؛ پیش‌بهانه گیر")).length, 0);
 });
+
+test("preserves explicitly accepted multiple forms and does not normalize between them", () => {
+  const input = "آیینمند، آیین‌مند، پرستشگر، پرستش‌گر، راهوار، رهوار، شاهوار، شهوار، پیشباز، پیشواز";
+  assert.equal(byRule(run(input)).length, 0);
+});
