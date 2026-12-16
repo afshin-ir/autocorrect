@@ -322,6 +322,35 @@ test("offers review-only suggestions for page-62 lexicalized exceptions", () => 
   }
 });
 
+test("offers review-only suggestions for page-63 lexicalized and به compounds", () => {
+  const examples = [
+    ["بس آمد", "بسامد"], ["پی آمد", "پیامد"], ["تک آور", "تکاور"],
+    ["خوش آمد", "خوشامد"], ["خوش آیند", "خوشایند"],
+    ["دست آورد", "دستاورد"], ["دست آویز", "دستاویز"],
+    ["رزم آیش", "رزمایش"], ["گرد همایی", "گردهمایی"],
+    ["گرم آبه", "گرمابه"], ["نو شابه", "نوشابه"],
+    ["هم آورد", "هماورد"], ["هم آویز", "هماویز"],
+    ["هم آهنگ", "هماهنگ"], ["هم آیش", "همایش"],
+    ["جنگ آور", "جنگاور"], ["دل آور", "دلاور"], ["فنا وری", "فناوری"],
+    ["خنده آور", "خنده‌آور"],
+    ["به بود", "بهبود"], ["به داد", "بهداد"], ["به داری", "بهداری"],
+    ["به داشت", "بهداشت"], ["به دان", "بهدان"], ["به دخت", "بهدخت"],
+    ["به دین", "بهدین"], ["به روز", "بهروز"], ["به روش", "بهروش"],
+    ["به زراعی", "بهزراعی"], ["به زیستی", "بهزیستی"], ["به ساز", "بهساز"],
+    ["به کیش", "بهکیش"], ["به گزینی", "بهگزینی"], ["به گویی", "بهگویی"],
+    ["به نام", "بهنام"], ["به آذین", "به‌آذین"], ["به آفرید", "به‌آفرید"],
+    ["به آوا", "به‌آوا"], ["به آیین", "به‌آیین"], ["به افزار", "به‌افزار"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+});
+
 test("offers review-only suggestions for the page-64–65 linker and repetition examples", () => {
   const examples = [
     ["پول مول", "پول‌مول"], ["پول و پله", "پول‌وپله"],
