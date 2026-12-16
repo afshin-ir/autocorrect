@@ -44,8 +44,8 @@ const ENTRIES = Object.freeze([
   { parts: ["دوهزار", "و", "شش‌صدُمین"], separators: [" ", " "], kind: "ordinal", autoFix: true },
   // Printed page 66: fractional numbers.
   { parts: ["یک", "چهارم"], separators: ["‌"], kind: "fraction", autoFix: true },
-  { parts: ["دوپنجم"], separators: [""], kind: "fraction", autoFix: true },
-  { parts: ["چهارپنجم"], separators: [""], kind: "fraction", autoFix: true },
+  { parts: ["دو", "پنجم"], separators: [""], kind: "fraction", autoFix: true },
+  { parts: ["چهار", "پنجم"], separators: [""], kind: "fraction", autoFix: true },
   { parts: ["هفت", "دهم"], separators: ["‌"], kind: "fraction", autoFix: true }
 ]);
 function canonicalForm(entry) {
