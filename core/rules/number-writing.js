@@ -1,8 +1,8 @@
 "use strict";
-const SOURCE_NUMBERS_P65_66 = Object.freeze({
+const SOURCE_NUMBERS_P67_68 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۶۵–۶۶، قواعد عددنویسی",
+  locator: "ص ۶۷–۶۸، قواعد عددنویسی",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
@@ -16,12 +16,15 @@ const ENTRIES = Object.freeze([
   { parts: ["۴۷", "سالگی"], separators: [""], kind: "compound", autoFix: false },
   { parts: ["پنج", "تن"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["پنج", "لایه"], separators: ["‌"], kind: "compound", autoFix: false },
-  { parts: ["دوازده", "و", "نیم"], separators: ["‌", ""], kind: "compound", autoFix: false },
   { parts: ["سی", "سالگی"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["شش", "دانگ"], separators: ["‌"], kind: "compound", autoFix: false },
-  { parts: ["شش", "بهشت"], separators: ["‌"], kind: "compound", autoFix: false },
+  { parts: ["هشت", "بهشت"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هفت", "گنبد"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["یک", "خوابه"], separators: ["‌"], kind: "compound", autoFix: false },
+  { parts: ["دوهزار", "پانصد", "ساله"], separators: ["", ""], kind: "compound", autoFix: false },
+  { parts: ["ده", "پانزده"], separators: ["‌"], kind: "compound", autoFix: false },
+  { parts: ["ده", "چرخ"], separators: ["‌"], kind: "compound", autoFix: false },
+  { parts: ["هفت", "فلک"], separators: ["‌"], kind: "compound", autoFix: false },
   // Printed page 65: mathematical numbers without waw.
   { parts: ["یک", "صد"], separators: ["‌"], accepted: ["یکصد"], kind: "cardinal", autoFix: true },
   { parts: ["چهار", "صد"], separators: [""], kind: "cardinal", autoFix: true },
@@ -29,7 +32,7 @@ const ENTRIES = Object.freeze([
   { parts: ["هفت", "صد"], separators: ["‌"], accepted: ["هفتصد"], kind: "cardinal", autoFix: true },
   { parts: ["هشت", "صد"], separators: ["‌"], accepted: ["هشتصد"], kind: "cardinal", autoFix: true },
   { parts: ["دو", "هزار"], separators: [""], kind: "cardinal", autoFix: true },
-  { parts: ["پانزده", "هزار"], separators: ["‌"], kind: "cardinal", autoFix: true },
+  { parts: ["یازده", "هزار"], separators: ["‌"], kind: "cardinal", autoFix: true },
   { parts: ["یک", "میلیون"], separators: ["‌"], kind: "cardinal", autoFix: true },
   { parts: ["صد", "میلیارد"], separators: ["‌"], kind: "cardinal", autoFix: true },
   // Printed page 65: mathematical numbers with waw.
@@ -40,12 +43,12 @@ const ENTRIES = Object.freeze([
   // Printed page 66: ordinal numbers.
   { parts: ["بیست", "و", "سوم"], separators: [" ", " "], kind: "ordinal", autoFix: true },
   { parts: ["سی", "و", "یکمین"], separators: [" ", " "], kind: "ordinal", autoFix: true },
-  { parts: ["یکصد", "و", "چهل", "و", "چهارم"], separators: [" ", " ", " ", " "], kind: "ordinal", autoFix: true },
-  { parts: ["دوهزار", "و", "شش‌صدُمین"], separators: [" ", " "], kind: "ordinal", autoFix: true },
+  { parts: ["یک", "صد", "و", "چهل", "و", "چهارم"], separators: ["‌", " ", " ", " ", " "], kind: "ordinal", autoFix: true },
+  { parts: ["دوهزار", "و", "شش‌صدمین"], separators: [" ", " "], kind: "ordinal", autoFix: true },
   // Printed page 66: fractional numbers.
   { parts: ["یک", "چهارم"], separators: ["‌"], kind: "fraction", autoFix: true },
   { parts: ["دو", "پنجم"], separators: [""], kind: "fraction", autoFix: true },
-  { parts: ["چهار", "پنجم"], separators: [""], kind: "fraction", autoFix: true },
+  { parts: ["چهار", "ششم"], separators: [""], kind: "fraction", autoFix: true },
   { parts: ["هفت", "دهم"], separators: ["‌"], kind: "fraction", autoFix: true }
 ]);
 function canonicalForm(entry) {
@@ -72,7 +75,7 @@ function analyzeNumberWriting(inputText) {
           : "اگر مقصود ترکیب واژگانیِ نمونهٔ کتاب باشد، صورت «" + canonical + "» است؛ این مورد به‌دلیل احتمال ساخت نحوی آزاد فقط پیشنهاد می‌شود.",
         replacements: [canonical],
         severity: autoFix ? "error" : "suggestion",
-        autoFix, source: SOURCE_NUMBERS_P65_66
+        autoFix, source: SOURCE_NUMBERS_P67_68
       });
     }
   }
@@ -85,7 +88,7 @@ const numberWritingRule = Object.freeze({
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "error",
-  source: SOURCE_NUMBERS_P65_66,
+  source: SOURCE_NUMBERS_P67_68,
   autoFixPolicy: "safe-only",
   modes: Object.freeze(["typing", "review"]),
   analyze: analyzeNumberWriting
