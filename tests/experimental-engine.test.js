@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const { experimentalLexicon } = require("../core/data/experimental-lexicon.js");
+const { mapLegacyRuleSettings } = require("../core/settings-policy.js");
 const {
   experimentalRules,
   analyzeExperimentalText,
@@ -88,6 +89,36 @@ test("runs all experimental rule adapters together using one composed lexicon", 
     result.diagnostics.filter((item) => item.ruleId === "fa.suffix.giy-lexicalized").length,
     1
   );
+});
+
+test("legacy suffix and indefinite-ya checkboxes work independently", () => {
+  const input = "خسته ام؛ خانه ای";
+  const suffixOnly = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({
+      halfSpaceSuffixEnabled: true,
+      yayeNakerahEnabled: false
+    })
+  });
+  assert.equal(applyFixes(input, suffixOnly.fixes), "خسته‌ام؛ خانه ای");
+
+  const yaOnly = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({
+      halfSpaceSuffixEnabled: false,
+      yayeNakerahEnabled: true
+    })
+  });
+  assert.equal(applyFixes(input, yaOnly.fixes), "خسته ام؛ خانه‌ای");
+
+  const bothOff = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({
+      halfSpaceSuffixEnabled: false,
+      yayeNakerahEnabled: false
+    })
+  });
+  assert.equal(bothOff.diagnostics.length, 0);
 });
 
 test("the experimental engine exposes a stable registry of twenty-one rules", () => {
