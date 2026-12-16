@@ -35,12 +35,12 @@ test("allows a user to disable an individual culture entry", () => {
 });
 
 test("skips ambiguous normalized keys rather than choosing an arbitrary form", () => {
-  const words = ["واژه", "وا‌ژه"];
   const context = { cultureSpellings: { overrides: {}, disabled: [] } };
   const index = buildCultureIndex(context);
   assert.ok(index instanceof Map);
-  // The actual culture bank contains no unambiguous entry for this synthetic collision.
-  assert.equal(analyzeCultureSpellings("وا ژه", context).length, 0);
+  // Both «آبرو» and «آب‌رو» share a normalized key, so the engine must not guess.
+  assert.equal(index.has("آبرو"), false);
+  assert.equal(analyzeCultureSpellings("آب رو", context).length, 0);
 });
 
 test("the culture spelling rule is disabled by default and review-only", () => {
