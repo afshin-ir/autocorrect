@@ -264,10 +264,12 @@ const copulaAttachmentRule = Object.freeze({
     for (const match of inputText.matchAll(TOKEN_PATTERN)) {
       const word = match[2].replace(/\u200c+$/u, "");
       const ending = match[3];
-      if (ending === "یی" ? !yaEnabled : !suffixEnabled) continue;
       const start = match.index + match[1].length;
       const end = start + match[2].length + 1 + ending.length;
       const last = word[word.length - 1];
+      const hasExplicitTableForm = Boolean(TABLE_SUFFIX_EXAMPLES[word]?.[ending]);
+      const isYaScope = ending === "ای" && (last === "ه" || last === "ی") && !hasExplicitTableForm;
+      if (isYaScope ? !yaEnabled : !suffixEnabled) continue;
       let replacement = TABLE_SUFFIX_EXAMPLES[word] && TABLE_SUFFIX_EXAMPLES[word][ending] || null;
 
       if (!replacement && (last === "ه" || last === "ی")) {
@@ -301,6 +303,7 @@ const copulaAttachmentRule = Object.freeze({
       const word = match[2];
       if (!isKnown(word, context)) continue;
       const ending = match[3];
+      if (ending === "یی" ? !yaEnabled : !suffixEnabled) continue;
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
       pushFix(
