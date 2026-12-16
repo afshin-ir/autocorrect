@@ -12,6 +12,7 @@ const halfSpaceHamInput = $("half-space-ham");
 const halfSpaceYaInput = $("half-space-ya");
 const halfSpaceFixedInput = $("half-space-fixed");
 const reviewShowSuggestionsInput = $("review-show-suggestions");
+const bookPreferredSpellingsInput = $("book-preferred-spellings");
 const reviewShowWarningsInput = $("review-show-warnings");
 const rulesToggle = $("rules-toggle");
 const rulesContent = $("rules-content");
@@ -251,17 +252,20 @@ async function loadRulesPanelState() {
 async function loadReviewPreferences() {
   const settings = await browser.storage.local.get({
     reviewShowSuggestions: true,
-    reviewShowWarnings: true
+    reviewShowWarnings: true,
+    bookPreferredSpellingsEnabled: true
   });
   reviewShowSuggestionsInput.checked = settings.reviewShowSuggestions !== false;
   reviewShowWarningsInput.checked = settings.reviewShowWarnings !== false;
+  bookPreferredSpellingsInput.checked = settings.bookPreferredSpellingsEnabled !== false;
 }
 
 async function saveReviewPreferences() {
   try {
     await browser.storage.local.set({
       reviewShowSuggestions: reviewShowSuggestionsInput.checked,
-      reviewShowWarnings: reviewShowWarningsInput.checked
+      reviewShowWarnings: reviewShowWarningsInput.checked,
+      bookPreferredSpellingsEnabled: bookPreferredSpellingsInput.checked
     });
     const status = $("review-preferences-status");
     status.textContent = "تنظیمات بازبینی ذخیره شد.";
@@ -310,6 +314,7 @@ async function loadHalfSpaceSettings() {
   updateRulesSummary();
 }
 
+bookPreferredSpellingsInput.addEventListener("change", saveReviewPreferences);
 reviewShowSuggestionsInput.addEventListener("change", saveReviewPreferences);
 reviewShowWarningsInput.addEventListener("change", saveReviewPreferences);
 
