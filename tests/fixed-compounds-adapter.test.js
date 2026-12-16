@@ -111,6 +111,28 @@ test("does not import unsupported or uncertain forms from secondary lists", () =
   assert.equal(byRule(run(input)).length, 0);
 });
 
+test("covers explicit present-stem and repeated-compound examples on pages 61–62", () => {
+  const examples = [
+    ["اندوه بار", "اندوه‌بار"], ["ریاضی دان", "ریاضی‌دان"], ["زبان شناس", "زبان‌شناس"],
+    ["گیاه شناس", "گیاه‌شناس"], ["مشتق بار", "مشتق‌بار"], ["موسیقی دان", "موسیقی‌دان"],
+    ["پایین پایین‌ها", "پایین‌پایین‌ها"], ["خط خطی", "خط‌خطی"], ["کم کم", "کم‌کم"],
+    ["لنگ لنگان", "لنگ‌لنگان"], ["یکی یکی", "یکی‌یکی"],
+    ["جا به جا", "جابه‌جا"], ["جابه جا", "جابه‌جا"], ["جور و اجور", "جورواجور"],
+    ["دم به دم", "دم‌به‌دم"], ["سر به سر", "سربه‌سر"], ["سر تا سر", "سرتاسر"],
+    ["گوش تا گوش", "گوش‌تاگوش"], ["لحظه به لحظه", "لحظه‌به‌لحظه"], ["مو به مو", "موبه‌مو"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(applyFixes(input, result.fixes), expected, input);
+  }
+});
+
+test("preserves full-space repetitions and context-dependent conjunctions", () => {
+  const input = "خیس خیس، داغ داغ، آب و هوا";
+  assert.equal(byRule(run(input)).length, 0);
+});
+
 test("keeps proper-name constructions as suggestions, not automatic fixes", () => {
   const input = "محمد‌بن زکریای رازی، ابن سینا و حسین بن‌علی";
   const result = run(input);
