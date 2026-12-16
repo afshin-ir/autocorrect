@@ -90,11 +90,12 @@ test("runs all experimental rule adapters together using one composed lexicon", 
   );
 });
 
-test("the experimental engine exposes a stable registry of twenty rules", () => {
-  assert.equal(experimentalRules.length, 20);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 20);
+test("the experimental engine exposes a stable registry of twenty-one rules", () => {
+  assert.equal(experimentalRules.length, 21);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 21);
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.compounds.prepositions-conjunctions"));
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.book-approved-general"));
+  assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.culture-dictionary"));
 });
 
 test("ambiguous final-he pronunciation is review-only and never auto-applied", () => {
