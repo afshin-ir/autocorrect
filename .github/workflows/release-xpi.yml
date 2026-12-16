@@ -17,6 +17,9 @@ jobs:
       - name: دریافت کد
         uses: actions/checkout@v4
 
+      - name: ساخت bundle موتور بازبینی
+        run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
+
       - name: بررسی نسخه و ساختار فایل‌ها
         shell: bash
         run: |
@@ -45,7 +48,7 @@ jobs:
           VERSION="$(node -p "require('./manifest.json').version")"
           mkdir -p dist
           zip -qr "dist/Dasturkhat-${VERSION}.xpi" \
-            manifest.json background.js content.js dictionary.json \
+            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
 
