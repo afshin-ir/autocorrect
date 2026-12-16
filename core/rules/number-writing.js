@@ -1,5 +1,6 @@
 "use strict";
 // Examples and printed-page locators are reconciled with the 1404 Word edition.
+// Keep ambiguous compound-number examples suggestion-only.
 const SOURCE_NUMBERS_P67_68 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
