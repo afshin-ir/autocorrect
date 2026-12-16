@@ -179,7 +179,11 @@ function renderCustomCultureEntries(query) {
     row.append(copy, actions);
     cultureCustomEntriesElement.append(row);
   }
-  $("culture-custom-empty").hidden = visible.length !== 0;
+  const customEmpty = $("culture-custom-empty");
+  customEmpty.textContent = query && cultureCustomEntries.length
+    ? "با این جست‌وجو مدخل شخصی پیدا نشد."
+    : "هنوز مدخل شخصی اضافه نکرده‌ای.";
+  customEmpty.hidden = visible.length !== 0;
 }
 
 function renderCultureManager() {
@@ -776,7 +780,7 @@ $("import-file").addEventListener("change", async (event) => {
     if (data && !Array.isArray(data)) {
       const incomingOverrides = data.preferredWordOverrides;
       if (incomingOverrides && typeof incomingOverrides === "object" && !Array.isArray(incomingOverrides)) {
-        cultureOverrides = { ...cultureOverrides };
+        cultureOverrides = {};
         for (const [word, replacement] of Object.entries(incomingOverrides)) {
           if (cultureWordSet.has(word) && typeof replacement === "string" && replacement.trim()) {
             cultureOverrides[word] = replacement;
@@ -784,7 +788,7 @@ $("import-file").addEventListener("change", async (event) => {
         }
       }
       if (Array.isArray(data.preferredWordDisabled)) {
-        cultureDisabled = new Set([...cultureDisabled, ...data.preferredWordDisabled.filter((word) => cultureWordSet.has(word))]);
+        cultureDisabled = new Set(data.preferredWordDisabled.filter((word) => cultureWordSet.has(word)));
       }
       if (Array.isArray(data.preferredWordCustomEntries)) {
         cultureCustomEntries = normalizeCustomCultureEntries(data.preferredWordCustomEntries);
