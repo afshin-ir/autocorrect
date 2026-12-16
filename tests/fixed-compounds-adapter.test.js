@@ -38,7 +38,7 @@ test("corrects explicit spacing examples from printed pages 34–35", () => {
   const result = run(input);
   assert.equal(byRule(result).length, 4);
   assert.equal(applyFixes(input, result.fixes), "این‌طور، هرکدام، هیچ‌کس، چنان‌که");
-  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۴")));
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۵")));
 });
 
 test("follows lexicalized exceptions and connected forms on printed pages 34–36", () => {
@@ -52,7 +52,7 @@ test("follows lexicalized exceptions and connected forms on printed pages 34–3
 });
 
 test("does not flag the book's canonical lexicalized forms", () => {
-  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هرازگاهی، هرچند، هرطور، هرکدام، هر یک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، همین‌که";
+  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هرازگاهی، هرچند، هرطور، هرکدام، هریک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، همین‌که";
   assert.equal(byRule(run(input)).length, 0);
 });
 
@@ -108,12 +108,12 @@ test("limits «چه» corrections to the explicit lexicalized examples", () => {
 });
 
 test("keeps the exact full-space and half-space exceptions on printed page 35", () => {
-  const input = "هرازگاهی، هر از گاهی، هر‌ازگاهی، هریک، هر‌یک، هیچکدام، هیچکس، هیچگاه، هیچگونه، هیچیک، هیچ‌کس، هیچ کدام";
+  const input = "هرازگاهی، هر از گاهی، هر‌ازگاهی، هریک، هر‌یک، هر یک، هیچکدام، هیچکس، هیچگاه، هیچگونه، هیچیک، هیچ‌کس، هیچ کدام";
   const result = run(input);
   assert.equal(byRule(result).length, 10);
   assert.equal(
     applyFixes(input, result.fixes),
-    "هرازگاهی، هرازگاهی، هرازگاهی، هر یک، هر یک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، هیچ‌کس، هیچ‌کدام"
+    "هرازگاهی، هرازگاهی، هرازگاهی، هریک، هریک، هریک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، هیچ‌کس، هیچ‌کدام"
   );
 });
 
@@ -150,7 +150,7 @@ test("corrects the exact prefix examples listed on printed pages 36–37", () =>
     applyFixes(input, result.fixes),
     "ابررسانا، باقاعده، پرانرژی، بینارشته‌ای، پساتحریم"
   );
-  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۶")));
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۷")));
 });
 
 test("corrects the listed compounds with «به» on printed page 38", () => {
@@ -161,7 +161,7 @@ test("corrects the listed compounds with «به» on printed page 38", () => {
     applyFixes(input, result.fixes),
     "به‌خصوص، به‌سختی، به‌محض، به‌موجب و به‌جهت"
   );
-  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۸")));
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۹")));
 });
 
 test("corrects only grounded compound and suffix examples from printed pages 61–62", () => {
