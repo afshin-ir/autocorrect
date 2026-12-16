@@ -1,0 +1,121 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const { createRuleRegistry } = require("../core/rule-registry.js");
+const { analyzeText } = require("../core/engine.js");
+const { applyFixes } = require("../core/diagnostics.js");
+const { fixedCompoundsRule } = require("../core/rules/fixed-compounds.js");
+
+function run(text, mode = "review", enabled = true) {
+  return analyzeText(text, {
+    registry: createRuleRegistry([fixedCompoundsRule]),
+    mode,
+    settings: { [fixedCompoundsRule.id]: enabled }
+  });
+}
+function byRule(result) {
+  return result.diagnostics.filter((item) => item.ruleId === fixedCompoundsRule.id);
+}
+
+test("corrects explicit spacing examples from printed pages 34–35", () => {
+  const input = "این طور، هر کدام، هیچ کس، چنان که";
+  const result = run(input);
+  assert.equal(byRule(result).length, 4);
+  assert.equal(applyFixes(input, result.fixes), "این‌طور، هرکدام، هیچکس، چنان‌که");
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۴")));
+});
+
+test("applies general full-space rules while preserving listed ZWNJ exceptions", () => {
+  const input = "این‌خانه، ای‌خدا، همین‌خانه، همان‌جور";
+  const result = run(input);
+  assert.equal(byRule(result).length, 3);
+  assert.equal(applyFixes(input, result.fixes), "این خانه، ای خدا، همین خانه، همان‌جور");
+});
+
+test("corrects the exact prefix examples listed on printed pages 36–37", () => {
+  const input = "ابر رسانا، با قاعده، پر انرژی، بین‌رشته‌ای، پسا تحریم";
+  const result = run(input);
+  assert.equal(byRule(result).length, 5);
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "ابررسانا، باقاعده، پرانرژی، بینارشته‌ای، پساتحریم"
+  );
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۶")));
+});
+
+test("corrects the listed compounds with «به» on printed page 38", () => {
+  const input = "به خصوص، به سختی، به محض، به موجب و به جهت";
+  const result = run(input);
+  assert.equal(byRule(result).length, 5);
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "به‌خصوص، به‌سختی، به‌محض، به‌موجب و به‌جهت"
+  );
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۸")));
+});
+
+test("corrects explicit compound and suffix examples from printed pages 59–63", () => {
+  const input = "جشن واره، هم سان، توجیه گر، سفارت خانه و تک تک";
+  const result = run(input);
+  assert.equal(byRule(result).length, 5);
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "جشنواره، همسان، توجیه‌گر، سفارتخانه و تک‌تک"
+  );
+  assert.ok(byRule(result).every((item) => item.source.locator.includes("۵۹")));
+});
+
+test("keeps proper-name constructions as suggestions, not automatic fixes", () => {
+  const input = "محمد‌بن زکریای رازی، ابن سینا و حسین بن‌علی";
+  const result = run(input);
+  assert.equal(byRule(result).length, 3);
+  assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
+  assert.equal(result.fixes.length, 0);
+  assert.equal(applyFixes(input, result.fixes), input);
+  assert.equal(byRule(run("محمد بن علی")).length, 0);
+});
+
+test("keeps syntactically dependent compound-verb cases as suggestions", () => {
+  const input = "در گرفت و فرا می گیرد";
+  const result = run(input);
+  assert.equal(byRule(result).length, 2);
+  assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
+  assert.equal(result.fixes.length, 0);
+});
+
+test("does not report canonical examples", () => {
+  const input = "این‌طور، اینجا، آنجا، هرکدام، هیچکس، ابنسینا، محمد بن علی، جشنواره";
+  assert.equal(run(input).diagnostics.length, 0);
+});
+
+test("preserves punctuation and UTF-16 offsets", () => {
+  const input = "😀 (این طور)، اما به خصوص!";
+  const result = run(input);
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "😀 (این‌طور)، اما به‌خصوص!"
+  );
+  for (const item of byRule(result)) {
+    assert.equal(input.slice(item.start, item.end), item.text);
+  }
+});
+
+test("supports typing and review modes without mutating input", () => {
+  const input = "این طور";
+  assert.equal(run(input, "typing").diagnostics.length, 1);
+  assert.equal(run(input, "review").diagnostics.length, 1);
+  assert.equal(input, "این طور");
+});
+
+test("honors registry settings when disabled", () => {
+  assert.equal(run("این طور و جشن واره", "review", false).diagnostics.length, 0);
+});
+
+test("uses the rulebook as the source for every correction", () => {
+  for (const item of byRule(run("این طور، ابن سینا، جشن واره"))) {
+    assert.equal(item.source.title, "دستور خط فارسی (ویراست جدید)");
+    assert.ok(item.source.locator);
+  }
+});
