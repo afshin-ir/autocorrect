@@ -88,7 +88,7 @@ test("matches the Academy's explicit suffix-table forms for exceptional final vo
   ].join("؛ ");
   const result = run(input);
   assert.equal(applyFixes(input, result.fixes), expected);
-  assert.equal(result.diagnostics.length, 39);
+  assert.equal(result.diagnostics.length, 41);
   assert.ok(result.diagnostics.every((item) => item.autoFix?.policy === "safe-only"));
 });
 
