@@ -102,25 +102,25 @@ const prefixBiRule = Object.freeze({
       if (hasFeature(stem, "biLexicalized", context)) {
         add(match, "بی" + stem, SOURCE, "این واژه به‌صورت پیوسته نوشته می‌شود.");
       } else if (hasFeature(stem, "biPrefix", context)) {
-        add(match, "بی‌" + stem, sourceFor(stem, context), "پیشوند «بی» با نیم‌فاصله به واژهٔ پس از خود متصل می‌شود.");
+        add(match, "بی‌" + stem, SOURCE, "پیشوند «بی» با نیم‌فاصله به واژهٔ پس از خود متصل می‌شود.");
       }
     }
 
     for (const match of collectMatches(inputText, HALF_SPACED_PATTERN)) {
       const stem = match[2];
       if (hasFeature(stem, "biLexicalized", context)) {
-        add(match, "بی" + stem, sourceFor(stem, context), "این واژه به‌صورت پیوسته نوشته می‌شود.");
+        add(match, "بی" + stem, SOURCE, "این واژه به‌صورت پیوسته نوشته می‌شود.");
       } else if (hasFeature(stem, "biPreposition", context)) {
-        add(match, "بی " + stem, sourceFor(stem, context), "«بی» در نقش حرف اضافه با فاصلهٔ کامل نوشته می‌شود.");
+        add(match, "بی " + stem, SOURCE, "«بی» در نقش حرف اضافه با فاصلهٔ کامل نوشته می‌شود.");
       }
     }
 
     for (const match of collectMatches(inputText, ATTACHED_PATTERN)) {
       const stem = match[2];
       if (hasFeature(stem, "biPrefix", context)) {
-        add(match, "بی‌" + stem, sourceFor(stem, context), "پیشوند «بی» با نیم‌فاصله به واژهٔ پس از خود متصل می‌شود.");
+        add(match, "بی‌" + stem, SOURCE, "پیشوند «بی» با نیم‌فاصله به واژهٔ پس از خود متصل می‌شود.");
       } else if (hasFeature(stem, "biPreposition", context)) {
-        add(match, "بی " + stem, sourceFor(stem, context), "«بی» در نقش حرف اضافه با فاصلهٔ کامل نوشته می‌شود.");
+        add(match, "بی " + stem, SOURCE, "«بی» در نقش حرف اضافه با فاصلهٔ کامل نوشته می‌شود.");
       }
     }
 
