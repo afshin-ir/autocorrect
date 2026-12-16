@@ -38,14 +38,12 @@
 | `halfSpaceComparativeEnabled` | `fa.halfspace.suffix-comparative`، `fa.halfspace.suffix-comparative-ambiguous` |
 | `halfSpaceHamEnabled` | `fa.halfspace.prefix-ham`، `fa.halfspace.prefix-ham-ambiguous` |
 | `fixedCompoundsEnabled` | چهار قاعدهٔ ترکیب‌های مستند کتاب |
+| `halfSpaceSuffixEnabled` | `fa.vajban.copula-attachment`؛ فقط زیرمجموعهٔ شناسه‌ها و ضمایر |
+| `yayeNakerahEnabled` | زیرمجموعهٔ یای نکره در `fa.vajban.copula-attachment` و `fa.halfspace.indefinite-ya-ambiguous` |
 | `bookPreferredSpellingsEnabled` | `fa.spellings.book-approved-general` |
 | `preferredWordsEnabled` | `fa.spellings.culture-dictionary` |
 
-سه کلید قدیمی هنوز در موتور بازبینی نگاشت مستقیم ندارند:
-- `halfSpaceSuffixEnabled`
-- `yayeNakerahEnabled`
-
-این کلیدها تا زمان تفکیک قواعد جامع و چندمنظوره عمداً نگاشت نمی‌شوند؛ نباید یک گزینهٔ قدیمی به‌طور ناخواسته چند خانوادهٔ قاعده را فعال یا غیرفعال کند.
+قاعدهٔ جامعِ شناسه‌ها و یای نکره هنوز یک تحلیل‌گر مشترک دارد، اما دو کلید قدیمی به‌صورت مستقل در `context.settings` به آن می‌رسند. موتور فقط وقتی تحلیل‌گر مشترک را فعال می‌کند که دست‌کم یکی از دو خانواده روشن باشد؛ خود تحلیل‌گر نیز هر الگو را با کلید متناظر می‌سنجد. به این ترتیب، خاموش‌کردن یکی از گزینه‌ها خانوادهٔ دیگر را از کار نمی‌اندازد. آزمون یکپارچهٔ موتور هر سه حالت «فقط شناسه‌ها»، «فقط یای نکره» و «هر دو خاموش» را کنترل می‌کند.
 
 ## فرهنگ املایی
 
