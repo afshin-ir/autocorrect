@@ -507,5 +507,30 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         )
 
 
+    def test_number_writing_safe_examples_are_corrected_during_typing(self):
+        cases = [
+            ("بیست‌ویک", "بیست و یک"),
+            ("یک صد", "یک‌صد"),
+            ("دو پنجم", "دوپنجم"),
+        ]
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, expected in cases:
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda driver, expected=expected:
+                    driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
+            )
+
+    def test_contextual_number_compounds_remain_suggestions_during_typing(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys("پنج تن", Keys.SPACE)
+        self.wait.until(
+            lambda driver:
+                driver.find_element(By.ID, "plain").get_attribute("value") == "پنج تن "
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
