@@ -7,6 +7,7 @@ const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const { fixedCompoundsRule } = require("../core/rules/fixed-compounds.js");
+const { analyzeExperimentalText, experimentalRules } = require("../core/experimental-engine.js");
 
 function run(text, mode = "review", enabled = true) {
   return analyzeText(text, {
@@ -177,6 +178,16 @@ test("supports typing and review modes without mutating input", () => {
   assert.equal(run(input, "typing").diagnostics.length, 1);
   assert.equal(run(input, "review").diagnostics.length, 1);
   assert.equal(input, "این طور");
+});
+
+test("registers the rule in the experimental engine for review and typing", () => {
+  assert.ok(experimentalRules.some((rule) => rule.id === fixedCompoundsRule.id));
+  for (const mode of ["review", "typing"]) {
+    const result = analyzeExperimentalText("جشن واره", { mode });
+    const reports = result.diagnostics.filter((item) => item.ruleId === fixedCompoundsRule.id);
+    assert.equal(reports.length, 1, mode);
+    assert.equal(reports[0].replacements[0], "جشنواره", mode);
+  }
 });
 
 test("honors registry settings when disabled", () => {
