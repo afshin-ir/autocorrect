@@ -30,7 +30,7 @@ function loadCustomEntryNormalizer() {
   );
 }
 
-test("custom culture entries are normalized, validated and deduplicated by lookup form", () => {
+test("custom culture entries are normalized and invalid entries are rejected without hiding conflicts", () => {
   const normalize = loadCustomEntryNormalizer();
   assert.deepEqual(normalize([
     { form: "نام‌ویژه", type: "preferred" },
@@ -39,6 +39,7 @@ test("custom culture entries are normalized, validated and deduplicated by looku
     { form: "", type: "preferred" },
     null
   ]), [
+    { form: "نام‌ویژه", type: "preferred" },
     { form: "نام ویژه", type: "accepted" }
   ]);
 });
