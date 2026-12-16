@@ -78,6 +78,18 @@ test("preserves lexicalized exceptions and joined forms cited by the rulebook", 
   assert.equal(byRule(run(input)).length, 0);
 });
 
+test("preserves the six exact joined forms whose second component begins with آ", () => {
+  for (const word of ["پساب", "خوشاب", "دستاس", "زهاب", "گلاب", "مهاب"]) {
+    assert.ok(ACCEPTED_JOINED_EXCEPTIONS.includes(word), word);
+    assert.equal(byRule(run(word)).length, 0, word);
+  }
+  assert.ok(!ACCEPTED_JOINED_EXCEPTIONS.includes("گالب"));
+});
+
+test("keeps the page-70 derivative یاری‌دهنده as a single listed example", () => {
+  assert.equal(SUGGESTIONS.filter((entry) => entry.trigger === "یاری دهنده").length, 1);
+});
+
 test("does not guess between lexicalized nouns and ordinary verb phrases", () => {
   for (const item of CONTEXTUAL_LEXICALIZED_NOUNS) {
     assert.equal(byRule(run(item.ambiguousSequence)).length, 0, item.ambiguousSequence);
