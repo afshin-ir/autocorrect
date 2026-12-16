@@ -1,16 +1,15 @@
 "use strict";
 
 const SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویرایش جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۴۶، جدول «یای نکره و مصدری و نسبت»",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 const PRONUNCIATION_SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)؛ همراه با دادهٔ تلفظ Tihu",
+  title: "دستور خطّ فارسی (ویراست دوم)؛ همراه با دادهٔ تلفظ Tihu",
   publisher: "فرهنگستان زبان و ادب فارسی؛ Tihu NLP",
   locator: "ص ۴۶؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
-  url: SOURCE.url,
   pronunciationSource: {
     title: "Tihu Persia Dictionary",
     publisher: "Tihu NLP",
