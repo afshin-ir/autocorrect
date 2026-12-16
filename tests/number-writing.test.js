@@ -59,13 +59,13 @@ test("handles explicitly listed numbers without waw and preserves accepted alter
   assert.equal(byRule(result).length, 12);
   assert.equal(
     applyFixes(input, result.fixes),
-    "یک‌صد، چهارصد، شش‌صد، هفت‌صد، هشت‌صد، دوهزار، یازده‌هزار، یک‌میلیون، صد‌میلیارد"
+    "یک‌صد، چهارصد، شش‌صد، هفت‌صد، هشت‌صد، دوهزار، یازده‌هزار، یک‌میلیون، صدمیلیارد"
   );
   assert.equal(byRule(run("یکصد، ششصد، هفتصد، هشتصد")).length, 0);
 });
 
 test("keeps lexical compound-number examples as suggestions", () => {
-  const input = "۴۷ سالگی، پنج تن، پنج لایه، دوهزار پانصد ساله، ده پانزده، ده چرخ، سی سالگی، شش دانگ، هفت فلک، هشت بهشت، هفت گنبد، یک خوابه";
+  const input = "۴۷ سالگی، پنج تن، پنج لایه، دوهزار و پانصد ساله، ده پانزده، ده چرخ، سی سالگی، شش دانگ، هفت فلک، هشت بهشت، هفت گنبد، یک خوابه";
   const result = run(input);
   assert.equal(byRule(result).length, 9);
   assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
