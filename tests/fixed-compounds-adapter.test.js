@@ -81,6 +81,17 @@ test("keeps vocative «ای» separate and does not alter already correct forms"
   assert.equal(byRule(run("ای خدا؛ ای که")).length, 0);
 });
 
+test("applies the «که» compounds while preserving the listed lexical exceptions", () => {
+  const input = "چون که؛ چونکه؛ چنان که؛ چنانکه؛ بلکه؛ اینکه؛ آنکه؛ این‌که؛ آن‌که؛ شما که";
+  const result = run(input);
+  assert.equal(byRule(result).length, 4);
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "چون‌که؛ چون‌که؛ چنان‌که؛ چنان‌که؛ بلکه؛ اینکه؛ آنکه؛ این‌که؛ آن‌که؛ شما که"
+  );
+  assert.equal(byRule(run("چون‌که؛ چنان‌که؛ بلکه؛ اینکه؛ آنکه؛ شما که")).length, 0);
+});
+
 test("limits «چه» corrections to the explicit lexicalized examples", () => {
   const input = "چه طور؛ چه‌قدر؛ چه گونه؛ چه کسی؛ چه کتابی";
   const result = run(input);
