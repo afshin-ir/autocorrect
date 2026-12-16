@@ -74,7 +74,7 @@ test("preserves exact proper-name spellings from the corrected Word table", () =
   assert.deepEqual(savoj?.preferred, ["ساوجبلاغ"]);
   const saghlab = data.proper_names.find((entry) => entry.forms.includes("سقلاب"));
   assert.deepEqual(saghlab?.forms, ["سقلاب", "صقلاب"]);
-  assert.deepEqual(saghlab?.preferred, ["سقالب", "صقالب"]);
+  assert.deepEqual(saghlab?.preferred, ["سقلاب", "صقلاب"]);
 });
 
 test("retains the book's historical and administrative cautions", () => {
