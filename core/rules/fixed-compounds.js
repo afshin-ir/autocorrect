@@ -126,6 +126,16 @@ const CORRECTIONS = Object.freeze([
     trigger, replacement, source: SOURCE_P37_38, severity: "suggestion", autoFix: false
   })),
 
+  // Printed page 39: fixed Arabic prepositional forms and the fruit-name compound.
+  ...[
+    ["بال عکس", "بالعکس"], ["برأی العین", "برأی‌العین"],
+    ["به ذاته", "بذاته"], ["به شخصه", "بشخصه"], ["به علاوه", "بعلاوه"],
+    ["به عینه", "بعینه"], ["به نفسه", "بنفسه"], ["ما بازاء", "مابازاء"],
+    ["به لیمو", "به‌لیمو"]
+  ].map(([trigger, replacement]) => ({
+    trigger, replacement, source: SOURCE_P39, severity: "suggestion", autoFix: false
+  })),
+
   // Printed page 39: combinations with «به».
   ...[
     ["به خصوص", "به‌خصوص"], ["به سختی", "به‌سختی"], ["به محض", "به‌محض"],
