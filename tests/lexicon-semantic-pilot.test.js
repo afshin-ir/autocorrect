@@ -484,3 +484,95 @@ test("pilot: an ambiguous explanatory-looking parenthesis remains unknown withou
   assert.equal(annotation.parentheticalAnnotations[0].role, "unknown");
 });
 
+
+
+test("pilot: lexical alternatives and spelling variations use distinct guide examples", () => {
+  const cases = [
+    {
+      text: "برای آنکه",
+      rawText: "(اینکه)",
+      role: "lexical_alternative",
+      claim: "راهنمای صفحهٔ ۲۰ برای آنکه (اینکه) را نمونهٔ بدیل واژه یا ترکیب معرفی می‌کند."
+    },
+    {
+      text: "است",
+      rawText: "(- ست)",
+      role: "spelling_variation",
+      claim: "راهنمای صفحهٔ ۲۰ است (- ست) را نمونهٔ املای متفاوت در بافت جمله می‌آورد."
+    }
+  ];
+
+  for (const [index, item] of cases.entries()) {
+    const annotation = {
+      segments: [{
+        segmentIndex: 0,
+        text: item.text,
+        role: "headword",
+        formStatus: "unknown",
+        evidenceIds: []
+      }],
+      relations: [],
+      parentheticalAnnotations: [{
+        groupId: `guide-${index + 1}`,
+        segmentIndex: 0,
+        rawText: item.rawText,
+        role: item.role,
+        targetSegmentIndices: [],
+        evidenceIds: ["specific-guide-example"],
+        confidence: "high"
+      }],
+      evidence: [
+        evidence(
+          "specific-guide-example",
+          "source_notation_guide",
+          item.claim,
+          20,
+          "specific-example"
+        )
+      ]
+    };
+
+    assert.equal(validateSemanticAnnotation(annotation).valid, true, item.role);
+    assert.equal(annotation.parentheticalAnnotations[0].role, item.role);
+  }
+
+  assert.notEqual(cases[0].role, cases[1].role);
+});
+
+test("pilot: a general notation rule cannot classify an individual parenthesis", () => {
+  const annotation = {
+    segments: [{
+      segmentIndex: 0,
+      text: "برای آنکه",
+      role: "headword",
+      formStatus: "unknown",
+      evidenceIds: []
+    }],
+    relations: [],
+    parentheticalAnnotations: [{
+      groupId: "paren-1",
+      segmentIndex: 0,
+      rawText: "(اینکه)",
+      role: "spelling_variation",
+      targetSegmentIndices: [],
+      evidenceIds: ["general-guide"],
+      confidence: "unassessed"
+    }],
+    evidence: [
+      evidence(
+        "general-guide",
+        "source_notation_guide",
+        "راهنمای کتاب نقش‌های کلی نشانه‌های پرانتز را توضیح می‌دهد، اما این شاهد به این رخداد خاص اختصاص ندارد.",
+        20,
+        "general-convention"
+      )
+    ]
+  };
+
+  const result = validateSemanticAnnotation(annotation);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((item) =>
+    item.path === "parentheticalAnnotations[0].evidenceIds"
+  ));
+});
+
