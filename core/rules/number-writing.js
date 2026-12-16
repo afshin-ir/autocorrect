@@ -21,7 +21,7 @@ const ENTRIES = Object.freeze([
   { parts: ["هشت", "بهشت"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هفت", "گنبد"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["یک", "خوابه"], separators: ["‌"], kind: "compound", autoFix: false },
-  { parts: ["دوهزار", "پانصد", "ساله"], separators: ["", ""], kind: "compound", autoFix: false },
+  { parts: ["دوهزار", "و", "پانصد", "ساله"], separators: ["", "", ""], kind: "compound", autoFix: false },
   { parts: ["ده", "پانزده"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["ده", "چرخ"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هفت", "فلک"], separators: ["‌"], kind: "compound", autoFix: false },
@@ -34,7 +34,7 @@ const ENTRIES = Object.freeze([
   { parts: ["دو", "هزار"], separators: [""], kind: "cardinal", autoFix: true },
   { parts: ["یازده", "هزار"], separators: ["‌"], kind: "cardinal", autoFix: true },
   { parts: ["یک", "میلیون"], separators: ["‌"], kind: "cardinal", autoFix: true },
-  { parts: ["صد", "میلیارد"], separators: ["‌"], kind: "cardinal", autoFix: true },
+  { parts: ["صد", "میلیارد"], separators: [""], kind: "cardinal", autoFix: true },
   // Printed page 65: mathematical numbers with waw.
   { parts: ["بیست", "و", "یک"], separators: [" ", " "], kind: "waw-cardinal", autoFix: true },
   { parts: ["نود", "و", "پنج"], separators: [" ", " "], kind: "waw-cardinal", autoFix: true },
