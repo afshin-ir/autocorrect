@@ -4,30 +4,29 @@ const { createLexicon } = require("../lexicon.js");
 
 const sources = Object.freeze([
   {
-    id: "academy-orthography-1401",
-    title: "دستور خط فارسی (ویرایش جدید)",
+    id: "academy-orthography-1404",
+    title: "دستور خطّ فارسی (ویراست دوم)",
     license: "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
-    url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
-    version: "۱۴۰۱",
+    version: "۱۴۰۴",
     attribution: "فرهنگستان زبان و ادب فارسی"
   }
 ]);
 
 const entries = Object.freeze([
   ...["تردید", "توجه", "حاصل", "حساب", "حوصله", "جهت"].map((form) => ({
-    form, sourceId: "academy-orthography-1401",
+    form, sourceId: "academy-orthography-1404",
     features: { biPrefix: true, biPrefixReason: "explicit-example" }
   })),
   ...["جا", "چاره", "خود", "داد", "دل", "راه", "زار", "عار", "کار", "نوا", "هوش", "هوده", "گانه"].map((form) => ({
-    form, sourceId: "academy-orthography-1401",
+    form, sourceId: "academy-orthography-1404",
     features: { biLexicalized: true, biLexicalizedReason: "explicit-exception" }
   })),
   {
-    form: "هیچ", sourceId: "academy-orthography-1401",
+    form: "هیچ", sourceId: "academy-orthography-1404",
     features: { biPreposition: true, biPrepositionReason: "explicit-prepositional-example" }
   },
   {
-    form: "قرار", sourceId: "academy-orthography-1401",
+    form: "قرار", sourceId: "academy-orthography-1404",
     features: { biPrefix: true, biPrefixReason: "explicit-example" }
   }
 ]);
