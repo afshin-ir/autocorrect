@@ -74,7 +74,7 @@ test("all alternatives are distinct and every required form has a source", () =>
     assert.equal(new Set(entry.replacements).size, entry.replacements.length, entry.trigger);
   }
   assert.equal(REQUIRED_ZWNJ.length, 6);
-  assert.ok(byRule(run("بهانه گیر"))[0].source.locator.includes("۶۶"));
+  assert.ok(byRule(run("بهانه گیر"))[0].source.locator.includes("۶۸"));
 });
 
 test("uses UTF-16 offsets after supplementary characters", () => {
@@ -84,7 +84,7 @@ test("uses UTF-16 offsets after supplementary characters", () => {
   assert.equal(input.slice(reports[0].start, reports[0].end), "بهانه گیر");
 });
 
-test("registers the page-66 rule for both typing and review", () => {
+test("registers the page-68 rule for both typing and review", () => {
   assert.ok(experimentalRules.some((rule) => rule.id === compoundFormsRule.id));
   for (const mode of ["typing", "review"]) {
     const result = analyzeExperimentalRule("بهانه گیر", compoundFormsRule.id, { mode });
