@@ -22,13 +22,13 @@ const REQUIRED_ZWNJ = Object.freeze([
 const CANONICAL_SHORT_FORMS = Object.freeze(["دانشجو", "رهبر", "کامران", "نامزد"]);
 
 const ALTERNATIVE_FORMS = Object.freeze([
-  // Printed page 66, clause 12: proper-name compounds.
+  // Printed page 68, clause 12: proper-name compounds.
   { trigger: "تهران گردی", replacements: ["تهران‌گردی", "تهرانگردی"] },
   { trigger: "حافظ پژوهی", replacements: ["حافظ‌پژوهی", "حافظپژوهی"] },
   { trigger: "سعدی صفت", replacements: ["سعدی‌صفت", "سعدیصفت"] },
   { trigger: "عیسی دم", replacements: ["عیسی‌دم", "عیسیدم"] },
 
-  // Printed page 66, clause 13: exact compound-adjective examples.
+  // Printed page 68, clause 13: exact compound-adjective examples.
   { trigger: "اجل رسیده", replacements: ["اجل‌رسیده", "اجلرسیده"] },
   { trigger: "اخلال کننده", replacements: ["اخلال‌کننده", "اخلالکننده"] },
   { trigger: "ازدحام خبر", replacements: ["ازدحام‌خبر", "ازدحامخبر"] },
@@ -71,7 +71,7 @@ function makeReport(inputText, start, end, replacements, options = {}) {
     start,
     end,
     text,
-    message: options.message || "طبق نمونه‌های صفحهٔ ۶۶ دستور خط، این ترکیب با فاصلهٔ کامل نوشته نمی‌شود.",
+    message: options.message || "طبق نمونه‌های صفحهٔ ۶۸ دستور خط، این ترکیب با فاصلهٔ کامل نوشته نمی‌شود.",
     replacements,
     severity: autoFix ? "error" : "suggestion",
     autoFix,
@@ -90,7 +90,7 @@ function analyzeCompoundForms(inputText) {
       const end = start + entry.trigger.length;
       const report = makeReport(inputText, start, end, [entry.replacement], {
         autoFix: true,
-        message: "طبق بند ۱۱ صفحهٔ ۶۶، این ترکیب باید با نیم‌فاصله نوشته شود."
+        message: "طبق بند ۱۱ صفحهٔ ۶۸، این ترکیب باید با نیم‌فاصله نوشته شود."
       });
       if (report) diagnostics.push(report);
     }
@@ -103,7 +103,7 @@ function analyzeCompoundForms(inputText) {
       const end = start + entry.trigger.length;
       const report = makeReport(inputText, start, end, [...entry.replacements], {
         autoFix: false,
-        message: "طبق بندهای ۱۲ و ۱۳ صفحهٔ ۶۶، نیم‌فاصله یا پیوسته‌نویسی مجاز است؛ یکی از صورت‌های معیار را انتخاب کنید."
+        message: "طبق بندهای ۱۲ و ۱۳ صفحهٔ ۶۸، نیم‌فاصله یا پیوسته‌نویسی مجاز است؛ یکی از صورت‌های معیار را انتخاب کنید."
       });
       if (report) diagnostics.push(report);
     }
