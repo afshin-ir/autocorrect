@@ -101,17 +101,17 @@ test("keeps a nested parenthetical explanation together", () => {
 
 test("preserves source-defined meaning for slash, comma, and spaced hyphen", () => {
   const parsed = parseLexiconSourceEntry("صورت الف / صورت ب، صورت ج - صورت د");
-  assert.deepEqual(parsed.separatorSemantics, [
-    { separator: " / ", meaning: "equal-preference" },
-    { separator: "،", meaning: "first-preferred" },
-    { separator: " - ", meaning: "rule-based-first-frequency-second" }
+  assert.deepEqual(parsed.separatorConventions, [
+    { separator: " / ", convention: "equal-preference-if-spelling-alternatives" },
+    { separator: "،", convention: "first-preferred-if-spelling-alternatives" },
+    { separator: " - ", convention: "rule-based-first-frequency-second-if-spelling-alternatives" }
   ]);
 });
 
 test("does not assign source semantics to unverified separator punctuation", () => {
   const parsed = parseLexiconSourceEntry("صورت الف؛ صورت ب, صورت ج");
-  assert.deepEqual(parsed.separatorSemantics, [
-    { separator: "؛", meaning: "unclassified" },
-    { separator: ",", meaning: "unclassified" }
+  assert.deepEqual(parsed.separatorConventions, [
+    { separator: "؛", convention: "unclassified" },
+    { separator: ",", convention: "unclassified" }
   ]);
 });
