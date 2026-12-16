@@ -69,31 +69,22 @@
 
   document.addEventListener("focusin", (event) => {
     const editor = editorFrom(event.target);
-    if (!editor) return;
-    activeEditor = editor;
-    schedule(editor);
+    if (editor) {
+      activeEditor = editor;
+      schedule(editor);
+      return;
+    }
+    // Keep the review layer alive while keyboard focus moves into its popup.
+    if (event.target instanceof Element && event.target.closest("#dasturkhat-review-ui-popup")) return;
+    if (activeEditor) {
+      cancel(activeEditor);
+      ui.clear();
+      activeEditor = null;
+    }
   }, true);
 
   document.addEventListener("input", (event) => {
     const editor = editorFrom(event.target);
     if (editor) schedule(editor);
-  }, true);
-
-  document.addEventListener("focusout", (event) => {
-    const editor = editorFrom(event.target);
-    if (!editor) return;
-    queueMicrotask(() => {
-      if (!editor.contains(document.activeElement) && activeEditor === editor) {
-        cancel(editor);
-        ui.clear();
-        activeEditor = null;
-      }
-    });
-  }, true);
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    const editor = editorFrom(event.target);
-    if (editor && activeEditor === editor) ui.clear();
   }, true);
 })();
