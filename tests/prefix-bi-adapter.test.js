@@ -43,7 +43,7 @@ test("corrects attached forms of known بی-prefix words", () => {
   assert.equal(byRule(result, prefixBiRule.id).length, 2);
   assert.equal(applyFixes(input, result.fixes), "بی‌توجه و بی‌قرار");
   assert.equal(byRule(result, prefixBiRule.id)[1].source.title, "دستور خطّ فارسی (ویراست دوم)");
-  assert.equal(byRule(result, prefixBiRule.id)[1].source.locator, "ص ۳۹، بخش فاصله‌گذاری «بی»");
+  assert.equal(byRule(result, prefixBiRule.id)[1].source.locator, "ص ۴۰، بخش فاصله‌گذاری «بی»");
   assert.equal(byRule(result, prefixBiRule.id)[1].source.url, undefined);
 });
 
