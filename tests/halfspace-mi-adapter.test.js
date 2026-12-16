@@ -19,6 +19,8 @@ function legacyScan(inputText) {
     if (!match) continue;
 
     const start = match.index + match[1].length;
+    const beforeStart = inputText.slice(0, start);
+    if (/(^|[^\\p{L}\\p{M}\\p{N}_])(?:در|فرا|فرو|ور) $/u.test(beforeStart)) continue;
     const text = inputText.slice(start, end);
     const replacement = match[2] + "\u200c" + match[3];
     if (text !== replacement) results.push({ start, end, text, replacement });
@@ -63,6 +65,15 @@ test("finds multiple occurrences in a full review text", () => {
     applyFixes(input, result.fixes),
     "می‌شود و نمی‌رود؛ سپس می‌نویسد."
   );
+});
+
+test("does not partially correct می inside listed prefixed-verb constructions", () => {
+  for (const input of ["در می گرفت", "در نمی گرفت", "فرا می گیرد", "ور می آید", "ور نمی آید"]) {
+    const result = run(input);
+    assert.equal(result.diagnostics.length, 0, input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+  assert.equal(applyFixes("امروز می شود", run("امروز می شود").fixes), "امروز می‌شود");
 });
 
 test("does not report already-canonical half-spaced forms", () => {
@@ -121,6 +132,7 @@ test("matches the legacy typing detector across a representative corpus", () => 
     "نمی رود.",
     "امروز می شود بهتر نوشت.",
     "می شود و نمی رود؛ سپس می نویسد.",
+    "در می گرفت، فرا می گیرد، ور می آید",
     "(می شود)، اما نمی رود!",
     "کلمه‌می شود",
     "کلمهمی شود",
