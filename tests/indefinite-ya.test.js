@@ -5,7 +5,7 @@ const { join } = require("node:path");
 
 const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
 const start = source.indexOf("  function findHalfSpaceMatch(text) {");
-const end = source.indexOf("\n  function normalizePreferredKey", start);
+const end = source.indexOf("\n  function findCorrection(text) {", start);
 
 assert.notEqual(start, -1, "findHalfSpaceMatch must exist in content.js");
 assert.notEqual(end, -1, "findHalfSpaceMatch must have a clear end boundary");
