@@ -471,6 +471,26 @@ test("offers review-only suggestions for the page-65 prefixed verb examples", ()
   }
 });
 
+test("preserves the canonical lexicalized forms listed on printed page 65", () => {
+  const input = [
+    "بازیکن", "کامران", "لاشخور", "پروتگان", "ژنگان",
+    "وبگاه", "یونپار", "یونگان", "کَم‌کَمک"
+  ].join("، ");
+  assert.equal(byRule(run(input)).length, 0);
+});
+
+test("keeps the auxiliary verb constructions on printed page 66 fully spaced", () => {
+  const input = [
+    "باز باید گرداند", "باز نباید گرداند", "باز می‌توانست ایستاد",
+    "باز نمی‌توانست ایستاد", "باز نتوانست گردانید", "باز نشاید گفت",
+    "بر نتوان انداخت", "بر نشاید خاست", "به‌در خواهد بُرد",
+    "به‌در نخواهد بُرد", "در خواهد گرفت", "در نخواهد گرفت",
+    "فرا خواهد گرفت", "فرا نخواهد گرفت", "فرو خواهد نشست",
+    "فرو نخواهد نشست", "ور خواهد آمد", "ور نخواهد آمد"
+  ].join("، ");
+  assert.equal(byRule(run(input)).length, 0);
+});
+
 test("preserves full-space repetitions and rejects unsupported lookalikes", () => {
   const input = "خیس خیس، داغ داغ، بین تاریخ، رأی آور، مشتق بار";
   assert.equal(byRule(run(input)).length, 0);
