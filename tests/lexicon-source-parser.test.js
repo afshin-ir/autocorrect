@@ -50,3 +50,34 @@ test("rejects empty or non-string source entries", () => {
   assert.throws(() => parseLexiconSourceEntry(""), TypeError);
   assert.throws(() => parseLexiconSourceEntry(null), TypeError);
 });
+
+test("detects mismatched Persian and Latin parenthesis types", () => {
+  const parsed = parseLexiconSourceEntry("واژه (توضیح） / صورت");
+  assert.equal(parsed.balancedParentheses, false);
+  assert.ok(parsed.issues.some((issue) => issue.code === "mismatched-parenthesis"));
+  assert.deepEqual(parsed.separators, []);
+});
+
+test("does not split separators inside quoted text", () => {
+  const parsed = parseLexiconSourceEntry('واژه «الف / ب» / صورت');
+  assert.deepEqual(parsed.segments.map((item) => item.text), [
+    "واژه «الف / ب»",
+    "صورت"
+  ]);
+  assert.deepEqual(parsed.separators, [" / "]);
+});
+
+test("reports empty segments without silently discarding them", () => {
+  const parsed = parseLexiconSourceEntry("آمریکایی / آمریکائی،");
+  assert.deepEqual(parsed.segments.map((item) => item.text), [
+    "آمریکایی",
+    "آمریکائی",
+    ""
+  ]);
+  assert.ok(parsed.issues.some((issue) => issue.code === "empty-segment"));
+});
+
+test("reports unmatched closing quotations", () => {
+  const parsed = parseLexiconSourceEntry("واژه» / صورت");
+  assert.ok(parsed.issues.some((issue) => issue.code === "unmatched-closing-quotation"));
+});
