@@ -120,6 +120,8 @@ test("supports typing and review modes and honors the compound preference", () =
   assert.equal(byRule(run(input, "typing")).length, 1);
   assert.equal(byRule(run(input, "review")).length, 1);
   assert.equal(byRule(run(input, "review", false)).length, 0);
+  assert.equal(byRule(run("به‌طوری که", "typing")).length, 0);
+  assert.equal(byRule(run("به‌طوری که", "review")).length, 1);
   assert.ok(experimentalRules.some((rule) => rule.id === compoundConnectivesRule.id));
   const result = analyzeExperimentalText(input, { mode: "typing" });
   assert.equal(applyFixes(input, result.fixes), "ازجهت");
