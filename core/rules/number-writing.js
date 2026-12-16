@@ -1,10 +1,10 @@
 "use strict";
 // Examples and printed-page locators are reconciled with the 1404 Word edition.
 // Keep ambiguous compound-number examples suggestion-only.
-const SOURCE_NUMBERS_P66_67 = Object.freeze({
+const SOURCE_NUMBERS_P67_68 = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۶۶–۶۷، قواعد عددنویسی",
+  locator: "ص ۶۷–۶۸، قواعد عددنویسی",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
@@ -14,7 +14,7 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
 }
 const ENTRIES = Object.freeze([
-  // Printed pages 66–67: number compounds. Keep these suggestions context-sensitive.
+  // Printed pages 67–68: number compounds. Keep these suggestions context-sensitive.
   { parts: ["۴۷", "سالگی"], separators: [""], kind: "compound", autoFix: false },
   { parts: ["پنج", "لایه"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["سی", "سالگی"], separators: ["‌"], kind: "compound", autoFix: false },
@@ -25,7 +25,7 @@ const ENTRIES = Object.freeze([
   { parts: ["ده", "پانزده"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["ده", "چرخ"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هفت", "فلک"], separators: ["‌"], kind: "compound", autoFix: false },
-  // Printed pages 66–67: mathematical numbers without waw.
+  // Printed pages 67–68: mathematical numbers without waw.
   { parts: ["یک", "صد"], separators: ["‌"], accepted: ["یکصد"], kind: "cardinal", autoFix: true },
   { parts: ["چهار", "صد"], separators: [""], kind: "cardinal", autoFix: true },
   { parts: ["شش", "صد"], separators: ["‌"], accepted: ["ششصد"], kind: "cardinal", autoFix: true },
@@ -35,17 +35,17 @@ const ENTRIES = Object.freeze([
   { parts: ["یازده", "هزار"], separators: ["‌"], kind: "cardinal", autoFix: true },
   { parts: ["یک", "میلیون"], separators: ["‌"], kind: "cardinal", autoFix: true },
   { parts: ["صد", "میلیارد"], separators: [""], kind: "cardinal", autoFix: true },
-  // Printed pages 66–67: mathematical numbers with waw.
+  // Printed pages 67–68: mathematical numbers with waw.
   { parts: ["بیست", "و", "یک"], separators: [" ", " "], kind: "waw-cardinal", autoFix: true },
   { parts: ["نود", "و", "پنج"], separators: [" ", " "], kind: "waw-cardinal", autoFix: true },
   { parts: ["یک‌صد", "و", "پنجاه", "و", "نه"], separators: [" ", " ", " ", " "], kind: "waw-cardinal", autoFix: true },
   { parts: ["هزار", "و", "دویست", "و", "شصت", "و", "سه"], separators: [" ", " ", " ", " ", " ", " "], kind: "waw-cardinal", autoFix: true },
-  // Printed page 67: ordinal numbers.
+  // Printed page 68: ordinal numbers.
   { parts: ["بیست", "و", "سوم"], separators: [" ", " "], kind: "ordinal", autoFix: true },
   { parts: ["سی", "و", "یکمین"], separators: [" ", " "], kind: "ordinal", autoFix: true },
   { parts: ["یک", "صد", "و", "چهل", "و", "چهارم"], separators: ["‌", " ", " ", " ", " "], kind: "ordinal", autoFix: true },
   { parts: ["دوهزار", "و", "شش‌صدمین"], separators: [" ", " "], kind: "ordinal", autoFix: true },
-  // Printed page 67: fractional numbers.
+  // Printed page 68: fractional numbers.
   { parts: ["یک", "چهارم"], separators: ["‌"], kind: "fraction", autoFix: true },
   { parts: ["دو", "پنجم"], separators: [""], kind: "fraction", autoFix: true },
   { parts: ["چهار", "ششم"], separators: [""], kind: "fraction", autoFix: true },
@@ -75,7 +75,7 @@ function analyzeNumberWriting(inputText, context = {}) {
           : "اگر مقصود ترکیب واژگانیِ نمونهٔ کتاب باشد، صورت «" + canonical + "» است؛ این مورد به‌دلیل احتمال ساخت نحوی آزاد فقط پیشنهاد می‌شود.",
         replacements: [canonical],
         severity: autoFix ? "error" : "suggestion",
-        autoFix, source: SOURCE_NUMBERS_P66_67
+        autoFix, source: SOURCE_NUMBERS_P67_68
       });
     }
   }
@@ -89,7 +89,7 @@ const numberWritingRule = Object.freeze({
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "error",
-  source: SOURCE_NUMBERS_P66_67,
+  source: SOURCE_NUMBERS_P67_68,
   autoFixPolicy: "safe-only",
   modes: Object.freeze(["typing", "review"]),
   analyze: analyzeNumberWriting
