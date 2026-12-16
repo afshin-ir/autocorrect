@@ -43,7 +43,8 @@ const FIXED_ZWNJ_WORDS = new Set([
 ]);
 
 const CORRECTIONS = Object.freeze([
-  // Printed pages 34–35.
+  // Printed pages 34–35. The rule for «را» is intentionally not generalized:
+  // «مرا» and «چرا» are lexical/semantic exceptions, so suffix guessing is unsafe.
   ...[
     ["این طور", "این‌طور"], ["اینطور", "این‌طور"], ["آن طور", "آن‌طور"], ["آنطور", "آن‌طور"], ["آنگونه", "آن‌گونه"],
     ["این جا", "اینجا"], ["این‌جا", "اینجا"], ["آن جا", "آنجا"], ["آن‌جا", "آنجا"],
