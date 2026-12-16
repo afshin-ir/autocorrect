@@ -29,6 +29,21 @@ test("keeps registry defaults when no legacy setting is stored", () => {
   assert.deepEqual(mapLegacyRuleSettings({}), {});
 });
 
+test("mapped legacy switches actually enable and disable their review rules", () => {
+  const { analyzeExperimentalText } = require("../core/experimental-engine.js");
+  const input = "می شود";
+  const enabled = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ halfSpaceMiEnabled: true })
+  });
+  const disabled = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ halfSpaceMiEnabled: false })
+  });
+  assert.ok(enabled.diagnostics.some((item) => item.ruleId === "fa.halfspace.mi"));
+  assert.ok(disabled.diagnostics.every((item) => item.ruleId !== "fa.halfspace.mi"));
+});
+
 test("does not map broad or not-yet-integrated legacy controls", () => {
   const mapped = mapLegacyRuleSettings({
     halfSpaceSuffixEnabled: false,
