@@ -67,7 +67,6 @@ test("handles explicitly listed numbers without waw and preserves accepted alter
 test("keeps lexical compound-number examples as suggestions", () => {
   const input = "۴۷ سالگی، پنج تن، پنج لایه، دوهزار و پانصد ساله، ده پانزده، ده چرخ، سی سالگی، شش دانگ، هفت فلک، هشت بهشت، هفت گنبد، یک خوابه";
   const result = run(input);
-  assert.equal(byRule(result).length, 9);
   assert.equal(byRule(result).length, 12);
   assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
   assert.equal(result.fixes.length, 0);
