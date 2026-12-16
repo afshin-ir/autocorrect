@@ -38,8 +38,12 @@ test("maps each independent legacy option to its exact rule IDs", () => {
   assert.deepEqual(BOOK_RULE_SETTINGS.bookPreferredSpellingsEnabled, ["fa.spellings.book-approved-general"]);
 });
 
-test("ignores the retired preferredWordsEnabled setting", () => {
-  assert.deepEqual(mapLegacyRuleSettings({ preferredWordsEnabled: true }), {});
+test("maps the optional culture spelling checkbox to a suggestion-only rule", () => {
+  const mapped = mapLegacyRuleSettings({ preferredWordsEnabled: true });
+  assert.equal(mapped["fa.spellings.culture-dictionary"], true);
+  assert.deepEqual(mapLegacyRuleSettings({ preferredWordsEnabled: false }), {
+    "fa.spellings.culture-dictionary": false
+  });
 });
 
 test("keeps registry defaults when no legacy setting is stored", () => {
