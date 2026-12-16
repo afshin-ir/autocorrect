@@ -20,6 +20,14 @@ function byRule(result) {
   return result.diagnostics.filter((item) => item.ruleId === fixedCompoundsRule.id);
 }
 
+test("attributes every fixed-compound correction to the second edition without a legacy URL", () => {
+  assert.equal(fixedCompoundsRule.source.title, "دستور خطّ فارسی (ویراست دوم)");
+  for (const item of CORRECTIONS) {
+    assert.equal(item.source.title, "دستور خطّ فارسی (ویراست دوم)", item.trigger);
+    assert.equal(item.source.url, undefined, item.trigger);
+  }
+});
+
 test("uses the same fixed-compound rule for typing and review corrections", () => {
   for (const item of CORRECTIONS.filter((entry) => entry.autoFix !== false)) {
     const result = analyzeExperimentalRule(item.trigger, fixedCompoundsRule.id, { mode: "typing" });
