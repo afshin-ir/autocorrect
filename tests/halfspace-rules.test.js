@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
+const { analyzeExperimentalRule } = require("../core/experimental-engine.js");
 
 const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
 
@@ -27,7 +28,7 @@ assert.notEqual(matcherStart, -1, "findHalfSpaceMatch must exist");
 assert.notEqual(matcherEnd, -1, "findHalfSpaceMatch must have a clear end boundary");
 
 const ruleData = source.slice(constantsStart, constantsEnd);
-const helpers = [isWordCharacter.toString(), formatComparative.toString()].join("\n");
+const helpers = [isWordCharacter.toString(), formatComparative.toString(), findEngineRuleCorrection.toString()].join("\n");
 const matcher = source.slice(matcherStart, matcherEnd);
 
 function createMatcher(overrides = {}) {
