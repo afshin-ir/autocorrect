@@ -137,5 +137,6 @@ test("attributes every report to the official book and the correct printed pages
   for (const item of byRule(result)) {
     assert.equal(item.source.title, "دستور خطّ فارسی (ویراست دوم)");
     assert.equal(item.source.locator, "ص ۷۱–۷۳، فاصله‌گذاری در حروف اضافهٔ مرکب و حروف ربط مرکب");
+    assert.equal(item.source.url, undefined);
   }
 });
