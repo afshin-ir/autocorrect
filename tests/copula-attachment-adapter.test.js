@@ -118,6 +118,15 @@ test("covers the remaining explicit forms in the Academy's copula table", () => 
   assert.equal(result.diagnostics.length, 17);
 });
 
+test("keeps the رهروشان table form as a non-automatic ambiguity", () => {
+  const result = run("رهرو شان");
+  assert.equal(result.diagnostics.length, 1);
+  assert.equal(result.diagnostics[0].severity, "suggestion");
+  assert.equal(result.diagnostics[0].autoFix, null);
+  assert.deepEqual(result.diagnostics[0].replacements, ["رهروشان"]);
+  assert.equal(result.fixes.length, 0);
+});
+
 test("does not choose between the book's two accepted forms for توای or جزءاند", () => {
   const input = "تو ای؛ جزء اند";
   const result = run(input);
