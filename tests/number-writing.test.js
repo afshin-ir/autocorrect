@@ -18,7 +18,7 @@ function byRule(result) {
   return result.diagnostics.filter((item) => item.ruleId === numberWritingRule.id);
 }
 
-test("contains only explicit examples from printed pages 67–68", () => {
+test("contains only explicit examples from printed pages 66–67", () => {
   assert.ok(NUMBER_ENTRIES.length > 0);
   assert.ok(NUMBER_ENTRIES.every((entry) => ["compound", "cardinal", "waw-cardinal", "ordinal", "fraction"].includes(entry.kind)));
 });
@@ -65,16 +65,16 @@ test("handles explicitly listed numbers without waw and preserves accepted alter
 });
 
 test("keeps lexical compound-number examples as suggestions", () => {
-  const input = "۴۷ سالگی، پنج تن، پنج لایه، دوهزار و پانصد ساله، ده پانزده، ده چرخ، سی سالگی، هفت فلک، هشت بهشت، هفت گنبد، یک خوابه";
+  const input = "۴۷ سالگی، پنج لایه، دوهزار و پانصد ساله، ده پانزده، ده چرخ، سی سالگی، هفت فلک، هشت بهشت، هفت گنبد، یک خوابه";
   const result = run(input);
-  assert.equal(byRule(result).length, 11);
+  assert.equal(byRule(result).length, 10);
   assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
   assert.equal(result.fixes.length, 0);
   assert.equal(applyFixes(input, result.fixes), input);
 });
 
 test("does not generalize to unlisted numbers or Latin digits", () => {
-  const input = "۴۸ سالگی، 47 سالگی، هفده‌سی‌ام، بیست‌ودو، پانزده هزار، شش دانگ، چهار پنجم، شش بهشت، دوازده و نیم";
+  const input = "۴۸ سالگی، 47 سالگی، هفده‌سی‌ام، بیست‌ودو، پانزده هزار، پنج تن، شش دانگ، چهار پنجم، شش بهشت، دوازده و نیم";
   assert.equal(byRule(run(input)).length, 0);
 });
 
