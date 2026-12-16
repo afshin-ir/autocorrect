@@ -71,6 +71,7 @@ test("already accepted forms and lexicalized short forms are preserved", () => {
 test("uses the exact second-edition source metadata for printed page 68", () => {
   assert.equal(compoundFormsRule.source.title, "دستور خطّ فارسی (ویراست دوم)");
   assert.equal(compoundFormsRule.source.locator, "ص ۶۸، بندهای ۱۱ تا ۱۳: ترکیب با های غیرملفوظ، اسم خاص و صفت مرکب");
+  assert.equal(compoundFormsRule.source.url, undefined);
 });
 
 test("covers the exact compound-adjective examples printed in clause 13", () => {
