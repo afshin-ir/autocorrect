@@ -32,7 +32,7 @@ test("all exact page-69 and page-70 examples are represented", () => {
     assert.equal(reports[0].severity, "suggestion", entry.trigger);
     assert.equal(reports[0].autoFix, null, entry.trigger);
     assert.deepEqual(reports[0].replacements, entry.replacements, entry.trigger);
-    assert.ok(reports[0].source.locator.includes("۶۸–۷۰"), entry.trigger);
+    assert.ok(reports[0].source.locator.includes("۶۹–۷۰"), entry.trigger);
   }
 });
 
@@ -96,7 +96,7 @@ test("uses UTF-16 offsets after supplementary characters", () => {
   assert.equal(input.slice(reports[0].start, reports[0].end), "آب لیمو");
 });
 
-test("registers the page-67–68 rule for review only", () => {
+test("registers the page-69–70 rule for review only", () => {
   assert.ok(experimentalRules.some((rule) => rule.id === compoundSyntaxRule.id));
   const review = analyzeExperimentalRule("آب لیمو", compoundSyntaxRule.id, { mode: "review" });
   assert.equal(review.diagnostics.length, 1);
