@@ -120,3 +120,8 @@ test("uses a lexicon replacement when the lexicalized form is not compositional"
   assert.equal(hamLexicon.hasFeature("آهنگ", "hamLexicalizedReplacement", "هماهنگ"), true);
   assert.equal(applyFixes("هم‌آهنگ", run("هم‌آهنگ").fixes), "هماهنگ");
 });
+
+test("does not match a هم-prefix after a ZWNJ inside another word", () => {
+  assert.equal(byRule(run("پیش‌هم اتاق"), prefixHamRule.id).length, 0);
+  assert.equal(byRule(run("پیش‌هم اتاق"), ambiguousSpacedHamRule.id).length, 0);
+});
