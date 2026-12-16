@@ -4,7 +4,9 @@ const cultureData = require("../../data/culture-spellings.json");
 
 const SOURCE = Object.freeze({
   title: "فرهنگ املایی خط فارسی",
-  locator: "بانک واژگان فرهنگ املایی؛ پیشنهادهای این قاعده نیازمند بازبینی کاربرند."
+  authors: "علی‌اشرف صادقی و زهرا زندی‌مقدم",
+  publicationYear: "۱۳۹۲",
+  locator: "بانک استخراج‌شدهٔ فرهنگ املایی؛ ۳۰٬۸۶۷ مدخل؛ پیشنهاد اختیاری و غیرخودکار."
 });
 
 function normalizeCultureKey(value) {
