@@ -71,15 +71,20 @@ test("corrects the listed compounds with «به» on printed page 38", () => {
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۸")));
 });
 
-test("corrects explicit compound and suffix examples from printed pages 59–63", () => {
-  const input = "جشن واره، هم سان، توجیه گر، سفارت خانه و تک تک";
+test("corrects only grounded compound and suffix examples from printed pages 59–60", () => {
+  const input = "جشن واره، هم سان، توجیه گر، غلام بچه، فضا نامه، سفارت خانه و تک تک";
   const result = run(input);
-  assert.equal(byRule(result).length, 5);
+  assert.equal(byRule(result).length, 7);
   assert.equal(
     applyFixes(input, result.fixes),
-    "جشنواره، همسان، توجیه‌گر، سفارتخانه و تک‌تک"
+    "جشنواره، همسان، توجیه‌گر، غلام‌بچه، فضانامه، سفارتخانه و تک‌تک"
   );
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۵۹")));
+});
+
+test("does not import unsupported or uncertain forms from secondary lists", () => {
+  const input = "غلام باره، نوشته جات، فصل نامه، گاواره";
+  assert.equal(byRule(run(input)).length, 0);
 });
 
 test("keeps proper-name constructions as suggestions, not automatic fixes", () => {
