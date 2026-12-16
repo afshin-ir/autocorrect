@@ -16,6 +16,7 @@ function createPreferredWordIndex(options = {}) {
   const words = options.words === undefined ? preferredData.words : options.words;
   const overrides = options.overrides ?? {};
   const disabled = options.disabled ?? [];
+  const customEntries = options.customEntries ?? [];
 
   if (!Array.isArray(words) || words.some((word) => typeof word !== "string" || !word.trim())) {
     throw new TypeError("preferred words must be an array of non-empty strings");
@@ -25,6 +26,13 @@ function createPreferredWordIndex(options = {}) {
   }
   if (!Array.isArray(disabled) || disabled.some((word) => typeof word !== "string")) {
     throw new TypeError("disabled preferred words must be an array of strings");
+  }
+  if (!Array.isArray(customEntries) || customEntries.some((entry) =>
+    !entry || typeof entry !== "object" || Array.isArray(entry) ||
+    typeof entry.form !== "string" || !entry.form.trim() ||
+    !["preferred", "accepted"].includes(entry.type)
+  )) {
+    throw new TypeError("custom preferred-word entries must contain a form and a supported type");
   }
 
   const disabledSet = new Set(disabled);
@@ -42,6 +50,27 @@ function createPreferredWordIndex(options = {}) {
     targets.add(replacement);
     targetsByKey.set(key, targets);
   }
+
+  const customTargetsByKey = new Map();
+  const acceptedKeys = new Set();
+  for (const entry of customEntries) {
+    const form = entry.form.normalize("NFC").trim();
+    const key = normalizePreferredKey(form);
+    if (!key) continue;
+    if (entry.type === "accepted") {
+      acceptedKeys.add(key);
+      continue;
+    }
+    const targets = customTargetsByKey.get(key) ?? new Set();
+    targets.add(form);
+    customTargetsByKey.set(key, targets);
+  }
+
+  for (const [key, targets] of customTargetsByKey) {
+    if (targets.size === 1) targetsByKey.set(key, new Set(targets));
+    else targetsByKey.delete(key);
+  }
+  for (const key of acceptedKeys) targetsByKey.delete(key);
 
   const entries = new Map();
   let maxKeyLength = 0;
