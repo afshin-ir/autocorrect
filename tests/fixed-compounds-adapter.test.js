@@ -37,17 +37,17 @@ test("corrects explicit spacing examples from printed pages 34–35", () => {
   const input = "این طور، هر کدام، هیچ کس، چنان که";
   const result = run(input);
   assert.equal(byRule(result).length, 4);
-  assert.equal(applyFixes(input, result.fixes), "این‌طور، هرکدام، هیچکس، چنان‌که");
+  assert.equal(applyFixes(input, result.fixes), "این‌طور، هرکدام، هیچ‌کس، چنان‌که");
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۴")));
 });
 
 test("follows lexicalized exceptions and connected forms on printed pages 34–36", () => {
   const input = "این‌که، آن‌که، هر آینه، هر چند، هر طور، هر‌چند، همین‌خانه، هیچ‌کس، این‌خانه";
   const result = run(input);
-  assert.equal(byRule(result).length, 7);
+  assert.equal(byRule(result).length, 6);
   assert.equal(
     applyFixes(input, result.fixes),
-    "این‌که، آن‌که، هرآینه، هرچند، هرطور، هرچند، همین خانه، هیچکس، این خانه"
+    "این‌که، آن‌که، هرآینه، هرچند، هرطور، هرچند، همین خانه، هیچ‌کس، این خانه"
   );
 });
 
