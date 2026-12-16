@@ -34,28 +34,24 @@ const HAMZA_MEDIATOR_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}]+[اوآ])ئ
 const ZWNJ_EST_PATTERN = /([\p{L}\p{M}])\u200c+است(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 
 const SOURCE_COPULA = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۲، جدول «مجموعهٔ ام، ای، است، ایم، اید، اند»",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۲، جدول «مجموعهٔ ام، ای، است، ایم، اید، اند»"
 });
 const SOURCE_POSSESSIVE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۴، جدول «ضمایر ملکی و مفعولی»",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۴، جدول «ضمایر ملکی و مفعولی»"
 });
 const SOURCE_INDEFINITE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۶، جدول «یای نکره و مصدری و نسبت»",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۶، جدول «یای نکره و مصدری و نسبت»"
 });
 const SOURCE_TIHU_PRONUNCIATION = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)؛ همراه با دادهٔ تلفظ Tihu",
+  title: "دستور خطّ فارسی (ویراست دوم)؛ همراه با دادهٔ تلفظ Tihu",
   publisher: "فرهنگستان زبان و ادب فارسی؛ Tihu NLP",
   locator: "ص ۴۶؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
-  url: SOURCE_INDEFINITE.url,
   pronunciationSource: Object.freeze({
     title: "Tihu Persia Dictionary",
     publisher: "Tihu NLP",
