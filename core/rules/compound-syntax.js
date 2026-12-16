@@ -1,6 +1,6 @@
 "use strict";
 
-const SOURCE_PAGES_68_70 = Object.freeze({
+const SOURCE_PAGES_69_70 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۶۹–۷۰، ترکیب‌های اضافی، مصدرهای مرکب و گروهی و مشتق‌های آن‌ها",
@@ -108,7 +108,7 @@ function analyzeCompoundSyntax(inputText) {
         replacements: [...entry.replacements],
         severity: "suggestion",
         autoFix: null,
-        source: SOURCE_PAGES_68_70
+        source: SOURCE_PAGES_69_70
       });
     }
   }
@@ -129,7 +129,7 @@ const compoundSyntaxRule = Object.freeze({
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "suggestion",
-  source: SOURCE_PAGES_68_70,
+  source: SOURCE_PAGES_69_70,
   autoFixPolicy: "safe-only",
   modes: Object.freeze(["review"]),
   analyze: analyzeCompoundSyntax
