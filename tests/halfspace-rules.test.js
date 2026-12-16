@@ -44,7 +44,7 @@ function createMatcher(overrides = {}) {
     matcher,
     "return findHalfSpaceMatch;"
   ].join("\n");
-  return new Function("settings", generated)(settings);
+  return new Function("settings", "analyzeExperimentalRule", generated)(settings, analyzeExperimentalRule);
 }
 
 const cases = [
