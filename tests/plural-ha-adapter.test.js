@@ -19,7 +19,7 @@ function byRule(result, id) { return result.diagnostics.filter((item) => item.ru
 test("attributes all plural-ha diagnostics to the second edition without an unverified PDF URL", () => {
   for (const rule of pluralHaRules) {
     assert.equal(rule.source.title, "دستور خطّ فارسی (ویراست دوم)");
-    assert.equal(rule.source.locator, "ص ۴۰–۴۱، بخش «ها (نشانهٔ جمع)»");
+    assert.equal(rule.source.locator, "ص ۴۱–۴۲، بخش «ها (نشانهٔ جمع)»");
     assert.equal(rule.source.url, undefined);
   }
 });
