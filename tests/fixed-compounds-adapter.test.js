@@ -60,11 +60,11 @@ test("follows lexicalized exceptions and connected forms on printed pages 35–3
 });
 
 test("does not flag the book's canonical lexicalized forms", () => {
-  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هرازگاهی، هرچند، هرطور، هرکدام، هریک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، همین‌که";
+  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هرازگاهی، هرچند، هرطور، هرکدام، هریک، هیچ‌کدام، هیچ‌کس، هیچ‌گاه، هیچ‌گونه، هیچ‌یک، همین‌که، همینکه";
   assert.equal(byRule(run(input)).length, 0);
 });
 
-test("does not guess between the three documented readings of این/آن + که", () => {
+test("does not guess between the two printed spellings of همین‌که/همینکه", () => {\n  assert.equal(byRule(run("همین که")).length, 0);\n});\n\ntest("does not guess between the three documented readings of این/آن + که", () => {
   const input = "این که حرف تازه‌ای نیست؛ آن که آمد؛ این‌که را می‌دانم؛ آن‌که را می‌خواهم";
   assert.equal(byRule(run(input)).length, 0);
 });
