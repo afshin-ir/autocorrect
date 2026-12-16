@@ -56,7 +56,7 @@ const ENTRIES = Object.freeze([
 function canonicalForm(entry) {
   return entry.parts.map((part, index) => index === 0 ? part : entry.separators[index - 1] + part).join("");
 }
-function analyzeNumberWriting(inputText) {
+function analyzeNumberWriting(inputText, context = {}) {
   if (typeof inputText !== "string" || !inputText) return [];
   const diagnostics = [];
   for (const entry of ENTRIES) {
@@ -81,7 +81,8 @@ function analyzeNumberWriting(inputText) {
       });
     }
   }
-  return diagnostics.sort((a, b) => a.start - b.start || b.end - a.end).filter((item, index, all) =>
+  const modeFiltered = context.mode === "typing" ? diagnostics.filter((item) => item.autoFix !== null) : diagnostics;
+  return modeFiltered.sort((a, b) => a.start - b.start || b.end - a.end).filter((item, index, all) =>
     !all.slice(0, index).some(previous => Math.max(previous.start, item.start) < Math.min(previous.end, item.end))
   );
 }
