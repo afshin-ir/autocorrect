@@ -330,11 +330,12 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 18)
+        self.assertEqual(len(result["ruleIds"]), 19)
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page66-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.pages67-68-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
+        self.assertIn("fa.spellings.book-approved-general", result["ruleIds"])
         number_result = self._experimental_engine_result("بیست‌وسوم")
         self.assertEqual(number_result["fixed"], "بیست و سوم")
         self.assertTrue(any(
@@ -354,6 +355,37 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))
         self.assertIn("tihu-persian-pronunciation-dictionary", source_ids)
+
+    def test_book_approved_spelling_is_highlighted_as_review_suggestion(self):
+        editor = self.driver.find_element(By.ID, "editable")
+        editor.click()
+        editor.send_keys("اطاق")
+
+        self.wait.until(lambda driver: driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return Boolean(highlights && [...highlights].some((range) => range.toString() === "اطاق"));
+        """))
+        self.assertEqual(self._text("editable", self.driver), "اطاق")
+
+        self.driver.execute_script("""
+            const highlights = CSS.highlights.get("dasturkhat-review-suggestion");
+            const range = [...highlights].find((item) => item.toString() === "اطاق");
+            const rect = range.getBoundingClientRect();
+            document.getElementById("editable").dispatchEvent(new MouseEvent("click", {
+              bubbles: true,
+              clientX: rect.left + rect.width / 2,
+              clientY: rect.top + rect.height / 2
+            }));
+        """)
+        replacement = "جایگزینی با «اتاق»"
+        button = self.wait.until(lambda driver: next(
+            (item for item in driver.find_elements(By.CSS_SELECTOR, "#dasturkhat-review-ui-popup button")
+             if item.text == replacement),
+            False
+        ))
+        button.click()
+        self.wait.until(lambda driver: self._text("editable", driver) == "اتاق")
+        self.assertEqual(self._text("editable", self.driver), "اتاق")
 
     def test_shadow_safe_fixes_match_legacy_live_corrections(self):
         cases = [
