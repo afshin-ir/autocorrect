@@ -63,7 +63,7 @@ function normalizeCultureKey(value) {
 }
 
 async function loadCultureWords() {
-  const response = await fetch(browser.runtime.getURL("preferred-words.json"));
+  const response = await fetch(browser.runtime.getURL("data/culture-spellings.json"));
   if (!response.ok) throw new Error("خواندن فرهنگ املایی ناموفق بود.");
   const data = await response.json();
   cultureWords = Array.isArray(data.words) ? data.words : [];
