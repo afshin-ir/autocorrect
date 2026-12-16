@@ -22,7 +22,8 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
   halfSpaceHamEnabled: Object.freeze([
     "fa.halfspace.prefix-ham",
     "fa.halfspace.prefix-ham-ambiguous"
-  ])
+  ]),
+  preferredWordsEnabled: Object.freeze(["fa.lexicon.preferred-words"])
 });
 
 /*
@@ -33,13 +34,11 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
  * - yayeNakerahEnabled: indefinite-ya handling is currently embedded in that
  *   same broad rule, so a safe independent toggle needs a rule split first.
  * - fixedCompoundsEnabled: no equivalent experimental rule is registered.
- * - preferredWordsEnabled: preferred-word diagnostics are not integrated.
  */
 const UNMAPPED_LEGACY_SETTINGS = Object.freeze([
   "halfSpaceSuffixEnabled",
   "yayeNakerahEnabled",
-  "fixedCompoundsEnabled",
-  "preferredWordsEnabled"
+  "fixedCompoundsEnabled"
 ]);
 
 function mapLegacyRuleSettings(storage = {}) {

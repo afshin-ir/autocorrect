@@ -217,13 +217,13 @@ function renderCultureManager() {
     if (cultureDisabled.has(word)) {
       const disabled = document.createElement("small");
       disabled.className = "culture-disabled-label";
-      disabled.textContent = "تصحیح این مدخل خاموش است";
+      disabled.textContent = "پیشنهاد این مدخل خاموش است";
       copy.append(disabled);
     }
     if (cultureAmbiguous.has(word)) {
       const ambiguous = document.createElement("small");
       ambiguous.className = "culture-ambiguous-label";
-      ambiguous.textContent = "این مدخل با صورت مرجّح دیگری هم‌کلید است؛ تا رفع ابهام تصحیح نمی‌شود.";
+      ambiguous.textContent = "این مدخل با صورت مرجّح دیگری هم‌کلید است؛ تا رفع ابهام پیشنهادی نمایش داده نمی‌شود.";
       copy.append(ambiguous);
     }
 
@@ -272,7 +272,7 @@ async function toggleCultureWord(word) {
     await browser.storage.local.set({ preferredWordDisabled: [...cultureDisabled] });
     rebuildCultureAmbiguity();
     renderCultureManager();
-    setCultureStatus(cultureDisabled.has(word) ? "تصحیح این مدخل خاموش شد." : "تصحیح این مدخل روشن شد.");
+    setCultureStatus(cultureDisabled.has(word) ? "پیشنهاد این مدخل خاموش شد." : "پیشنهاد این مدخل روشن شد.");
   } catch {
     if (wasDisabled) cultureDisabled.add(word);
     else cultureDisabled.delete(word);

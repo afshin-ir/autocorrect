@@ -34,7 +34,15 @@
     if (!policyPromise) {
       policyPromise = browser.storage.local.get(null).then((storage) => ({
         ruleSettings: engine.mapLegacyRuleSettings(storage),
-        reviewPreferences: engine.readReviewPreferences(storage)
+        reviewPreferences: engine.readReviewPreferences(storage),
+        preferredWordIndex: engine.createPreferredWordIndex({
+          overrides: storage.preferredWordOverrides && typeof storage.preferredWordOverrides === "object" && !Array.isArray(storage.preferredWordOverrides)
+            ? storage.preferredWordOverrides
+            : {},
+          disabled: Array.isArray(storage.preferredWordDisabled)
+            ? storage.preferredWordDisabled.filter((word) => typeof word === "string")
+            : []
+        })
       })).then((snapshot) => {
         policySnapshot = snapshot;
         return snapshot;
@@ -59,7 +67,8 @@
       if (!editor.isConnected || activeEditor !== editor || getReviewText(editor) !== text) return;
       const result = engine.analyze(text, {
         mode: "review",
-        settings: policy.ruleSettings
+        settings: policy.ruleSettings,
+        context: { preferredWordIndex: policy.preferredWordIndex }
       });
       const diagnostics = engine.filterReviewDiagnostics(result.diagnostics, policy.reviewPreferences)
         .filter((item) =>
@@ -112,7 +121,8 @@
   if (browser.storage && browser.storage.onChanged) {
     browser.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== "local" || !Object.keys(changes).some((key) =>
-        key.endsWith("Enabled") || key === "reviewShowSuggestions" || key === "reviewShowWarnings"
+        key.endsWith("Enabled") || key === "reviewShowSuggestions" || key === "reviewShowWarnings" ||
+        key === "preferredWordOverrides" || key === "preferredWordDisabled"
       )) return;
       policySnapshot = null;
       policyPromise = null;

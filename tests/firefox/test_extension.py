@@ -328,9 +328,30 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             };
         """, text, mode)
 
+    def test_preferred_word_review_rule_runs_in_real_firefox_without_auto_fix(self):
+        result = self.driver.execute_script("""
+            const api = window.DasturkhatRuleEngine;
+            const input = "آبخوان دار";
+            const index = api.createPreferredWordIndex({ words: ["آبخوان‌دار"] });
+            const analysis = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({ preferredWordsEnabled: true }),
+              context: { preferredWordIndex: index }
+            });
+            return {
+              diagnostics: analysis.diagnostics.filter((item) => item.ruleId === "fa.lexicon.preferred-words"),
+              fixes: analysis.fixes
+            };
+        """)
+        self.assertEqual(len(result["diagnostics"]), 1)
+        self.assertEqual(result["diagnostics"][0]["severity"], "suggestion")
+        self.assertIsNone(result["diagnostics"][0]["autoFix"])
+        self.assertEqual(result["diagnostics"][0]["replacements"], ["آبخوان‌دار"])
+        self.assertEqual(result["fixes"], [])
+
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 13)
+        self.assertEqual(len(result["ruleIds"]), 14)
         self.assertGreater(result["lexicon"]["entryCount"], 300)
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))

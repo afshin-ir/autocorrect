@@ -86,6 +86,7 @@ global.DasturkhatRuleEngine = Object.freeze({
   mapLegacyRuleSettings: engine.mapLegacyRuleSettings,
   readReviewPreferences: engine.readReviewPreferences,
   filterReviewDiagnostics: engine.filterReviewDiagnostics,
+  createPreferredWordIndex: engine.createPreferredWordIndex,
   ruleIds: Object.freeze(engine.experimentalRules.map((rule) => rule.id)),
   lexicon: Object.freeze({
     entryCount: engine.experimentalLexicon.list().length,

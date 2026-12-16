@@ -181,6 +181,25 @@ test("preferred-word matcher honors disabled entries", () => {
   assert.equal(matcher.findPreferredWordMatch("آبخوان دار"), null);
 });
 
+test("preferred-word variants are not part of the automatic correction path", () => {
+  const functionSource = sourceBetween(
+    contentSource,
+    "  function findCorrection(text) {",
+    "\n  function isDelimiter"
+  );
+  const findCorrection = new Function(
+    "findMatch",
+    "findPreferredWordMatch",
+    "findHalfSpaceMatch",
+    functionSource + "\nreturn findCorrection;"
+  )(
+    () => null,
+    () => ({ start: 0, end: 11, replace: "آبخوان‌دار" }),
+    () => null
+  );
+  assert.equal(findCorrection("آبخوان دار"), null);
+});
+
 test("preferred-word matcher honors a user override", () => {
   const matcher = createPreferredMatcher(
     preferredData.words,
