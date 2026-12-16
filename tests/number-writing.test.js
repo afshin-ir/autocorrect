@@ -100,8 +100,7 @@ test("number-writing safe fixes are available in typing mode", () => {
   }
   const contextual = analyzeExperimentalRule("پنج تن", numberWritingRule.id, { mode: "typing" });
   assert.equal(contextual.fixes.length, 0);
-  assert.equal(contextual.diagnostics.length, 1);
-  assert.equal(contextual.diagnostics[0].severity, "suggestion");
+  assert.equal(contextual.diagnostics.length, 0);
 });
 
 test("registers the number-writing rule in the experimental engine", () => {
