@@ -46,11 +46,27 @@ function analyzeExperimentalText(inputText, options = {}) {
   });
 }
 
+
+function analyzeExperimentalRule(inputText, ruleId, options = {}) {
+  const rule = experimentalRules.find((item) => item.id === ruleId);
+  if (!rule) throw new TypeError("unknown experimental rule: " + ruleId);
+  const context = {
+    ...(options.context || {}),
+    lexicon: options.lexicon || (options.context && options.context.lexicon) || experimentalLexicon
+  };
+  return analyzeText(inputText, {
+    ...options,
+    registry: createRuleRegistry([rule]),
+    context
+  });
+}
+
 module.exports = {
   experimentalRules,
   experimentalLexicon,
   experimentalRegistry,
   analyzeExperimentalText,
+  analyzeExperimentalRule,
   applyFixes,
   mapLegacyRuleSettings,
   readReviewPreferences,
