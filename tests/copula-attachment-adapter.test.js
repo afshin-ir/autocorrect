@@ -78,18 +78,20 @@ test("matches the Academy's explicit suffix-table forms for exceptional final vo
   const expected = [
     "توام", "توایم", "مترواید", "رهروی",
     "دانشجویی", "دانشجویم", "دانشجویید", "دانشجویند",
-    "رادیوام", "رادیوات", "رادیواش", "رادیومان", "رادیوتان", "رادیوشان",
+    "رادیوام", "رادیوات", "رادیواش", "رادیومان", "رادیوتان", "رادیو شان",
     "طوبایم", "طوباییم", "طوبایید", "طوبایند", "طوبایی",
     "طوبایت", "طوبایش", "طوبایمان", "طوبایتان", "طوبایشان",
     "خلأم", "خلأی", "خلأیم", "خلأید", "خلأند",
-    "خلأمان", "خلأتان", "خلأشان",
+    "خلأمان", "خلأتان", "خلأ شان",
     "جزئم", "جزئی", "جزئیم", "جزئید",
-    "جزئت", "جزئش", "جزئمان", "جزئتان", "جزئشان"
+    "جزئت", "جزئش", "جزئمان", "جزئتان", "جزء شان"
   ].join("؛ ");
   const result = run(input);
   assert.equal(applyFixes(input, result.fixes), expected);
   assert.equal(result.diagnostics.length, 41);
-  assert.ok(result.diagnostics.every((item) => item.autoFix?.policy === "safe-only"));
+  assert.equal(result.diagnostics.filter((item) => item.severity === "suggestion").length, 3);
+  assert.ok(result.diagnostics.filter((item) => item.severity === "suggestion").every((item) => item.autoFix === null));
+  assert.ok(result.diagnostics.filter((item) => item.severity !== "suggestion").every((item) => item.autoFix?.policy === "safe-only"));
 });
 
 test("does not choose between the book's two accepted forms for توای or جزءاند", () => {
