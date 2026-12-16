@@ -38,7 +38,12 @@ test("custom culture entries are normalized, validated and deduplicated by looku
     { form: "", type: "preferred" },
     null
   ]), [
-    { form: "نام ویژه", type: "accepted" },
-    { form: "نام نامعتبر", type: "unknown" }
+    { form: "نام ویژه", type: "accepted" }
   ]);
+});
+
+test("version-four backups include personal culture entries", () => {
+  assert.match(optionsSource, /version:\s*4/u);
+  assert.match(optionsSource, /preferredWordCustomEntries:\s*cultureCustomEntries/u);
+  assert.match(optionsSource, /cultureCustomEntries = normalizeCustomCultureEntries\(data\.preferredWordCustomEntries\)/u);
 });
