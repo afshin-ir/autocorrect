@@ -19,6 +19,8 @@ const REQUIRED_ZWNJ = Object.freeze([
   ["کنارهگیر", "کناره‌گیر"]
 ].map(([trigger, replacement]) => Object.freeze({ trigger, replacement })));
 
+const CANONICAL_SHORT_FORMS = Object.freeze(["دانشجو", "رهبر", "کامران", "نامزد"]);
+
 const ALTERNATIVE_FORMS = Object.freeze([
   // Printed page 66, clause 12: proper-name compounds.
   { trigger: "تهران گردی", replacements: ["تهران‌گردی", "تهرانگردی"] },
@@ -32,7 +34,7 @@ const ALTERNATIVE_FORMS = Object.freeze([
   { trigger: "ازدحام خبر", replacements: ["ازدحام‌خبر", "ازدحامخبر"] },
   { trigger: "از ما بهتران", replacements: ["ازمابهتران", "ازما‌بهتران"] },
   { trigger: "از خدا بی خبر", replacements: ["ازخدابی‌خبر", "ازخدابیخبر"] },
-  { trigger: "بادمجان دورقاب چین", replacements: ["بادمجان‌دورقاب‌چین", "بادمجان‌دورقاب‌چین"] },
+  { trigger: "بادمجان دورقاب چین", replacements: ["بادمجان\u200cدورقاب\u200cچین", "بادمجان"+"دورقاب"+"چین"] },
   { trigger: "پاک دامن", replacements: ["پاک‌دامن", "پاکدامن"] },
   { trigger: "پاک رأی", replacements: ["پاک‌رأی", "پاکرأی"] },
   { trigger: "پر رفت و آمد", replacements: ["پررفت‌وآمد", "پر‌رفت‌وآمد"] },
@@ -49,7 +51,7 @@ const ALTERNATIVE_FORMS = Object.freeze([
   { trigger: "مصلحت بین", replacements: ["مصلحت‌بین", "مصلحتبین"] },
   { trigger: "نمک پرورده", replacements: ["نمک‌پرورده", "نمکپرورده"] },
   { trigger: "نیک بخت", replacements: ["نیک‌بخت", "نیکبخت"] },
-  { trigger: "یاری دهنده", replacements: ["یاری‌دهنده", "یاری‌دهنده"] }
+  { trigger: "یاری دهنده", replacements: ["یاری‌دهنده", "یاریدهنده"] }
 ].map((entry) => Object.freeze({
   trigger: entry.trigger,
   replacements: Object.freeze(entry.replacements)
@@ -133,5 +135,6 @@ module.exports = {
   compoundFormsRule,
   analyzeCompoundForms,
   REQUIRED_ZWNJ,
-  ALTERNATIVE_FORMS
+  ALTERNATIVE_FORMS,
+  CANONICAL_SHORT_FORMS
 };
