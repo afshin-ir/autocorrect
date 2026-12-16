@@ -5,6 +5,7 @@
  * This module is deliberately review-only: it does not authorize automatic fixes.
  */
 const BOOK_RULE_SETTINGS = Object.freeze({
+  preferredWordsEnabled: Object.freeze(["fa.spellings.culture-dictionary"]),
   bookPreferredSpellingsEnabled: Object.freeze(["fa.spellings.book-approved-general"])
 });
 
