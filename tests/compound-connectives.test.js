@@ -24,7 +24,7 @@ function byRule(result) {
 }
 
 test("contains only explicit examples from printed pages 71–73", () => {
-  assert.equal(ENTRIES.length, 53);
+  assert.equal(ENTRIES.length, 52);
   assert.ok(ENTRIES.every((entry) => entry.tokens.length >= 2));
 });
 
