@@ -11,18 +11,11 @@ const halfSpaceComparativeInput = $("half-space-comparative");
 const halfSpaceHamInput = $("half-space-ham");
 const halfSpaceYaInput = $("half-space-ya");
 const halfSpaceFixedInput = $("half-space-fixed");
-const preferredWordsInput = $("preferred-words");
 const reviewShowSuggestionsInput = $("review-show-suggestions");
 const reviewShowWarningsInput = $("review-show-warnings");
-const cultureToggle = $("culture-toggle");
-const cultureSearchInput = $("culture-search");
-const cultureResultsElement = $("culture-results");
-const cultureCustomInput = $("culture-custom-form");
-const cultureCustomType = $("culture-custom-type");
-const cultureCustomEntriesElement = $("culture-custom-entries");
 const rulesToggle = $("rules-toggle");
 const rulesContent = $("rules-content");
-const ruleInputs = [halfSpaceMiInput, halfSpaceHaInput, halfSpaceSuffixInput, halfSpaceBiInput, halfSpaceComparativeInput, halfSpaceHamInput, halfSpaceYaInput, halfSpaceFixedInput, preferredWordsInput];
+const ruleInputs = [halfSpaceMiInput, halfSpaceHaInput, halfSpaceSuffixInput, halfSpaceBiInput, halfSpaceComparativeInput, halfSpaceHamInput, halfSpaceYaInput, halfSpaceFixedInput];
 const symbolTriggers = new Set([
   ":_-:", ":_(:", ":_):", ":---:", ":--:", ":-:", ":!:", ":!!:", ":!?:", ":?:",
   ":.:", ":':", ":/:", ":\\:", ":^-:", ":^(:", ":^):", ":<<:", ":>>:",
@@ -33,14 +26,6 @@ let defaultRules = [];
 let suggestionMatches = [];
 let activeSuggestionIndex = -1;
 let editingTrigger = null;
-let cultureWords = [];
-let cultureWordSet = new Set();
-let cultureKeyByWord = new Map();
-let cultureAmbiguous = new Set();
-let cultureOverrides = {};
-let cultureDisabled = new Set();
-let cultureCustomEntries = [];
-let editingCultureWord = null;
 
 async function loadDefaultRules() {
   const [dictionaryResponse, bookResponse] = await Promise.all([
@@ -61,321 +46,6 @@ async function loadDefaultRules() {
     (rule.trigger === "خطا" && rule.replace === "ختا") ||
     (rule.trigger === "برسی" && rule.replace === "بررسی")
   ));
-}
-
-function normalizeCultureKey(value) {
-  return value.normalize("NFC")
-    .replace(/[\u064b-\u0652]/gu, "")
-    .replace(/[\s\u200c]+/gu, "");
-}
-
-async function loadCultureWords() {
-  const response = await fetch(browser.runtime.getURL("preferred-words.json"));
-  if (!response.ok) throw new Error("خواندن فرهنگ املایی ناموفق بود.");
-  const data = await response.json();
-  cultureWords = Array.isArray(data.words) ? data.words : [];
-  cultureWordSet = new Set(cultureWords);
-  cultureKeyByWord = new Map(cultureWords.map((word) => [word, normalizeCultureKey(word)]));
-}
-
-async function loadCultureSettings() {
-  const settings = await browser.storage.local.get({
-    preferredWordOverrides: {},
-    preferredWordDisabled: [],
-    preferredWordCustomEntries: [],
-    culturePanelExpanded: false
-  });
-  cultureOverrides = settings.preferredWordOverrides && typeof settings.preferredWordOverrides === "object"
-    ? { ...settings.preferredWordOverrides }
-    : {};
-  cultureDisabled = new Set(Array.isArray(settings.preferredWordDisabled)
-    ? settings.preferredWordDisabled.filter((word) => cultureWordSet.has(word))
-    : []);
-  cultureCustomEntries = normalizeCustomCultureEntries(settings.preferredWordCustomEntries);
-  rebuildCultureAmbiguity();
-  setCulturePanelExpanded(settings.culturePanelExpanded === true);
-  renderCultureManager();
-}
-
-function normalizeCustomCultureEntries(value) {
-  if (!Array.isArray(value)) return [];
-  const entries = [];
-  for (const entry of value) {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
-        typeof entry.form !== "string" || !["preferred", "accepted"].includes(entry.type)) continue;
-    const form = entry.form.normalize("NFC").trim();
-    if (!form || form.length > 128 || /[\u0000-\u001f\u007f]/u.test(form)) continue;
-    if (normalizeCultureKey(form)) entries.push({ form, type: entry.type });
-  }
-  return entries;
-}
-
-function rebuildCultureAmbiguity() {
-  const targetsByKey = new Map();
-  const wordsByKey = new Map();
-  for (const word of cultureWords) {
-    if (cultureDisabled.has(word)) continue;
-    const key = cultureKeyByWord.get(word);
-    const override = cultureOverrides[word];
-    const replacement = typeof override === "string" && override.trim() ? override : word;
-    if (!targetsByKey.has(key)) {
-      targetsByKey.set(key, new Set());
-      wordsByKey.set(key, []);
-    }
-    targetsByKey.get(key).add(replacement);
-    wordsByKey.get(key).push(word);
-  }
-  cultureAmbiguous = new Set();
-  for (const [key, targets] of targetsByKey) {
-    if (targets.size > 1) {
-      for (const word of wordsByKey.get(key)) cultureAmbiguous.add(word);
-    }
-  }
-}
-
-function setCulturePanelExpanded(expanded) {
-  cultureToggle.setAttribute("aria-expanded", String(expanded));
-  $("culture-content").hidden = !expanded;
-  $("culture-action-label").textContent = expanded ? "بستن فهرست" : "جست‌وجو و مدیریت";
-}
-
-function updateCultureSummary() {
-  $("culture-summary").textContent = `${Object.keys(cultureOverrides).length.toLocaleString("fa-IR")} ویرایش · ${cultureDisabled.size.toLocaleString("fa-IR")} خاموش · ${cultureCustomEntries.length.toLocaleString("fa-IR")} شخصی`;
-}
-
-function setCultureStatus(message, error = false) {
-  const status = $("culture-status");
-  status.textContent = message;
-  status.classList.toggle("error", error);
-}
-
-function renderCustomCultureEntries(query) {
-  cultureCustomEntriesElement.replaceChildren();
-  const foldedQuery = query.toLocaleLowerCase("fa");
-  const normalizedQuery = normalizeCultureKey(query);
-  const visible = cultureCustomEntries.filter((entry) => !query ||
-    entry.form.toLocaleLowerCase("fa").includes(foldedQuery) ||
-    normalizeCultureKey(entry.form).includes(normalizedQuery)
-  );
-  for (const entry of visible) {
-    const row = document.createElement("div");
-    row.className = "culture-row";
-    const copy = document.createElement("div");
-    copy.className = "culture-word-copy";
-    const term = document.createElement("strong");
-    term.textContent = entry.form;
-    const detail = document.createElement("small");
-    detail.textContent = entry.type === "preferred" ? "صورت مرجّح شخصی" : "صورت پذیرفته‌شدهٔ شخصی";
-    copy.append(term, detail);
-    const actions = document.createElement("div");
-    actions.className = "culture-actions";
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "culture-action disable";
-    remove.textContent = "حذف";
-    remove.addEventListener("click", () => removeCustomCultureEntry(entry));
-    actions.append(remove);
-    row.append(copy, actions);
-    cultureCustomEntriesElement.append(row);
-  }
-  const customEmpty = $("culture-custom-empty");
-  customEmpty.textContent = query && cultureCustomEntries.length
-    ? "با این جست‌وجو مدخل شخصی پیدا نشد."
-    : "هنوز مدخل شخصی اضافه نکرده‌ای.";
-  customEmpty.hidden = visible.length !== 0;
-}
-
-function renderCultureManager() {
-  updateCultureSummary();
-  cultureResultsElement.replaceChildren();
-  const query = cultureSearchInput.value.trim();
-  const empty = $("culture-empty");
-  const summary = $("culture-results-summary");
-  renderCustomCultureEntries(query);
-  if (!query) {
-    summary.textContent = "برای دیدن مدخل‌ها، بخشی از واژه را جست‌وجو کن.";
-    empty.hidden = true;
-    return;
-  }
-
-  const foldedQuery = query.toLocaleLowerCase("fa");
-  const normalizedQuery = normalizeCultureKey(query);
-  const matches = cultureWords.filter((word) => {
-    const override = cultureOverrides[word];
-    const replacement = typeof override === "string" && override.trim() ? override : word;
-    return word.toLocaleLowerCase("fa").includes(foldedQuery) ||
-      replacement.toLocaleLowerCase("fa").includes(foldedQuery) ||
-      (normalizedQuery && cultureKeyByWord.get(word).includes(normalizedQuery)) ||
-      (normalizedQuery && normalizeCultureKey(replacement).includes(normalizedQuery));
-  });
-  const shown = matches.slice(0, 50);
-  summary.textContent = matches.length > shown.length
-    ? `${matches.length.toLocaleString("fa-IR")} مدخل پیدا شد؛ ۵۰ مورد نخست نمایش داده می‌شود.`
-    : `${matches.length.toLocaleString("fa-IR")} مدخل پیدا شد.`;
-  empty.hidden = matches.length !== 0;
-
-  for (const word of shown) {
-    const row = document.createElement("div");
-    row.className = "culture-row";
-    const copy = document.createElement("div");
-    copy.className = "culture-word-copy";
-
-    if (editingCultureWord === word) {
-      const sourceTerm = document.createElement("strong");
-      sourceTerm.textContent = word;
-      copy.append(sourceTerm);
-      const input = document.createElement("input");
-      input.className = "culture-edit-input";
-      input.type = "text";
-      input.value = cultureOverrides[word] || word;
-      input.setAttribute("aria-label", `صورت مرجّح برای ${word}`);
-      const form = document.createElement("div");
-      form.className = "culture-edit-form";
-      const actions = document.createElement("div");
-      actions.className = "culture-actions";
-      const save = document.createElement("button");
-      save.type = "button";
-      save.className = "culture-action";
-      save.textContent = "ذخیره";
-      save.addEventListener("click", () => saveCultureOverride(word, input.value));
-      const cancel = document.createElement("button");
-      cancel.type = "button";
-      cancel.className = "culture-action";
-      cancel.textContent = "لغو";
-      cancel.addEventListener("click", () => {
-        editingCultureWord = null;
-        renderCultureManager();
-      });
-      input.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") saveCultureOverride(word, input.value);
-        if (event.key === "Escape") {
-          editingCultureWord = null;
-          renderCultureManager();
-        }
-      });
-      form.append(input);
-      actions.append(save, cancel);
-      form.append(actions);
-      row.append(copy, form);
-      cultureResultsElement.append(row);
-      requestAnimationFrame(() => input.focus());
-      continue;
-    }
-
-    const term = document.createElement("strong");
-    term.textContent = word;
-    copy.append(term);
-    if (cultureOverrides[word]) {
-      const edited = document.createElement("small");
-      edited.textContent = `صورت دلخواه تو: ${cultureOverrides[word]}`;
-      copy.append(edited);
-    }
-    if (cultureDisabled.has(word)) {
-      const disabled = document.createElement("small");
-      disabled.className = "culture-disabled-label";
-      disabled.textContent = "پیشنهاد این مدخل خاموش است";
-      copy.append(disabled);
-    }
-    if (cultureAmbiguous.has(word)) {
-      const ambiguous = document.createElement("small");
-      ambiguous.className = "culture-ambiguous-label";
-      ambiguous.textContent = "این مدخل با صورت مرجّح دیگری هم‌کلید است؛ تا رفع ابهام پیشنهادی نمایش داده نمی‌شود.";
-      copy.append(ambiguous);
-    }
-
-    const actions = document.createElement("div");
-    actions.className = "culture-actions";
-    const edit = document.createElement("button");
-    edit.type = "button";
-    edit.className = "culture-action";
-    edit.textContent = "ویرایش کن";
-    edit.addEventListener("click", () => {
-      editingCultureWord = word;
-      renderCultureManager();
-    });
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = `culture-action${cultureDisabled.has(word) ? "" : " disable"}`;
-    toggle.textContent = cultureDisabled.has(word) ? "روشن کن" : "خاموش کن";
-    toggle.addEventListener("click", () => toggleCultureWord(word));
-    actions.append(edit, toggle);
-    row.append(copy, actions);
-    cultureResultsElement.append(row);
-  }
-}
-
-async function saveCustomCultureEntry() {
-  const form = cultureCustomInput.value.normalize("NFC").trim();
-  const type = cultureCustomType.value;
-  if (!form) return setCultureStatus("صورت شخصی نمی‌تواند خالی باشد.", true);
-  if (form.length > 128 || /[\u0000-\u001f\u007f]/u.test(form)) {
-    return setCultureStatus("صورت شخصی باید کوتاه‌تر از ۱۲۸ نویسه و بدون نویسهٔ کنترلی باشد.", true);
-  }
-  if (!["preferred", "accepted"].includes(type)) return setCultureStatus("نوع مدخل معتبر نیست.", true);
-  const key = normalizeCultureKey(form);
-  if (!key) return setCultureStatus("صورت واردشده معتبر نیست.", true);
-  const previousEntries = cultureCustomEntries;
-  cultureCustomEntries = [
-    ...cultureCustomEntries.filter((entry) => normalizeCultureKey(entry.form) !== key),
-    { form, type }
-  ];
-  try {
-    await browser.storage.local.set({ preferredWordCustomEntries: cultureCustomEntries });
-    cultureCustomInput.value = "";
-    renderCultureManager();
-    setCultureStatus(type === "preferred" ? "صورت مرجّح شخصی افزوده شد." : "صورت پذیرفته‌شده افزوده شد.");
-  } catch {
-    cultureCustomEntries = previousEntries;
-    renderCultureManager();
-    setCultureStatus("ذخیرهٔ مدخل شخصی ناموفق بود.", true);
-  }
-}
-
-async function removeCustomCultureEntry(entry) {
-  const key = normalizeCultureKey(entry.form);
-  const previousEntries = cultureCustomEntries;
-  cultureCustomEntries = cultureCustomEntries.filter((item) => normalizeCultureKey(item.form) !== key);
-  try {
-    await browser.storage.local.set({ preferredWordCustomEntries: cultureCustomEntries });
-    renderCultureManager();
-    setCultureStatus("مدخل شخصی حذف شد.");
-  } catch {
-    cultureCustomEntries = previousEntries;
-    renderCultureManager();
-    setCultureStatus("حذف مدخل شخصی ناموفق بود.", true);
-  }
-}
-
-async function saveCultureOverride(word, value) {
-  const replacement = value.trim();
-  if (!replacement) return setCultureStatus("صورت مرجّح نمی‌تواند خالی باشد.", true);
-  if (replacement === word) delete cultureOverrides[word];
-  else cultureOverrides[word] = replacement;
-  try {
-    await browser.storage.local.set({ preferredWordOverrides: cultureOverrides });
-    editingCultureWord = null;
-    rebuildCultureAmbiguity();
-    renderCultureManager();
-    setCultureStatus(replacement === word ? "صورت اصلی فرهنگ بازگردانده شد." : "صورت مرجّح ذخیره شد.");
-  } catch {
-    setCultureStatus("ذخیرهٔ صورت مرجّح ناموفق بود.", true);
-  }
-}
-
-async function toggleCultureWord(word) {
-  const wasDisabled = cultureDisabled.has(word);
-  if (wasDisabled) cultureDisabled.delete(word);
-  else cultureDisabled.add(word);
-  try {
-    await browser.storage.local.set({ preferredWordDisabled: [...cultureDisabled] });
-    rebuildCultureAmbiguity();
-    renderCultureManager();
-    setCultureStatus(cultureDisabled.has(word) ? "پیشنهاد این مدخل خاموش شد." : "پیشنهاد این مدخل روشن شد.");
-  } catch {
-    if (wasDisabled) cultureDisabled.add(word);
-    else cultureDisabled.delete(word);
-    setCultureStatus("ذخیرهٔ وضعیت مدخل ناموفق بود.", true);
-  }
 }
 
 function hideSuggestions() {
@@ -617,7 +287,6 @@ async function saveHalfSpaceSettings() {
     halfSpaceHamEnabled: halfSpaceHamInput.checked,
     yayeNakerahEnabled: halfSpaceYaInput.checked,
     fixedCompoundsEnabled: halfSpaceFixedInput.checked,
-    preferredWordsEnabled: preferredWordsInput.checked
   });
   updateRulesSummary();
   showStatus("تنظیمات رسم‌الخط ذخیره شد.");
@@ -633,7 +302,6 @@ async function loadHalfSpaceSettings() {
     halfSpaceHamEnabled: true,
     yayeNakerahEnabled: true,
     fixedCompoundsEnabled: true,
-    preferredWordsEnabled: false
   });
   halfSpaceMiInput.checked = settings.halfSpaceMiEnabled !== false;
   halfSpaceHaInput.checked = settings.halfSpaceHaEnabled !== false;
@@ -643,7 +311,6 @@ async function loadHalfSpaceSettings() {
   halfSpaceHamInput.checked = settings.halfSpaceHamEnabled !== false;
   halfSpaceYaInput.checked = settings.yayeNakerahEnabled !== false;
   halfSpaceFixedInput.checked = settings.fixedCompoundsEnabled !== false;
-  preferredWordsInput.checked = settings.preferredWordsEnabled === true;
   updateRulesSummary();
 }
 
@@ -658,21 +325,6 @@ rulesToggle.addEventListener("click", async () => {
   } catch {
     showStatus("ذخیرهٔ حالت نمایش قواعد ناموفق بود.", true);
   }
-});
-
-cultureToggle.addEventListener("click", async () => {
-  const expanded = cultureToggle.getAttribute("aria-expanded") !== "true";
-  setCulturePanelExpanded(expanded);
-  try {
-    await browser.storage.local.set({ culturePanelExpanded: expanded });
-  } catch {
-    setCultureStatus("ذخیرهٔ حالت نمایش فهرست ناموفق بود.", true);
-  }
-});
-cultureSearchInput.addEventListener("input", renderCultureManager);
-$("culture-custom-add").addEventListener("click", saveCustomCultureEntry);
-cultureCustomInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") saveCustomCultureEntry();
 });
 
 function beginEdit(rule) {
@@ -740,7 +392,6 @@ function validateRules(data) {
 }
 
 $("save").addEventListener("click", saveRule);
-preferredWordsInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceMiInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceHaInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceSuffixInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
@@ -783,28 +434,30 @@ $("import-file").addEventListener("change", async (event) => {
       await persist();
     }
     if (data && !Array.isArray(data)) {
-      const incomingOverrides = data.preferredWordOverrides;
-      if (incomingOverrides && typeof incomingOverrides === "object" && !Array.isArray(incomingOverrides)) {
-        cultureOverrides = {};
-        for (const [word, replacement] of Object.entries(incomingOverrides)) {
-          if (cultureWordSet.has(word) && typeof replacement === "string" && replacement.trim()) {
-            cultureOverrides[word] = replacement;
-          }
-        }
+      const legacyPreferredWordSettings = {};
+      if (typeof data.preferredWordsEnabled === "boolean") {
+        legacyPreferredWordSettings.preferredWordsEnabled = data.preferredWordsEnabled;
+      }
+      if (data.preferredWordOverrides && typeof data.preferredWordOverrides === "object" && !Array.isArray(data.preferredWordOverrides)) {
+        legacyPreferredWordSettings.preferredWordOverrides = Object.fromEntries(
+          Object.entries(data.preferredWordOverrides).filter(([word, replacement]) =>
+            typeof word === "string" && typeof replacement === "string" && replacement.trim()
+          )
+        );
       }
       if (Array.isArray(data.preferredWordDisabled)) {
-        cultureDisabled = new Set(data.preferredWordDisabled.filter((word) => cultureWordSet.has(word)));
+        legacyPreferredWordSettings.preferredWordDisabled = data.preferredWordDisabled.filter((word) => typeof word === "string");
       }
       if (Array.isArray(data.preferredWordCustomEntries)) {
-        cultureCustomEntries = normalizeCustomCultureEntries(data.preferredWordCustomEntries);
+        legacyPreferredWordSettings.preferredWordCustomEntries = data.preferredWordCustomEntries.filter((entry) =>
+          entry && typeof entry === "object" && !Array.isArray(entry) &&
+          typeof entry.form === "string" && entry.form.trim().length > 0 &&
+          entry.form.trim().length <= 128 && ["preferred", "accepted"].includes(entry.type)
+        ).map((entry) => ({ form: entry.form.normalize("NFC").trim(), type: entry.type }));
       }
-      await browser.storage.local.set({
-        preferredWordOverrides: cultureOverrides,
-        preferredWordDisabled: [...cultureDisabled],
-        preferredWordCustomEntries: cultureCustomEntries
-      });
-      rebuildCultureAmbiguity();
-      renderCultureManager();
+      if (Object.keys(legacyPreferredWordSettings).length) {
+        await browser.storage.local.set(legacyPreferredWordSettings);
+      }
     }
     render();
     showImportStatus("پشتیبان با موفقیت بازیابی شد.");
@@ -823,9 +476,12 @@ $("export").addEventListener("click", async () => {
       added: state.added,
       removed: state.removed,
       disabled: state.disabled,
-      preferredWordOverrides: cultureOverrides,
-      preferredWordDisabled: [...cultureDisabled],
-      preferredWordCustomEntries: cultureCustomEntries
+      ...(await browser.storage.local.get([
+        "preferredWordsEnabled",
+        "preferredWordOverrides",
+        "preferredWordDisabled",
+        "preferredWordCustomEntries"
+      ]))
     };
     const now = new Date();
     const date = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
@@ -855,8 +511,6 @@ $("reset").addEventListener("click", async () => {
     await loadReviewPreferences();
     rules = await browser.runtime.sendMessage({ type: "autocorrect:get-rules" });
     await loadDefaultRules().catch(() => { defaultRules = []; });
-    await loadCultureWords();
-    await loadCultureSettings();
     render();
   } catch {
     showStatus("بارگذاری تنظیمات یا بانک واژه‌ها ناموفق بود.", true);
