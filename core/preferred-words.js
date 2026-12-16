@@ -30,6 +30,7 @@ function createPreferredWordIndex(options = {}) {
   if (!Array.isArray(customEntries) || customEntries.some((entry) =>
     !entry || typeof entry !== "object" || Array.isArray(entry) ||
     typeof entry.form !== "string" || !entry.form.trim() ||
+    entry.form.trim().length > 128 || /[\u0000-\u001f\u007f]/u.test(entry.form) ||
     !["preferred", "accepted"].includes(entry.type)
   )) {
     throw new TypeError("custom preferred-word entries must contain a form and a supported type");
