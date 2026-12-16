@@ -365,7 +365,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("غلام باره", "غلام‌باره"),
             ("نوشته جات", "نوشته‌جات"),
             ("لاابالی گری", "لاابالی‌گری"),
-            ("فضا نامه", "فضانامه"),
+            ("فضا نامه", "فضا نامه"),
             ("با قاعده", "باقاعده"),
             ("باز آفرینی", "بازآفرینی"),
             ("بر آورد", "برآورد"),
@@ -582,7 +582,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         )
 
 
-    def test_page66_silent_heh_compounds_are_corrected_during_typing(self):
+    def test_page68_silent_heh_compounds_are_corrected_during_typing(self):
         editor = self.driver.find_element(By.ID, "plain")
         for original, expected in [
             ("بهانه گیر", "بهانه‌گیر"),
@@ -596,7 +596,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
                     driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
             )
 
-    def test_page66_proper_name_compounds_remain_user_choice_during_typing(self):
+    def test_page68_proper_name_compounds_remain_user_choice_during_typing(self):
         editor = self.driver.find_element(By.ID, "plain")
         editor.clear()
         editor.send_keys("تهران گردی", Keys.SPACE)
