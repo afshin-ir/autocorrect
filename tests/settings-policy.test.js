@@ -27,7 +27,8 @@ test("maps each independent legacy option to its exact rule IDs", () => {
   for (const id of [
     "fa.compounds.explicit-examples",
     "fa.compounds.page66-explicit-forms",
-    "fa.compounds.pages67-68-explicit-forms"
+    "fa.compounds.pages67-68-explicit-forms",
+    "fa.compounds.prepositions-conjunctions"
   ]) assert.equal(mapped[id], true);
 });
 
@@ -45,7 +46,8 @@ test("the compound preference controls every compound rule in review mode", () =
   const compoundRuleIds = [
     "fa.compounds.explicit-examples",
     "fa.compounds.page66-explicit-forms",
-    "fa.compounds.pages67-68-explicit-forms"
+    "fa.compounds.pages67-68-explicit-forms",
+    "fa.compounds.prepositions-conjunctions"
   ];
   const enabled = analyzeExperimentalText(input, {
     mode: "review",
