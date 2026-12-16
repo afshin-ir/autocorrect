@@ -20,6 +20,7 @@ const { suffixGiyRule } = require("./rules/suffix-giy.js");
 const { fixedCompoundsRule } = require("./rules/fixed-compounds.js");
 const { numberWritingRule } = require("./rules/number-writing.js");
 const { compoundFormsRule } = require("./rules/compound-forms.js");
+const { compoundSyntaxRule } = require("./rules/compound-syntax.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
@@ -32,7 +33,8 @@ const experimentalRules = Object.freeze([
   suffixGiyRule,
   fixedCompoundsRule,
   numberWritingRule,
-  compoundFormsRule
+  compoundFormsRule,
+  compoundSyntaxRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
