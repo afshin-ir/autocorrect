@@ -104,7 +104,7 @@ function normalizeCustomCultureEntries(value) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
         typeof entry.form !== "string" || !["preferred", "accepted"].includes(entry.type)) continue;
     const form = entry.form.normalize("NFC").trim();
-    if (!form || form.length > 128 || /[\\u0000-\\u001f\\u007f]/u.test(form)) continue;
+    if (!form || form.length > 128 || /[\u0000-\u001f\u007f]/u.test(form)) continue;
     const key = normalizeCultureKey(form);
     if (key) byKey.set(key, { form, type: entry.type });
   }
@@ -305,7 +305,7 @@ async function saveCustomCultureEntry() {
   const form = cultureCustomInput.value.normalize("NFC").trim();
   const type = cultureCustomType.value;
   if (!form) return setCultureStatus("صورت شخصی نمی‌تواند خالی باشد.", true);
-  if (form.length > 128 || /[\\u0000-\\u001f\\u007f]/u.test(form)) {
+  if (form.length > 128 || /[\u0000-\u001f\u007f]/u.test(form)) {
     return setCultureStatus("صورت شخصی باید کوتاه‌تر از ۱۲۸ نویسه و بدون نویسهٔ کنترلی باشد.", true);
   }
   if (!["preferred", "accepted"].includes(type)) return setCultureStatus("نوع مدخل معتبر نیست.", true);
