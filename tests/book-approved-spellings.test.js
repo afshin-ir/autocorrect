@@ -21,6 +21,12 @@ test("contains every general and proper-name appendix entry extracted from the W
   }
 });
 
+test("normalizes the trailing formatting ZWNJ in the نِق‌نِق preferred cell", () => {
+  const entry = data.general.find((item) => item.forms.includes("نِق‌نِق"));
+  assert.deepEqual(entry?.preferred, ["نِق‌نِق"]);
+  assert.notEqual(entry?.preferred[0].codePointAt(entry.preferred[0].length - 1), 0x200c);
+});
+
 test("preserves entries for which the book explicitly accepts multiple forms", () => {
   const general = (forms) => data.general.find((entry) =>
     forms.every((form) => entry.forms.includes(form))
