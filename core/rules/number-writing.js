@@ -19,7 +19,6 @@ const ENTRIES = Object.freeze([
   { parts: ["پنج", "تن"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["پنج", "لایه"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["سی", "سالگی"], separators: ["‌"], kind: "compound", autoFix: false },
-  { parts: ["شش", "دانگ"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هشت", "بهشت"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هفت", "گنبد"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["یک", "خوابه"], separators: ["‌"], kind: "compound", autoFix: false },
