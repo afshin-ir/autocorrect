@@ -60,7 +60,7 @@ test("covers the printed همی‌گوید example but preserves emphatic همی
   assert.equal(prefixForm.diagnostics[0].text, "همی گوید");
   assert.equal(prefixForm.fixes[0].replacement, "همی‌گوید");
 
-  for (const emphatic of ["همی نیست اندر دوزخ", "صبر بر جفای او سه‌لتر آید همی"]) {
+  for (const emphatic of ["همی نیست اندر دوزخ", "لعل‌تر آید همی که بر نادیدن او"]) {
     const result = run(emphatic);
     assert.equal(result.diagnostics.length, 0, emphatic);
     assert.equal(result.fixes.length, 0, emphatic);
