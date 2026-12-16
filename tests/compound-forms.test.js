@@ -94,3 +94,7 @@ test("registers the page-68 rule for both typing and review", () => {
   assert.equal(suggestion.fixes.length, 0);
   assert.equal(suggestion.diagnostics[0].severity, "suggestion");
 });
+
+test("does not match a required-ZWNJ example inside a ZWNJ-connected word", () => {
+  assert.equal(byRule(run("پیش‌بهانه گیر")).length, 0);
+});
