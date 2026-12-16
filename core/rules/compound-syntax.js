@@ -125,7 +125,7 @@ const compoundSyntaxRule = Object.freeze({
   defaultSeverity: "suggestion",
   source: SOURCE_PAGES_67_68,
   autoFixPolicy: "safe-only",
-  modes: Object.freeze(["typing", "review"]),
+  modes: Object.freeze(["review"]),
   analyze: analyzeCompoundSyntax
 });
 
