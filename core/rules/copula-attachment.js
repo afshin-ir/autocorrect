@@ -245,9 +245,12 @@ const copulaAttachmentRule = Object.freeze({
 
   analyze(inputText, context = {}) {
     const diagnostics = [];
+    const suffixEnabled = context.settings?.["legacy.halfSpaceSuffixEnabled"] !== false;
+    const yaEnabled = context.settings?.["legacy.yayeNakerahEnabled"] !== false;
 
     ZWNJ_EST_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(ZWNJ_EST_PATTERN)) {
+      if (!suffixEnabled) continue;
       const start = match.index + 1;
       const end = match.index + match[0].length;
       pushFix(
@@ -261,6 +264,7 @@ const copulaAttachmentRule = Object.freeze({
     for (const match of inputText.matchAll(TOKEN_PATTERN)) {
       const word = match[2].replace(/\u200c+$/u, "");
       const ending = match[3];
+      if (ending === "یی" ? !yaEnabled : !suffixEnabled) continue;
       const start = match.index + match[1].length;
       const end = start + match[2].length + 1 + ending.length;
       const last = word[word.length - 1];
@@ -308,6 +312,7 @@ const copulaAttachmentRule = Object.freeze({
 
     INDEFINITE_VARIANT_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(INDEFINITE_VARIANT_PATTERN)) {
+      if (!yaEnabled) continue;
       const word = match[2];
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
@@ -322,6 +327,7 @@ const copulaAttachmentRule = Object.freeze({
 
     HAMZA_MEDIATOR_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(HAMZA_MEDIATOR_PATTERN)) {
+      if (!suffixEnabled) continue;
       const word = match[2];
       const ending = match[3];
       const full = word + "ئ" + ending;
