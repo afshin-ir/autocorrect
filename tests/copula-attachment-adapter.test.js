@@ -31,6 +31,9 @@ const lexicon = createLexicon({
     { form: "عمو", sourceId: source.id },
     { form: "دانشجو", sourceId: source.id },
     { form: "رادیو", sourceId: source.id },
+    { form: "رهرو", sourceId: source.id },
+    { form: "دانا", sourceId: source.id },
+    { form: "تیزپی", sourceId: source.id },
     { form: "ایران", sourceId: source.id },
     { form: "ایرانی", sourceId: source.id },
     { form: "روزه", sourceId: source.id, features: { finalHe: "ambiguous" } }
@@ -93,6 +96,26 @@ test("matches the Academy's explicit suffix-table forms for exceptional final vo
   assert.equal(result.diagnostics.filter((item) => item.severity === "suggestion").length, 3);
   assert.ok(result.diagnostics.filter((item) => item.severity === "suggestion").every((item) => item.autoFix === null));
   assert.ok(result.diagnostics.filter((item) => item.severity !== "suggestion").every((item) => item.autoFix?.policy === "safe-only"));
+});
+
+test("covers the remaining explicit forms in the Academy's copula table", () => {
+  const input = [
+    "تو اند",
+    "رهرو ام", "رهرو یم", "رهرو ید", "رهرو اند",
+    "دانا ام", "دانا ایم", "دانا اید", "دانا اند",
+    "تیزپی ام", "تیزپی ای",
+    "ایرانی ام", "ایرانی ای", "ایرانی ایم", "ایرانی اید", "ایرانی اند"
+  ].join("؛ ");
+  const expected = [
+    "تواند",
+    "رهروم", "رهرویم", "رهروید", "رهروند",
+    "دانایم", "داناییم", "دانایید", "دانایند",
+    "تیزپی‌ام", "تیزپی‌ای",
+    "ایرانی‌ام", "ایرانی‌ای", "ایرانی‌ایم", "ایرانی‌اید", "ایرانی‌اند"
+  ].join("؛ ");
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), expected);
+  assert.equal(result.diagnostics.length, 16);
 });
 
 test("does not choose between the book's two accepted forms for توای or جزءاند", () => {
