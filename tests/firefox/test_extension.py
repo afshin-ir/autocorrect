@@ -330,7 +330,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 13)
+        self.assertEqual(len(result["ruleIds"]), 14)
         self.assertGreater(result["lexicon"]["entryCount"], 300)
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))
@@ -341,6 +341,9 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("می شود", "می‌شود"),
             ("آنزیمها", "آنزیم‌ها"),
             ("بی توجه", "بی‌توجه"),
+            ("این طور", "این‌طور"),
+            ("به خصوص", "به‌خصوص"),
+            ("جشن واره", "جشنواره"),
             ("بزرگ تر", "بزرگ‌تر"),
             ("به ترین", "به‌ترین"),
             ("بهترین", "به‌ترین"),
