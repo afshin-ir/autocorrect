@@ -14,7 +14,6 @@ const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^{}()|[\]\\]/g, "\\$&");
-}");
 }
 
 function formsKey(entry) {
