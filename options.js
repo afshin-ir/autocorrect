@@ -315,6 +315,7 @@ async function saveCustomCultureEntry() {
   if (!["preferred", "accepted"].includes(type)) return setCultureStatus("نوع مدخل معتبر نیست.", true);
   const key = normalizeCultureKey(form);
   if (!key) return setCultureStatus("صورت واردشده معتبر نیست.", true);
+  const previousEntries = cultureCustomEntries;
   cultureCustomEntries = [
     ...cultureCustomEntries.filter((entry) => normalizeCultureKey(entry.form) !== key),
     { form, type }
@@ -325,18 +326,23 @@ async function saveCustomCultureEntry() {
     renderCultureManager();
     setCultureStatus(type === "preferred" ? "صورت مرجّح شخصی افزوده شد." : "صورت پذیرفته‌شده افزوده شد.");
   } catch {
+    cultureCustomEntries = previousEntries;
+    renderCultureManager();
     setCultureStatus("ذخیرهٔ مدخل شخصی ناموفق بود.", true);
   }
 }
 
 async function removeCustomCultureEntry(entry) {
   const key = normalizeCultureKey(entry.form);
+  const previousEntries = cultureCustomEntries;
   cultureCustomEntries = cultureCustomEntries.filter((item) => normalizeCultureKey(item.form) !== key);
   try {
     await browser.storage.local.set({ preferredWordCustomEntries: cultureCustomEntries });
     renderCultureManager();
     setCultureStatus("مدخل شخصی حذف شد.");
   } catch {
+    cultureCustomEntries = previousEntries;
+    renderCultureManager();
     setCultureStatus("حذف مدخل شخصی ناموفق بود.", true);
   }
 }
