@@ -20,6 +20,13 @@ function byRule(result, id) {
   return result.diagnostics.filter((item) => item.ruleId === id);
 }
 
+test("attributes all بی-prefix rules to the second edition without a legacy URL", () => {
+  for (const rule of prefixBiRules) {
+    assert.equal(rule.source.title, "دستور خطّ فارسی (ویراست دوم)");
+    assert.equal(rule.source.url, undefined);
+  }
+});
+
 test("corrects spaced forms of documented بی-prefix examples", () => {
   const input = "بی تردید، بی توجه، بی حاصل، بی حساب، بی حوصله و بی جهت";
   const result = run(input);
