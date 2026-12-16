@@ -329,7 +329,7 @@
         const stem = spacedComparative[2].replace(/\u200c+$/u, "");
         const suffix = spacedComparative[3];
         if (suffix === "تر" && comparativeAmbiguousStems.has(stem)) return null;
-        const exception = suffix === "تر" ? comparativeExceptions.get(stem) : superlativeExceptions.get(stem);
+        const exception = suffix === "تر" ? comparativeExceptions.get(stem) : null;
         const start = spacedComparative.index + spacedComparative[1].length;
         return { start, end: text.length, replace: exception || formatComparative(stem, suffix) };
       }
