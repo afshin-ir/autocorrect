@@ -11,7 +11,7 @@ const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
 
 const SUGGESTIONS = Object.freeze([
-  // Printed page 67: compounds with reduced or omitted ezafe.
+  // Printed page 69: compounds with reduced or omitted ezafe.
   ...[
     ["آب لیمو", ["آب‌لیمو", "آبلیمو"]],
     ["آب میوه", ["آب‌میوه", "آبمیوه"]],
@@ -28,7 +28,7 @@ const SUGGESTIONS = Object.freeze([
     ["هیئت مدیره", ["هیئت‌مدیره", "هیئتمدیره"]]
   ].map(([trigger, replacements]) => ({ trigger, replacements, group: "ezafe-compound" })),
 
-  // Printed page 68: compounds and group verbs whose non-operator is separated from the light verb.
+  // Printed page 70: compounds and group verbs whose non-operator is separated from the light verb.
   ...[
     ["اختصاص‌دادن", ["اختصاص دادن"]],
     ["اختصاص داده‌بودیم", ["اختصاص داده بودیم"]],
@@ -40,7 +40,7 @@ const SUGGESTIONS = Object.freeze([
     ["سخن‌گفتیم", ["سخن گفتیم"]]
   ].map(([trigger, replacements]) => ({ trigger, replacements, group: "compound-verb" })),
 
-  // Printed page 68, note 1: derivatives of compound/group verbs.
+  // Printed page 70, note 1: derivatives of compound/group verbs.
   ...[
     ["آشتی کنان", ["آشتی‌کنان", "آشتیکنان"]],
     ["آزمایش کرده", ["آزمایش‌کرده", "آزمایشکرده"]],
