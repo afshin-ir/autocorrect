@@ -10,54 +10,47 @@ const {
   filterReviewDiagnostics
 } = require("../core/settings-policy.js");
 
-test("maps each existing independent legacy option to its exact rule IDs", () => {
+test("maps each independent legacy option to its exact rule IDs", () => {
   const mapped = mapLegacyRuleSettings({
     halfSpaceMiEnabled: false,
     halfSpaceHaEnabled: true,
     halfSpaceBiEnabled: false,
     halfSpaceComparativeEnabled: true,
-    halfSpaceHamEnabled: false,
-    halfSpaceYaEnabled: true
+    halfSpaceHamEnabled: false
   });
-
   assert.equal(mapped["fa.halfspace.mi"], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHaEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceBiEnabled) assert.equal(mapped[id], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceComparativeEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHamEnabled) assert.equal(mapped[id], false);
-  for (const id of LEGACY_RULE_SETTINGS.halfSpaceYaEnabled) assert.equal(mapped[id], true);
 });
 
-test("leaves absent legacy settings undefined so registry defaults remain effective", () => {
+test("keeps registry defaults when no legacy setting is stored", () => {
   assert.deepEqual(mapLegacyRuleSettings({}), {});
 });
 
-test("does not guess mappings for legacy controls whose behavior is broader or not integrated", () => {
+test("does not map broad or not-yet-integrated legacy controls", () => {
   const mapped = mapLegacyRuleSettings({
     halfSpaceSuffixEnabled: false,
-    halfSpaceFixedEnabled: false,
+    yayeNakerahEnabled: false,
+    fixedCompoundsEnabled: false,
     preferredWordsEnabled: true
   });
   assert.deepEqual(mapped, {});
   assert.deepEqual(UNMAPPED_LEGACY_SETTINGS, [
     "halfSpaceSuffixEnabled",
-    "halfSpaceFixedEnabled",
+    "yayeNakerahEnabled",
+    "fixedCompoundsEnabled",
     "preferredWordsEnabled"
   ]);
 });
 
 test("review display preferences default to visible and can be disabled independently", () => {
-  assert.deepEqual(readReviewPreferences({}), {
-    showSuggestions: true,
-    showWarnings: true
-  });
+  assert.deepEqual(readReviewPreferences({}), { showSuggestions: true, showWarnings: true });
   assert.deepEqual(readReviewPreferences({
     reviewShowSuggestions: false,
     reviewShowWarnings: true
-  }), {
-    showSuggestions: false,
-    showWarnings: true
-  });
+  }), { showSuggestions: false, showWarnings: true });
 });
 
 test("hiding suggestions or warnings never hides errors", () => {
