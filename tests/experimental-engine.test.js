@@ -99,3 +99,18 @@ test("supports a caller-supplied mode and settings without mutating the shared l
   assert.equal(result.diagnostics.length, 2);
   assert.ok(experimentalLexicon.hasFeature("توجه", "biPrefix", true));
 });
+
+test("final ط and ظ do not independently make plural ها mandatory", () => {
+  const result = analyzeExperimentalText("ضبطها؛ لفظها", { mode: "review" });
+  const required = result.diagnostics.filter((item) =>
+    item.ruleId === "fa.halfspace.plural-ha-required"
+  );
+  const recommended = result.diagnostics.filter((item) =>
+    item.ruleId === "fa.halfspace.plural-ha-recommended"
+  );
+
+  assert.deepEqual(required, []);
+  assert.equal(recommended.length, 2);
+  assert.ok(recommended.every((item) => item.severity === "suggestion"));
+  assert.equal(result.fixes.length, 0);
+});

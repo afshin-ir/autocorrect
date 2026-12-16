@@ -31,11 +31,11 @@ test("uses a suggestion, not an error or automatic fix, for optional attached fo
   assert.equal(result.conflicts.length, 0);
 });
 test("uses lexicon metadata for explicit mandatory examples", () => {
-  const input = "خانهها، میوهها، پیهها، بهها، سفیهها و فقیهها", result = run(input);
+  const input = "خانهها، میوهها، بمبها، پلهها، سفینهها و فقیهها", result = run(input);
   const required = byRule(result, requiredPluralHaRule.id);
   assert.equal(required.length, 6);
   assert.ok(required.every((item) => item.severity === "error"));
-  assert.equal(applyFixes(input, result.fixes), "خانه‌ها، میوه‌ها، پیه‌ها، به‌ها، سفیه‌ها و فقیه‌ها");
+  assert.equal(applyFixes(input, result.fixes), "خانه‌ها، میوه‌ها، بمب‌ها، پله‌ها، سفینه‌ها و فقیه‌ها");
 });
 test("lexicon classifies explicit examples by documented reason", () => {
   assert.equal(pluralHaLexicon.hasFeature("آنزیم", "pluralHaRequired", true), true);
@@ -60,14 +60,26 @@ test("supports an injected lexicon without depending on the bundled seed", () =>
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 1);
   assert.equal(applyFixes("واژهها", result.fixes), "واژه‌ها");
 });
-test("requires separation after final y, ط and ظ", () => {
+test("requires separation after final y but only recommends it after ط and ظ", () => {
   const input = "نیها، خط‌مشیها، استنباطها و تلفظها", result = run(input);
-  assert.equal(byRule(result, requiredPluralHaRule.id).length, 4);
-  assert.equal(applyFixes(input, result.fixes), "نی‌ها، خط‌مشی‌ها، استنباط‌ها و تلفظ‌ها");
+  assert.equal(byRule(result, requiredPluralHaRule.id).length, 2);
+  assert.equal(byRule(result, recommendedPluralHaRule.id).length, 2);
+  assert.ok(byRule(result, recommendedPluralHaRule.id).every((item) => item.autoFix === null));
+  assert.equal(applyFixes(input, result.fixes), "نی‌ها، خط‌مشی‌ها، استنباطها و تلفظها");
 });
-test("recognizes additional explicit examples from the standard", () => {
-  const result = run("آنزیمها، حساسیتها، دانستنیها، نشستها و فردوسیها");
+test("recognizes the exact foreign-word examples on printed page 41", () => {
+  const result = run("آنزیمها، پوزیسیونها، فرمالیستها، مارکسیستها و ویتامینها");
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 5);
+});
+
+test("recognizes the exact pronounced-final-he examples on printed page 41", () => {
+  const result = run("بمبها، پلهها، سفینهها و فقیهها");
+  assert.equal(byRule(result, requiredPluralHaRule.id).length, 4);
+});
+
+test("recognizes the explicit toothy and proper-name examples", () => {
+  const result = run("پیش‌بینیها، حساسیتها، دانستنیها، نشستها، سعدیها، فردوسیها، مولویها و هدایتها");
+  assert.equal(byRule(result, requiredPluralHaRule.id).length, 8);
 });
 test("does not mistake listed non-plural words for the plural suffix", () => {
   for (const word of ["تنها", "تنهایی", "رها", "بها", "آها", "مها", "سها", "فقها", "سفها", "انتها", "اشتها", "منتها", "منها", "منهای", "گرانبها", "خونبها", "کمبها", "پربها"]) {

@@ -14,7 +14,7 @@ const sources = Object.freeze([
 ]);
 
 const entries = Object.freeze([
-  ...["آنزیم", "پوزیتویست", "فرمالیست", "مرکانتیلیست", "ویتامین"].map((form) => ({
+  ...["آنزیم", "پوزیسیون", "فرمالیست", "مارکسیست", "ویتامین"].map((form) => ({
     form, sourceId: "academy-orthography-1401",
     features: { pluralHaRequired: true, pluralHaReason: "foreign-example", foreignExample: true }
   })),
@@ -30,7 +30,7 @@ const entries = Object.freeze([
     form, sourceId: "academy-orthography-1401",
     features: { pluralHaRequired: true, pluralHaReason: "silent-he", finalHe: "silent" }
   })),
-  ...["پیه", "به", "سفیه", "فقیه"].map((form) => ({
+  ...["بمب", "پله", "سفینه", "فقیه"].map((form) => ({
     form, sourceId: "academy-orthography-1401",
     features: { pluralHaRequired: true, pluralHaReason: "pronounced-he-example", finalHe: "pronounced" }
   })),
