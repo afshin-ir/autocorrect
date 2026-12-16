@@ -240,6 +240,36 @@ test("keeps proper-name constructions as suggestions, not automatic fixes", () =
   assert.equal(byRule(run("محمد بن علی")).length, 0);
 });
 
+test("keeps all listed page 36 name forms as non-automatic suggestions", () => {
+  const examples = [
+    ["ابا عبدالله", "اباعبدالله"], ["ابن سینا", "ابن‌سینا"],
+    ["ابو القاسم", "ابوالقاسم"], ["ابو طالب", "ابوطالب"],
+    ["ابو عبید جوزجانی", "ابوعبید جوزجانی"], ["ابو علی", "ابوعلی"],
+    ["بو علی", "بوعلی"], ["ابو نصر فارابی", "ابونصر فارابی"],
+    ["ابی عبدالله", "ابی‌عبدالله"], ["ام سلمه", "ام‌سلمه"],
+    ["ام البنین", "ام‌البنین"], ["بو الوفای خوارزمی", "بوالوفای خوارزمی"],
+    ["بنت الهدی", "بنت‌الهدی"],
+    ["محمد‌بن زکریای رازی", "محمد بن زکریای رازی"],
+    ["محمد بن‌زکریای رازی", "محمد بن زکریای رازی"],
+    ["محمد‌ابن زکریای رازی", "محمد ابن زکریای رازی"],
+    ["محمد ابن‌زکریای رازی", "محمد ابن زکریای رازی"],
+    ["حسین‌بن علی", "حسین بن علی"], ["حسین بن‌علی", "حسین بن علی"],
+    ["حسین‌ابن علی", "حسین ابن علی"], ["حسین ابن‌علی", "حسین ابن علی"],
+    ["فاطمه‌بنت رسول‌الله", "فاطمه بنت رسول‌الله"],
+    ["فاطمه بنت‌رسول‌الله", "فاطمه بنت رسول‌الله"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    const reports = byRule(result);
+    assert.equal(reports.length, 1, input);
+    assert.equal(reports[0].severity, "suggestion", input);
+    assert.equal(reports[0].autoFix, null, input);
+    assert.equal(reports[0].replacements[0], expected, input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+  assert.equal(byRule(run("ابن علی، ابو کتاب، بنت مدرسه")).length, 0);
+});
+
 test("covers every explicit prefix example from printed pages 36–37", () => {
   const examples = [
     ["ابر رسانا", "ابررسانا"], ["ارتا دندانپزشکی", "ارتادندانپزشکی"],
