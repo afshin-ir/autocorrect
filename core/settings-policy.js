@@ -26,7 +26,8 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
   fixedCompoundsEnabled: Object.freeze([
     "fa.compounds.explicit-examples",
     "fa.compounds.page66-explicit-forms",
-    "fa.compounds.pages67-68-explicit-forms"
+    "fa.compounds.pages67-68-explicit-forms",
+    "fa.compounds.prepositions-conjunctions"
   ])
 });
 
