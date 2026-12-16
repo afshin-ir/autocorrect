@@ -3,7 +3,7 @@
 const SOURCE = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۱، بخش پیشوند «هم»"
+  locator: "ص ۴۰، بخش پیشوند «هم»"
 });
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
