@@ -10,7 +10,7 @@ const dictionary = JSON.parse(readFileSync(join(root, "dictionary.json"), "utf8"
 
 test("the independent typo bank remains available", () => {
   assert.ok(Array.isArray(dictionary.rules));
-  assert.equal(dictionary.rules.length, 1048);
+  assert.equal(dictionary.rules.length, 1046);
   assert.ok(dictionary.rules.every((item) =>
     item && typeof item.trigger === "string" && typeof item.replace === "string"
   ));
@@ -34,7 +34,7 @@ test("does not auto-rewrite spellings explicitly accepted by the second edition"
   for (const accepted of [
     "افریقا", "امریکا", "پیش‌خوان", "توفان", "طوفان", "حلیم",
     "رطیل", "شاقول", "توس", "طوس", "تهماسب", "طهماسب",
-    "تهمورث", "طهمورث", "توام", "داود"
+    "تهمورث", "طهمورث", "توام", "داود", "تاق", "طراز"
   ]) {
     assert.equal(triggers.has(accepted), false, accepted);
   }
