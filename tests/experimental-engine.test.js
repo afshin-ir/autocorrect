@@ -12,7 +12,7 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   const sources = experimentalLexicon.sources();
   const ids = sources.map((source) => source.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.includes("academy-orthography-1401"));
+  assert.ok(ids.includes("academy-orthography-1404"));
   assert.equal(ids.includes("academy-orthographic-dictionary"), false);
   assert.equal(ids.includes("legacy-project-rule"), false);
   assert.ok(ids.includes("tihu-persian-pronunciation-dictionary"));
@@ -26,7 +26,7 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   assert.equal(experimentalLexicon.hasFeature("بی علاقه گی", "suffixGiyReplacement", "بی‌علاقگی"), true);
 });
 
-test("comparative exceptions are limited to the explicit 1401 list", () => {
+test("comparative exceptions are limited to the explicit second-edition list", () => {
   const input = "به تر؛ کم تر؛ مه تر؛ بیش تر؛ که تر؛ به ترین؛ کم ترین؛ بیش ترین؛ مهترین؛ کهترین";
   const result = analyzeExperimentalText(input, { mode: "review" });
 
@@ -49,7 +49,7 @@ test("bi-gharār example is attributed to the second-edition rule", () => {
   assert.ok(diagnostic);
   assert.deepEqual(diagnostic.replacements, ["بی‌قرار"]);
   assert.equal(diagnostic.source.title, "دستور خطّ فارسی (ویراست دوم)");
-  assert.equal(diagnostic.source.locator, "ص ۳۹، بخش فاصله‌گذاری «بی»");
+  assert.equal(diagnostic.source.locator, "ص ۴۰، بخش فاصله‌گذاری «بی»");
 });
 
 test("runs all experimental rule adapters together using one composed lexicon", () => {
