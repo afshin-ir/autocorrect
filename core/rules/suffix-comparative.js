@@ -83,7 +83,7 @@ function analyzeStandardForms(inputText, context = {}) {
         replacement,
         source,
         exceptionEntry
-          ? "این صورت در فرهنگ املایی به‌صورت پیوسته ثبت شده است."
+          ? "این صورت از استثناهای صریح دستور خط است."
           : "پسوند تفضیلی/عالی با نیم‌فاصله از پایهٔ واژه جدا می‌شود."
       );
       if (report) diagnostics.push(report);
