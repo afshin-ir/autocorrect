@@ -69,6 +69,7 @@ test("derivatives of compound verbs are suggestions, not forced normalization", 
 test("lexicalized exceptions and already joined forms are preserved", () => {
   const input = [
     ...ACCEPTED_JOINED_EXCEPTIONS,
+    "آبشار", "الفبا", "دستاس", "زهاب", "مهاب",
     ...ACCEPTED_ZWNJ_EXCEPTIONS,
     "آبلیمو", "آب‌لیمو", "تخممرغ", "تخم‌مرغ",
     "برونداد", "پسماند", "پیشرفت", "چشمداشت", "رویداد", "عملکرد", "گرامیداشت",
