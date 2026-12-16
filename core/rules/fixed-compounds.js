@@ -236,7 +236,7 @@ const CORRECTIONS = Object.freeze([
   ...[
     ["پول مول", "پولمول"], ["پول و پله", "پولوپله"],
     ["دم و دستگاه", "دمودستگاه"], ["دنگ و فنگ", "دنگوفنگ"],
-    ["شلوغ پلوغ", "شلوغپلوغ"]
+    ["شلوغ پلوغ", "شلوغپلوغ"], ["کم کمک", "کم‌کمک"]
   ].map(([trigger, replacement]) => ({
     trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
   })),
