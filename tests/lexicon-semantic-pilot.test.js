@@ -139,7 +139,7 @@ test("pilot: the guide's parenthetical synonym example is not generalized to eve
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((item) =>
     item.path === "parentheticalAnnotations[0].evidenceIds" &&
-    item.message.includes("entry-level or editorial evidence")
+    item.message.includes("source-guide example")
   ));
 });
 
