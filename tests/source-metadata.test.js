@@ -17,6 +17,8 @@ const { indefiniteYaAfterHehRule, indefiniteYaAmbiguousRule } = require("../core
 const { pluralHaRules } = require("../core/rules/plural-ha.js");
 const { suffixComparativeRules } = require("../core/rules/suffix-comparative.js");
 const { verbalSuffixRule } = require("../core/rules/verbal-suffix.js");
+const { miHalfSpaceRule } = require("../core/rules/halfspace-mi.js");
+const { comparativeLexicon } = require("../core/data/comparative-lexicon.js");
 const { prefixBiLexicon } = require("../core/data/prefix-bi-lexicon.js");
 const { hamLexicon } = require("../core/data/prefix-ham-lexicon.js");
 
@@ -38,7 +40,8 @@ test("all active book-based rules identify the second edition and expose no unve
     indefiniteYaAmbiguousRule,
     ...pluralHaRules,
     ...suffixComparativeRules,
-    verbalSuffixRule
+    verbalSuffixRule,
+    miHalfSpaceRule
   ];
 
   for (const rule of rules) {
@@ -62,4 +65,13 @@ test("prefix lexicons cite the second-edition pages they encode", () => {
     assert.equal(source.attribution, "فرهنگستان زبان و ادب فارسی");
     assert.equal(source.id, "academy-orthography-1404");
   }
+});
+
+
+test("comparative lexicon cites the second-edition exception list", () => {
+  const [source] = comparativeLexicon.sources();
+  assert.equal(source.id, "academy-orthography-1404");
+  assert.equal(source.title, BOOK_TITLE);
+  assert.equal(source.version, "۱۴۰۴");
+  assert.equal(source.url, null);
 });
