@@ -4,13 +4,11 @@ const SOURCE_P35_36 = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۳۵–۳۶، فاصله‌گذاری واژه‌های دستوری و ترکیب‌های واژگانی‌شده",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 const SOURCE_P37 = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۳۷، نام‌ها و ترکیب‌های خاص",
-  url: SOURCE_P35_36.url
 });
 const SOURCE_P37_38 = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
