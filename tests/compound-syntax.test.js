@@ -104,3 +104,7 @@ test("registers the page-69–70 rule for review only", () => {
   const typing = analyzeExperimentalRule("آب لیمو", compoundSyntaxRule.id, { mode: "typing" });
   assert.equal(typing.diagnostics.length, 0);
 });
+
+test("does not match an ezafe example inside a ZWNJ-connected word", () => {
+  assert.equal(byRule(run("پیش‌آب لیمو")).length, 0);
+});
