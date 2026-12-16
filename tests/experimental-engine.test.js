@@ -90,9 +90,9 @@ test("runs all experimental rule adapters together using one composed lexicon", 
   );
 });
 
-test("the experimental engine exposes a stable registry of nineteen rules", () => {
-  assert.equal(experimentalRules.length, 19);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 19);
+test("the experimental engine exposes a stable registry of twenty rules", () => {
+  assert.equal(experimentalRules.length, 20);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 20);
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.compounds.prepositions-conjunctions"));
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.book-approved-general"));
 });
