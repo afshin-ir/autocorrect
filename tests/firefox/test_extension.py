@@ -344,6 +344,10 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("این طور", "این‌طور"),
             ("به خصوص", "به‌خصوص"),
             ("جشن واره", "جشنواره"),
+            ("غلام بچه", "غلام‌بچه"),
+            ("فضا نامه", "فضانامه"),
+            ("زبان شناس", "زبان‌شناس"),
+            ("کم کم", "کم‌کم"),
             ("بزرگ تر", "بزرگ‌تر"),
             ("به ترین", "به‌ترین"),
             ("بهترین", "به‌ترین"),
@@ -370,6 +374,29 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             legacy_text = editor.get_attribute("value")
             self.assertTrue(legacy_text.endswith(" "))
             self.assertEqual(legacy_text[:-1], engine_result["fixed"], original)
+
+    def test_prefixed_verb_examples_remain_review_only_in_real_firefox(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, replacement in [("در گرفت", "درگرفت"), ("فرا می گیرد", "فرامی‌گیرد")]:
+            review = self._experimental_engine_result(original, "review")
+            self.assertEqual(review["fixed"], original)
+            matches = [
+                item for item in review["diagnostics"]
+                if item["ruleId"] == "fa.compounds.explicit-examples"
+            ]
+            self.assertEqual(len(matches), 1, original)
+            self.assertEqual(matches[0]["replacements"][0], replacement)
+            self.assertEqual(matches[0]["severity"], "suggestion")
+            self.assertIsNone(matches[0]["autoFix"])
+
+            typing = self._experimental_engine_result(original, "typing")
+            self.assertEqual(typing["fixed"], original)
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda driver, expected=original:
+                    driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
+            )
 
     def test_shadow_review_suggestions_record_intentional_legacy_divergences(self):
         cases = [
