@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           zip -qr dist/dasturkhat-test.xpi \
-            manifest.json background.js content.js dictionary.json \
+            manifest.json background.js content.js review-ui.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
 
