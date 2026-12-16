@@ -71,7 +71,7 @@ test("matches the Academy's explicit suffix-table forms for exceptional final vo
     "طوبی ام", "طوبی ایم", "طوبی اید", "طوبی اند", "طوبی ای",
     "طوبی ات", "طوبی اش", "طوبی مان", "طوبی تان", "طوبی شان",
     "خلأ ام", "خلأ ای", "خلأ ایم", "خلأ اید", "خلأ اند",
-    "خلأ مان", "خلأ تان", "خلأ شان",
+    "خلأ ات", "خلأ اش", "خلأ مان", "خلأ تان", "خلأ شان",
     "جزء ام", "جزء ای", "جزء ایم", "جزء اید",
     "جزء ات", "جزء اش", "جزء مان", "جزء تان", "جزء شان"
   ].join("؛ ");
@@ -82,13 +82,13 @@ test("matches the Academy's explicit suffix-table forms for exceptional final vo
     "طوبایم", "طوباییم", "طوبایید", "طوبایند", "طوبایی",
     "طوبایت", "طوبایش", "طوبایمان", "طوبایتان", "طوبایشان",
     "خلأم", "خلأی", "خلأیم", "خلأید", "خلأند",
-    "خلأمان", "خلأتان", "خلأ شان",
+    "خلأت", "خلأش", "خلأمان", "خلأتان", "خلأ شان",
     "جزئم", "جزئی", "جزئیم", "جزئید",
     "جزئت", "جزئش", "جزئمان", "جزئتان", "جزء شان"
   ].join("؛ ");
   const result = run(input);
   assert.equal(applyFixes(input, result.fixes), expected);
-  assert.equal(result.diagnostics.length, 41);
+  assert.equal(result.diagnostics.length, 43);
   assert.equal(result.diagnostics.filter((item) => item.severity === "suggestion").length, 3);
   assert.ok(result.diagnostics.filter((item) => item.severity === "suggestion").every((item) => item.autoFix === null));
   assert.ok(result.diagnostics.filter((item) => item.severity !== "suggestion").every((item) => item.autoFix?.policy === "safe-only"));
