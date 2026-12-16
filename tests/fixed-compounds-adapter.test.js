@@ -237,7 +237,7 @@ test("corrects only grounded compound and suffix examples from printed pages 61�
   assert.equal(byRule(result).length, 8);
   assert.equal(
     applyFixes(input, result.fixes),
-    "جشنواره، همسان، توجیه‌گر، غلام‌باره، نوشته‌جات، فصلنامه، سفارتخانه و تک‌تک"
+    "جشنواره، همسان، توجیه‌گر، غلام‌باره، نوشته‌جات، لاله‌زار، فصلنامه، سفارتخانه و تک‌تک"
   );
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۶۱")));
 });
@@ -267,7 +267,7 @@ test("covers the explicit suffix and lexicalized examples on printed pages 61–
 });
 
 test("does not import unsupported or uncertain forms from secondary lists", () => {
-  const input = "غلام بچه، فضا نامه، لالایی گری، گاواره";
+  const input = "غلام بچه، فضا نامه، لالایی گری، گاواره، الله زار، ش پز";
   assert.equal(byRule(run(input)).length, 0);
 });
 
@@ -275,7 +275,7 @@ test("covers explicit present-stem and repeated-compound examples on pages 61–
   const examples = [
     ["اخم آلود", "اخم‌آلود"], ["خواب آلود", "خواب‌آلود"],
     ["ره آورد", "ره‌آورد"], ["گله آمیز", "گله‌آمیز"], ["مه آلود", "مه‌آلود"],
-    ["پاگون دار", "پاگون‌دار"], ["خوش پز", "خوش‌پُز"], ["ش پز", "شپز"], ["شیک پوش", "شیک‌پوش"],
+    ["پاگون دار", "پاگون‌دار"], ["خوش پز", "خوش‌پُز"], ["شیک پوش", "شیک‌پوش"],
     ["اندوه بار", "اندوه‌بار"], ["ریاضی دان", "ریاضی‌دان"], ["زبان شناس", "زبان‌شناس"],
     ["گیاه شناس", "گیاهشناس"], ["مشقت بار", "مشقت‌بار"], ["موسیقی دان", "موسیقی‌دان"],
     ["پایین پایین‌ها", "پایین‌پایین‌ها"], ["خط خطی", "خط‌خطی"], ["کم کم", "کم‌کم"],
@@ -298,7 +298,7 @@ test("offers review-only suggestions for the page-61 suffix examples", () => {
     ["سی امی", "سی‌امی"], ["سی امین", "سی‌امین"],
     ["دروازه بان", "دروازه‌بان"], ["دیوانه وار", "دیوانه‌وار"],
     ["زباله دان", "زباله‌دان"], ["علاقه مند", "علاقه‌مند"],
-    ["الله زار", "الله‌زار"]
+    ["لاله زار", "لاله‌زار"]
   ];
   for (const [input, expected] of examples) {
     const result = run(input);
