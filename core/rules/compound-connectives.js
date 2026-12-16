@@ -1,7 +1,7 @@
 "use strict";
 
 const SOURCE_P71_73 = Object.freeze({
-  title: "دستور خط فارسی (ویراست دوم)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۷۱–۷۳، فاصله‌گذاری در حروف اضافهٔ مرکب و حروف ربط مرکب",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
