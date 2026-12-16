@@ -59,7 +59,7 @@
     {
       "text": "صورت نوشتاری",
       "status": "standard",
-      "sourceId": "farhang-e-emlaei-1392",
+      "sourceId": "farhang-e-emlaei",
       "evidence": "entry-or-page-reference"
     }
   ],
