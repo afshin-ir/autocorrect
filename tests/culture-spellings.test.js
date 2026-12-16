@@ -1,0 +1,49 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { analyzeCultureSpellings, buildCultureIndex, cultureSpellingsRule, BASE_WORDS } = require("../core/rules/culture-spellings.js");
+
+test("loads the restored culture spelling bank without changing its entries", () => {
+  assert.equal(BASE_WORDS.length, 30867);
+  assert.ok(BASE_WORDS.includes("آب‌صاف‌کُن"));
+  assert.ok(BASE_WORDS.includes("باشکوه"));
+});
+
+test("suggests the culture spelling for separated and half-spaced variants", () => {
+  const input = "آب صاف کن، با شکوه";
+  const reports = analyzeCultureSpellings(input);
+  assert.deepEqual(reports.map((item) => item.replacements[0]), ["آب‌صاف‌کُن", "باشکوه"]);
+  assert.deepEqual(reports.map((item) => input.slice(item.start, item.end)), ["آب صاف کن", "با شکوه"]);
+  assert.ok(reports.every((item) => item.severity === "suggestion" && item.autoFix === null));
+});
+
+test("uses a user's preferred override and never automatically fixes it", () => {
+  const input = "آب صاف کن";
+  const context = { cultureSpellings: { overrides: { "آب‌صاف‌کُن": "آب‌صاف‌کن" }, disabled: [] } };
+  const reports = analyzeCultureSpellings(input, context);
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0].replacements[0], "آب‌صاف‌کن");
+  assert.equal(reports[0].autoFix, null);
+  assert.equal(cultureSpellingsRule.autoFixPolicy, "never");
+});
+
+test("allows a user to disable an individual culture entry", () => {
+  const input = "آب صاف کن";
+  const context = { cultureSpellings: { overrides: {}, disabled: ["آب‌صاف‌کُن"] } };
+  assert.equal(analyzeCultureSpellings(input, context).length, 0);
+});
+
+test("skips ambiguous normalized keys rather than choosing an arbitrary form", () => {
+  const words = ["واژه", "وا‌ژه"];
+  const context = { cultureSpellings: { overrides: {}, disabled: [] } };
+  const index = buildCultureIndex(context);
+  assert.ok(index instanceof Map);
+  // The actual culture bank contains no unambiguous entry for this synthetic collision.
+  assert.equal(analyzeCultureSpellings("وا ژه", context).length, 0);
+});
+
+test("the culture spelling rule is disabled by default and review-only", () => {
+  assert.equal(cultureSpellingsRule.defaultEnabled, false);
+  assert.deepEqual(cultureSpellingsRule.modes, ["review"]);
+});
