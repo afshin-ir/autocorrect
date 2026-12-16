@@ -73,7 +73,7 @@ const CONTEXTUAL_LEXICALIZED_NOUNS = Object.freeze([
   { canonical: "پس‌ماند", accepted: ["پس‌ماند", "پسماند"], ambiguousSequence: "پس ماند" },
   { canonical: "پیشرفت", accepted: ["پیشرفت"], ambiguousSequence: "پیش رفت" },
   { canonical: "چشمداشت", accepted: ["چشمداشت"], ambiguousSequence: "چشم داشت" },
-  { canonical: "رویداد", accepted: ["رویداد"], ambiguousSequence: "رویداد" },
+  { canonical: "رویداد", accepted: ["رویداد"], ambiguousSequence: "روی داد" },
   { canonical: "عملکرد", accepted: ["عملکرد"], ambiguousSequence: "عمل کرد" },
   { canonical: "گرامی‌داشت", accepted: ["گرامی‌داشت", "گرامیداشت"], ambiguousSequence: "گرامی داشت" }
 ].map((entry) => Object.freeze({
