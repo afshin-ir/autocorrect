@@ -46,6 +46,8 @@ const CORRECTIONS = Object.freeze([
   // Printed pages 34–35.
   ...[
     ["این طور", "این‌طور"], ["اینطور", "این‌طور"], ["آن طور", "آن‌طور"], ["آنگونه", "آن‌گونه"],
+    ["این جا", "اینجا"], ["این‌جا", "اینجا"], ["آن جا", "آنجا"], ["آن‌جا", "آنجا"],
+    ["آن چه", "آنچه"], ["آن‌چه", "آنچه"], ["چنان چه", "چنانچه"],
     ["آن گونه", "آن‌گونه"], ["این گونه", "این‌گونه"], ["اینگونه", "این‌گونه"],
     ["همان جا", "همان‌جا"], ["همانجا", "همان‌جا"], ["همین جا", "همین‌جا"], ["همینجا", "همین‌جا"],
     ["همان جور", "همان‌جور"], ["همانجور", "همان‌جور"], ["همین جور", "همین‌جور"], ["همینجور", "همین‌جور"],
@@ -77,7 +79,7 @@ const CORRECTIONS = Object.freeze([
 
   // Printed pages 36–37: exact prefix examples.
   ...[
-    ["ابر رسانا", "ابررسانا"], ["ارتا دندانپزشکی", "ارتادندانپزشکی"],
+    ["ابر رسانا", "ابررسانا"], ["ارتا دندانپزشکی", "ارتادندانپزشکی"], ["بین رشته‌ای", "بینارشته‌ای"], ["بین‌رشته‌ای", "بینارشته‌ای"],
     ["با قاعده", "باقاعده"], ["باز آفرینی", "بازآفرینی"], ["بر آورد", "برآورد"],
     ["پاد زهر", "پادزهر"], ["پر انرژی", "پرانرژی"], ["پیرا پزشکی", "پیراپزشکی"],
     ["پیشا تولدی", "پیشاتولدی"], ["پسا تحریم", "پساتحریم"], ["ترا کنش", "تراکنش"],
@@ -190,7 +192,7 @@ function collectPrefixSpacingCorrections(inputText) {
   );
   for (const match of inputText.matchAll(demonstrativePattern)) {
     const joined = match[2] + "\u200c" + match[3];
-    if (FIXED_ZWNJ_WORDS.has(joined) || ["این‌که", "آن‌که", "این‌چه", "آن‌چه"].includes(joined)) continue;
+    if (FIXED_ZWNJ_WORDS.has(joined) || ["این‌که", "آن‌که", "این‌چه", "آن‌چه", "این‌جا", "آن‌جا"].includes(joined)) continue;
     const start = match.index + match[1].length;
     const end = start + match[2].length + 1 + match[3].length;
     const report = makeDiagnostic(inputText, start, end, match[2] + " " + match[3], SOURCE_P34_35);
@@ -200,7 +202,7 @@ function collectPrefixSpacingCorrections(inputText) {
   const vocativePattern = new RegExp(BOUNDARY + "ای\\u200c([\\p{L}\\p{M}]+)" + END, "gu");
   for (const match of inputText.matchAll(vocativePattern)) {
     const start = match.index + match[1].length;
-    const end = start + 2 + match[2].length;
+    const end = start + 3 + match[2].length;
     const report = makeDiagnostic(inputText, start, end, "ای " + match[2], SOURCE_P34_35);
     if (report) diagnostics.push(report);
   }
