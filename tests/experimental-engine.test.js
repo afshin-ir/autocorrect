@@ -50,7 +50,7 @@ test("bi-gharār example is attributed to the second-edition rule", () => {
   assert.ok(diagnostic);
   assert.deepEqual(diagnostic.replacements, ["بی‌قرار"]);
   assert.equal(diagnostic.source.title, "دستور خطّ فارسی (ویراست دوم)");
-  assert.equal(diagnostic.source.locator, "ص ۳۹، بخش فاصله‌گذاری «بی»");
+  assert.equal(diagnostic.source.locator, "ص ۴۰، بخش فاصله‌گذاری «بی»");
 });
 
 test("runs all experimental rule adapters together using one composed lexicon", () => {
