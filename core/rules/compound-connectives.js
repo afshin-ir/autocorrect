@@ -120,7 +120,7 @@ const ENTRIES = Object.freeze([
   }))
 ]);
 
-function analyzeCompoundConnectives(inputText) {
+function analyzeCompoundConnectives(inputText, context = {}) {
   if (typeof inputText !== "string" || !inputText) return [];
   const diagnostics = [];
 
@@ -162,7 +162,7 @@ function analyzeCompoundConnectives(inputText) {
     )) continue;
     accepted.push(item);
   }
-  return accepted;
+  return context.mode === "typing" ? accepted.filter((item) => item.autoFix !== null) : accepted;
 }
 
 const compoundConnectivesRule = Object.freeze({
