@@ -61,6 +61,34 @@ test("does not guess between the three documented readings of این/آن + که
   assert.equal(byRule(run(input)).length, 0);
 });
 
+test("applies the exact demonstrative compounds and preserves their canonical exceptions", () => {
+  const input = "اینطور؛ آنطور؛ اینگونه؛ آنگونه؛ این طور؛ آن گونه؛ این جا؛ آن جا؛ آن چه؛ این‌خانه";
+  const result = run(input);
+  assert.equal(byRule(result).length, 9);
+  assert.equal(
+    applyFixes(input, result.fixes),
+    "این‌طور؛ آن‌طور؛ این‌گونه؛ آن‌گونه؛ این‌طور؛ آن‌گونه؛ اینجا؛ آنجا؛ آنچه؛ این خانه"
+  );
+  const canonical = "این‌طور؛ آن‌طور؛ این‌گونه؛ آن‌گونه؛ اینجا؛ آنجا؛ اینکه؛ آنکه؛ آنچه؛ این‌که؛ آن‌که";
+  assert.equal(byRule(run(canonical)).length, 0);
+});
+
+test("keeps vocative «ای» separate and does not alter already correct forms", () => {
+  const input = "ایخدا؛ ایکه؛ ای‌خدا؛ ای‌که؛ ای خدا؛ ای که";
+  const result = run(input);
+  assert.equal(byRule(result).length, 4);
+  assert.equal(applyFixes(input, result.fixes), "ای خدا؛ ای که؛ ای خدا؛ ای که؛ ای خدا؛ ای که");
+  assert.equal(byRule(run("ای خدا؛ ای که")).length, 0);
+});
+
+test("limits «چه» corrections to the explicit lexicalized examples", () => {
+  const input = "چه طور؛ چه‌قدر؛ چه گونه؛ چه کسی؛ چه کتابی";
+  const result = run(input);
+  assert.equal(byRule(result).length, 3);
+  assert.equal(applyFixes(input, result.fixes), "چطور؛ چقدر؛ چگونه؛ چه کسی؛ چه کتابی");
+  assert.equal(byRule(run("چطور؛ چقدر؛ چگونه؛ چرا")).length, 0);
+});
+
 test("keeps the exact full-space and half-space exceptions on printed page 35", () => {
   const input = "هرازگاهی، هر از گاهی، هر‌ازگاهی، هریک، هر‌یک، هیچکدام، هیچکس، هیچگاه، هیچگونه، هیچیک، هیچ‌کس، هیچ کدام";
   const result = run(input);
