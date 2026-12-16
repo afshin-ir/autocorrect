@@ -26,7 +26,7 @@ test("contains only explicit examples from printed pages 65–66", () => {
 test("uses full spaces in listed numbers containing waw", () => {
   const input = "بیست‌ویک، نود وپنج، یک‌صد‌وپنجاه‌ونه، هزارودویست و شصت و سه";
   const result = run(input);
-  assert.equal(byRule(result).length, 3);
+  assert.equal(byRule(result).length, 4);
   assert.equal(
     applyFixes(input, result.fixes),
     "بیست و یک، نود و پنج، یک‌صد و پنجاه و نه، هزار و دویست و شصت و سه"
