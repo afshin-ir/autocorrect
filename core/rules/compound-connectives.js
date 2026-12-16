@@ -124,16 +124,19 @@ function analyzeCompoundConnectives(inputText) {
 
   for (const entry of ENTRIES) {
     const body = entry.tokens
-      .map((token) => token + OPTIONAL_DIACRITICS)
+      .map((token) => "(" + token + OPTIONAL_DIACRITICS + ")")
       .join(SEPARATOR);
     const pattern = new RegExp(BOUNDARY + "(" + body + ")" + END, "gu");
     for (const match of inputText.matchAll(pattern)) {
       const actual = match[2];
-      if (actual === entry.replacement) continue;
+      const normalized = entry.tokens.map((_, index) => match[3 + index])
+        .reduce((result, token, index) =>
+          index === 0 ? token : result + entry.separators[index - 1] + token, "");
+      if (actual === normalized) continue;
       const start = match.index + match[1].length;
       const end = start + actual.length;
       const autoFix = entry.autoFix
-        ? { replacement: entry.replacement, policy: "safe-only" }
+        ? { replacement: normalized, policy: "safe-only" }
         : null;
       diagnostics.push({
         start,
@@ -142,7 +145,7 @@ function analyzeCompoundConnectives(inputText) {
         message: entry.group === "long-conjunction"
           ? "طبق تبصرهٔ صفحهٔ ۷۳، میان همۀ اجزای این حرف ربطِ بیش از سه‌جزئی فاصلهٔ کامل می‌آید."
           : "طبق نمونهٔ صریح صفحات ۷۱ تا ۷۳، فاصله‌گذاری این حرف اضافه یا حرف ربط مرکب باید اصلاح شود.",
-        replacements: [entry.replacement],
+        replacements: [normalized],
         severity: autoFix ? "error" : "suggestion",
         autoFix,
         source: SOURCE_P71_73
