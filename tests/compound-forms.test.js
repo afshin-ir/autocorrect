@@ -68,6 +68,42 @@ test("already accepted forms and lexicalized short forms are preserved", () => {
   assert.equal(byRule(run(accepted)).length, 0);
 });
 
+test("uses the exact second-edition source metadata for printed page 68", () => {
+  assert.equal(compoundFormsRule.source.title, "دستور خطّ فارسی (ویراست دوم)");
+  assert.equal(compoundFormsRule.source.locator, "ص ۶۸، بندهای ۱۱ تا ۱۳: ترکیب با های غیرملفوظ، اسم خاص و صفت مرکب");
+});
+
+test("covers the exact compound-adjective examples printed in clause 13", () => {
+  const expected = [
+    ["اجل رسیده", "اجل‌رسیده"],
+    ["اخلال کننده", "اخلال‌کننده"],
+    ["از خدا بی خبر", "ازخدابی‌خبر"],
+    ["از ما بهتران", "ازمابهتران"],
+    ["بادمجان دورقاب چین", "بادمجان‌دورقاب‌چین"],
+    ["پاک دامن", "پاک‌دامن"],
+    ["پاک رأی", "پاک‌رأی"],
+    ["پر رفت و آمد", "پررفت‌وآمد"],
+    ["پر فروش", "پرفروش"],
+    ["تمام وقت", "تمام‌وقت"],
+    ["حق شناس", "حق‌شناس"],
+    ["حقیقت جو", "حقیقت‌جو"],
+    ["خوش برخورد", "خوش‌برخورد"],
+    ["درس خوان", "درس‌خوان"],
+    ["زمین خوار", "زمین‌خوار"],
+    ["سیه چشم", "سیه‌چشم"],
+    ["شاه نشین", "شاه‌نشین"],
+    ["عافیت طلب", "عافیت‌طلب"],
+    ["مصلحت بین", "مصلحت‌بین"],
+    ["نمک پرورده", "نمک‌پرورده"],
+    ["نیک بخت", "نیک‌بخت"],
+    ["یاری دهنده", "یاری‌دهنده"]
+  ];
+  for (const [trigger, replacement] of expected) {
+    const entry = ALTERNATIVE_FORMS.find((item) => item.trigger === trigger);
+    assert.deepEqual(entry?.replacements, [replacement], trigger);
+  }
+});
+
 test("all alternatives are distinct and every required form has a source", () => {
   for (const entry of ALTERNATIVE_FORMS) {
     assert.equal(new Set(entry.replacements).size, entry.replacements.length, entry.trigger);
