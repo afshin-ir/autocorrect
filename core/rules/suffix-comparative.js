@@ -95,6 +95,8 @@ function analyzeStandardForms(inputText, context = {}) {
   for (const match of collectMatches(inputText, ATTACHED_SUPERLATIVE_PATTERN)) {
     if (match[2].endsWith("\u200c")) continue;
     const stem = match[2].replace(/\u200c+$/u, "");
+    const whole = stem + match[3];
+    if (LEXICALIZED_SUPERLATIVE_GUARDS.has(whole)) continue;
     const replacement = formatComparative(stem, match[3]);
     const report = makeDiagnostic(
       inputText,
