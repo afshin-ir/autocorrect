@@ -1,9 +1,9 @@
 "use strict";
 
 const SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویرایش جدید)",
+  title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۳۸–۳۹، بخش فاصله‌گذاری «بی»",
+  locator: "ص ۳۹، بخش فاصله‌گذاری «بی»",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
