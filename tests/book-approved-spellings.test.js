@@ -75,7 +75,8 @@ test("retains the book's historical and administrative cautions", () => {
   for (const [first, expected] of [
     ["استخر", "اصطخر"],
     ["استهبانات", "اصطهبانات"],
-    ["توالش", "وزارت کشور"]
+    ["توالش", "وزارت کشور"],
+    ["سرپل‌زهاب", "وزارت کشور"]
   ]) {
     const entry = data.proper_names.find((item) => item.forms[0] === first);
     assert.ok(entry?.note?.includes(expected), first);
