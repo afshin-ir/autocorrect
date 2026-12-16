@@ -8,6 +8,10 @@ test("contains every general and proper-name appendix entry extracted from the W
   assert.equal(data.schema_version, 1);
   assert.equal(data.general.length, 131);
   assert.equal(data.proper_names.length, 55);
+  assert.equal(data.general.filter((entry) => entry.preferred.length === 1).length, 120);
+  assert.equal(data.general.filter((entry) => entry.preferred.length > 1).length, 11);
+  assert.equal(data.proper_names.filter((entry) => entry.preferred.length === 1).length, 40);
+  assert.equal(data.proper_names.filter((entry) => entry.preferred.length > 1).length, 15);
   for (const entry of [...data.general, ...data.proper_names]) {
     assert.ok(Array.isArray(entry.forms) && entry.forms.length >= 2);
     assert.ok(Array.isArray(entry.preferred) && entry.preferred.length >= 1);
