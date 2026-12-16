@@ -7,6 +7,7 @@ const { join } = require("node:path");
 
 const root = join(__dirname, "..");
 const optionsSource = readFileSync(join(root, "options.js"), "utf8");
+const reviewControllerSource = readFileSync(join(root, "review-controller.js"), "utf8");
 
 function sourceBetween(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker);
@@ -46,4 +47,7 @@ test("version-four backups include personal culture entries", () => {
   assert.match(optionsSource, /version:\s*4/u);
   assert.match(optionsSource, /preferredWordCustomEntries:\s*cultureCustomEntries/u);
   assert.match(optionsSource, /cultureCustomEntries = normalizeCustomCultureEntries\(data\.preferredWordCustomEntries\)/u);
+  assert.ok(optionsSource.includes("cultureOverrides = {};"));
+  assert.ok(optionsSource.includes("new Set(data.preferredWordDisabled.filter"));
+  assert.ok(reviewControllerSource.includes('key === "preferredWordCustomEntries"'));
 });
