@@ -30,6 +30,12 @@ test("limits suggestions to the unambiguous single-preferred general entries", (
   assert.ok(safeEntries.every((entry) => entry.preferred && entry.forms.length >= 2));
 });
 
+test("never suggests a general-word variant that is also a proper name", () => {
+  const properNameForms = new Set(data.proper_names.flatMap((entry) => entry.forms));
+  assert.ok(safeEntries.every((entry) => entry.forms.every((form) => !properNameForms.has(form))));
+  assert.ok(!safeEntries.some((entry) => entry.forms.includes("تارم") || entry.forms.includes("طارم")));
+});
+
 test("suggests the unique preferred form without applying any automatic fix", () => {
   const input = "اطاق، بلیط، ذغال، ملیارد";
   const result = run(input);
