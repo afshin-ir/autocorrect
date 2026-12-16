@@ -271,6 +271,38 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.assertEqual(editor.get_attribute("value"), "این طور ")
 
 
+
+    def test_review_controller_highlights_without_mutating_and_applies_only_on_click(self):
+        editor = self.driver.find_element(By.ID, "editable")
+        editor.click()
+        editor.send_keys("هم اتاق")
+
+        self.wait.until(lambda driver: driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
+        """))
+        self.assertEqual(self._text("editable", self.driver), "هم اتاق")
+
+        self.driver.execute_script("""
+            const highlights = CSS.highlights.get("dasturkhat-review-suggestion");
+            const range = [...highlights].find((item) => item.toString() === "هم اتاق");
+            const rect = range.getBoundingClientRect();
+            document.getElementById("editable").dispatchEvent(new MouseEvent("click", {
+              bubbles: true,
+              clientX: rect.left + rect.width / 2,
+              clientY: rect.top + rect.height / 2
+            }));
+        """)
+        replacement = "جایگزینی با «هم‌اتاق»"
+        button = self.wait.until(lambda driver: next(
+            (item for item in driver.find_elements(By.CSS_SELECTOR, "#dasturkhat-review-ui-popup button")
+             if item.text == replacement),
+            False
+        ))
+        button.click()
+        self.wait.until(lambda driver: self._text("editable", driver) == "هم‌اتاق")
+        self.assertEqual(self._text("editable", self.driver), "هم‌اتاق")
+
     def _experimental_engine_result(self, text, mode="review"):
         self.wait.until(
             lambda driver: driver.execute_script(
