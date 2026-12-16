@@ -1186,10 +1186,6 @@
       "replace": "تأدیه"
     },
     {
-      "trigger": "تاس",
-      "replace": "طاس"
-    },
-    {
       "trigger": "تاسف",
       "replace": "تأسف"
     },
@@ -2504,10 +2500,6 @@
     {
       "trigger": "طالار",
       "replace": "تالار"
-    },
-    {
-      "trigger": "طایر",
-      "replace": "تایر"
     },
     {
       "trigger": "طبعا",
