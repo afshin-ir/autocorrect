@@ -82,7 +82,7 @@ test("reports unmatched closing quotations", () => {
   assert.ok(parsed.issues.some((issue) => issue.code === "unmatched-closing-quotation"));
 });
 
-test("preserves affix-style hyphen notation and flags ambiguous empty pieces", () => {
+test("preserves affix-style hyphen notation without creating an empty piece", () => {
   const parsed = parseLexiconSourceEntry("- تر، - ترین (بزرگ‌تر، بزرگ‌ترین)");
   assert.deepEqual(parsed.segments.map((item) => item.text), [
     "- تر",
