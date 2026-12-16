@@ -82,6 +82,30 @@ test("corrects only grounded compound and suffix examples from printed pages 59�
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۵۹")));
 });
 
+test("covers the explicit suffix and lexicalized examples on printed pages 59–60", () => {
+  const examples = [
+    ["جشن واره", "جشنواره"], ["سنگ واره", "سنگواره"], ["گاه واره", "گاهواره"], ["ماه واره", "ماهواره"],
+    ["هم سان", "همسان"], ["یک سان", "یکسان"],
+    ["توجیه گر", "توجیه‌گر"], ["افراط گری", "افراط‌گری"], ["لاابالی گری", "لاابالی‌گری"],
+    ["برق آسا", "برق‌آسا"], ["غول آسا", "غول‌آسا"], ["خشم آگین", "خشم‌آگین"], ["شرم آگین", "شرم‌آگین"],
+    ["شکم باره", "شکم‌باره"], ["غلام بچه", "غلام‌بچه"],
+    ["بدلی جات", "بدلی‌جات"], ["ترشی جات", "ترشی‌جات"],
+    ["سرخ فام", "سرخ‌فام"], ["آتش فام", "آتش‌فام"], ["تلخ وش", "تلخ‌وش"], ["لولی وش", "لولی‌وش"],
+    ["سفارت خانه", "سفارتخانه"], ["غسال خانه", "غسالخانه"], ["کتاب خانه", "کتابخانه"],
+    ["گل خانه", "گلخانه"], ["می خانه", "میخانه"], ["اساس نامه", "اساسنامه"], ["بخش نامه", "بخشنامه"],
+    ["دانش نامه", "دانشنامه"], ["سال نامه", "سالنامه"], ["شاه نامه", "شاهنامه"], ["فضا نامه", "فضانامه"],
+    ["قطع نامه", "قطعنامه"], ["قول نامه", "قولنامه"], ["ماه نامه", "ماهنامه"],
+    ["تک تک", "تک‌تک"], ["جفت جفت", "جفت‌جفت"], ["فرد فرد", "فردفرد"],
+    ["دست به دست", "دست‌به‌دست"], ["رو به رو", "روبه‌رو"], ["دور ا دور", "دورادور"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(applyFixes(input, result.fixes), expected, input);
+    assert.ok(byRule(result)[0].source.locator.includes("۵۹"), input);
+  }
+});
+
 test("does not import unsupported or uncertain forms from secondary lists", () => {
   const input = "غلام باره، نوشته جات، فصل نامه، گاواره";
   assert.equal(byRule(run(input)).length, 0);
