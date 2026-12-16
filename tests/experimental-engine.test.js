@@ -48,7 +48,8 @@ test("bi-gharār example is attributed to the 1401 rule", () => {
 
   assert.ok(diagnostic);
   assert.deepEqual(diagnostic.replacements, ["بی‌قرار"]);
-  assert.equal(diagnostic.source.title, "دستور خط فارسی (ویرایش جدید)");
+  assert.equal(diagnostic.source.title, "دستور خط فارسی (ویراست جدید)");
+  assert.equal(diagnostic.source.locator, "ص ۳۹، بخش فاصله‌گذاری «بی»");
 });
 
 test("runs all experimental rule adapters together using one composed lexicon", () => {
