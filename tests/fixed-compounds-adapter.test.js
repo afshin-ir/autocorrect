@@ -56,7 +56,7 @@ test("follows lexicalized exceptions and connected forms on printed pages 34–3
 });
 
 test("does not flag the book's canonical lexicalized forms", () => {
-  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هر از گاهی، هرچند، هرطور، هرکدام، هر یک، هیچکس، همین‌که";
+  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هرازگاهی، هرچند، هرطور، هرکدام، هر یک، هیچکس، همین‌که";
   assert.equal(byRule(run(input)).length, 0);
 });
 
