@@ -17,6 +17,8 @@ const { indefiniteYaAfterHehRule, indefiniteYaAmbiguousRule } = require("../core
 const { pluralHaRules } = require("../core/rules/plural-ha.js");
 const { suffixComparativeRules } = require("../core/rules/suffix-comparative.js");
 const { verbalSuffixRule } = require("../core/rules/verbal-suffix.js");
+const { prefixBiLexicon } = require("../core/data/prefix-bi-lexicon.js");
+const { hamLexicon } = require("../core/data/prefix-ham-lexicon.js");
 
 const BOOK_TITLE = "دستور خطّ فارسی (ویراست دوم)";
 
@@ -47,5 +49,20 @@ test("all active book-based rules identify the second edition and expose no unve
   for (const correction of CORRECTIONS) {
     assert.equal(correction.source.title, BOOK_TITLE, correction.trigger);
     assert.equal(correction.source.url, undefined, correction.trigger);
+  }
+});
+
+
+test("prefix lexicons cite the second-edition pages they encode", () => {
+  for (const [lexicon, locator] of [
+    [prefixBiLexicon, "ص ۴۰، بخش «بی»"],
+    [hamLexicon, "ص ۴۱، بخش «هم»"]
+  ]) {
+    const [source] = lexicon.sources();
+    assert.equal(source.title, BOOK_TITLE);
+    assert.equal(source.version, "۱۴۰۴");
+    assert.equal(source.url, null);
+    assert.equal(source.attribution, "فرهنگستان زبان و ادب فارسی");
+    assert.equal(source.locator, undefined);
   }
 });
