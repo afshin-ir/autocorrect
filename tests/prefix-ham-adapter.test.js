@@ -125,3 +125,11 @@ test("does not match a هم-prefix after a ZWNJ inside another word", () => {
   assert.equal(byRule(run("پیش‌هم اتاق"), prefixHamRule.id).length, 0);
   assert.equal(byRule(run("پیش‌هم اتاق"), ambiguousSpacedHamRule.id).length, 0);
 });
+
+
+test("attributes prefix rules to the second edition without an unverified PDF URL", () => {
+  for (const rule of prefixHamRules) {
+    assert.equal(rule.source.title, "دستور خطّ فارسی (ویراست دوم)");
+    assert.equal(rule.source.url, undefined);
+  }
+});
