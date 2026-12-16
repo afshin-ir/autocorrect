@@ -18,9 +18,9 @@ function byRule(result) {
   return result.diagnostics.filter((item) => item.ruleId === numberWritingRule.id);
 }
 
-test("contains only explicit examples from printed pages 66–67", () => {
+test("contains only explicit examples from printed pages 67–68", () => {
   assert.equal(numberWritingRule.source.title, "دستور خطّ فارسی (ویراست دوم)");
-  assert.equal(numberWritingRule.source.locator, "ص ۶۶–۶۷، قواعد عددنویسی");
+  assert.equal(numberWritingRule.source.locator, "ص ۶۷–۶۸، قواعد عددنویسی");
   assert.ok(NUMBER_ENTRIES.length > 0);
   assert.ok(NUMBER_ENTRIES.every((entry) => ["compound", "cardinal", "waw-cardinal", "ordinal", "fraction"].includes(entry.kind)));
 });
