@@ -17,6 +17,14 @@ const { prefixHamRules } = require("./rules/prefix-ham.js");
 const { indefiniteYaAmbiguousRule } = require("./rules/indefinite-ya.js");
 const { copulaAttachmentRule } = require("./rules/copula-attachment.js");
 const { suffixGiyRule } = require("./rules/suffix-giy.js");
+const { fixedCompoundsRule } = require("./rules/fixed-compounds.js");
+const { numberWritingRule } = require("./rules/number-writing.js");
+const { compoundFormsRule } = require("./rules/compound-forms.js");
+const { compoundSyntaxRule } = require("./rules/compound-syntax.js");
+const { compoundConnectivesRule } = require("./rules/compound-connectives.js");
+const { bookApprovedSpellingsRule } = require("./rules/book-approved-spellings.js");
+const { cultureSpellingsRule } = require("./rules/culture-spellings.js");
+const { doubleWawRule } = require("./rules/double-waw.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
@@ -26,7 +34,15 @@ const experimentalRules = Object.freeze([
   ...prefixHamRules,
   copulaAttachmentRule,
   indefiniteYaAmbiguousRule,
-  suffixGiyRule
+  suffixGiyRule,
+  fixedCompoundsRule,
+  numberWritingRule,
+  compoundFormsRule,
+  compoundSyntaxRule,
+  compoundConnectivesRule,
+  bookApprovedSpellingsRule,
+  cultureSpellingsRule,
+  doubleWawRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
@@ -42,11 +58,27 @@ function analyzeExperimentalText(inputText, options = {}) {
   });
 }
 
+
+function analyzeExperimentalRule(inputText, ruleId, options = {}) {
+  const rule = experimentalRules.find((item) => item.id === ruleId);
+  if (!rule) throw new TypeError("unknown experimental rule: " + ruleId);
+  const context = {
+    ...(options.context || {}),
+    lexicon: options.lexicon || (options.context && options.context.lexicon) || experimentalLexicon
+  };
+  return analyzeText(inputText, {
+    ...options,
+    registry: createRuleRegistry([rule]),
+    context
+  });
+}
+
 module.exports = {
   experimentalRules,
   experimentalLexicon,
   experimentalRegistry,
   analyzeExperimentalText,
+  analyzeExperimentalRule,
   applyFixes,
   mapLegacyRuleSettings,
   readReviewPreferences,

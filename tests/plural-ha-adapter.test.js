@@ -16,6 +16,14 @@ function run(text, mode = "review", enabled = true, lexicon = pluralHaLexicon) {
 }
 function byRule(result, id) { return result.diagnostics.filter((item) => item.ruleId === id); }
 
+test("attributes all plural-ha diagnostics to the second edition without an unverified PDF URL", () => {
+  for (const rule of pluralHaRules) {
+    assert.equal(rule.source.title, "دستور خطّ فارسی (ویراست دوم)");
+    assert.equal(rule.source.locator, "ص ۴۱–۴۲، بخش «ها (نشانهٔ جمع)»");
+    assert.equal(rule.source.url, undefined);
+  }
+});
+
 test("corrects a full space before the plural suffix", () => {
   const input = "کتاب ها و خانه هایمان", result = run(input);
   assert.equal(byRule(result, spacedPluralHaRule.id).length, 2);

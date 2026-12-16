@@ -1,10 +1,9 @@
 "use strict";
 
 const SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویرایش جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۲، جدول صامت میانجی پیش از شناسه‌های فعلی",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۲، جدول صامت میانجی پیش از شناسه‌های فعلی"
 });
 
 const PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+ه) +(ایم|ام|اید|اند)(?=$|[^\p{L}\p{M}\p{N}_])/gu;

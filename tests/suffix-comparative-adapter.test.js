@@ -43,13 +43,13 @@ test("preserves correct half-spaced comparative forms", () => {
   assert.equal(run(input).diagnostics.length, 0);
 });
 
-test("uses only the comparative exceptions explicitly listed in the 1401 rule", () => {
+test("uses only the comparative exceptions explicitly listed in the second-edition rule", () => {
   const input = "به تر، بیش تر و کم تر";
   const result = run(input);
   assert.equal(byRule(result, suffixComparativeRule.id).length, 3);
   assert.equal(applyFixes(input, result.fixes), "بهتر، بیشتر و کمتر");
   assert.ok(byRule(result, suffixComparativeRule.id).every((item) =>
-    item.source.title === "دستور خط فارسی (ویراست جدید)"
+    item.source.title === "دستور خطّ فارسی (ویراست دوم)"
   ));
 });
 
@@ -71,7 +71,7 @@ test("recognizes unvowelled مهتر and کهتر as current Academy exceptions"
     item.text.startsWith("مه") || item.text.startsWith("که")
   );
   assert.ok(unvowelled.every((item) =>
-    item.source.title === "دستور خط فارسی (ویراست جدید)"
+    item.source.title === "دستور خطّ فارسی (ویراست دوم)"
   ));
 });
 

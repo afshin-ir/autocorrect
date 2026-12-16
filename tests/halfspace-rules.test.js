@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
+const { analyzeExperimentalRule } = require("../core/experimental-engine.js");
 
 const source = readFileSync(join(__dirname, "..", "content.js"), "utf8");
 
@@ -16,6 +17,14 @@ function formatComparative(stem, suffix) {
   return cleanStem + (nonJoining.has(finalLetter) ? "" : "\u200c") + suffix;
 }
 
+function findEngineRuleCorrection(text, ruleId) {
+  const result = analyzeExperimentalRule(text, ruleId, { mode: "typing" });
+  const candidates = result.fixes.filter((fix) => fix.end === text.length);
+  if (candidates.length !== 1) return null;
+  const fix = candidates[0];
+  return { start: fix.start, end: fix.end, replace: fix.replacement };
+}
+
 const constantsStart = source.indexOf("  const halfSpaceSettings =");
 const constantsEnd = source.indexOf("  browser.runtime.sendMessage", constantsStart);
 const matcherStart = source.indexOf("  function findHalfSpaceMatch(text) {");
@@ -27,7 +36,7 @@ assert.notEqual(matcherStart, -1, "findHalfSpaceMatch must exist");
 assert.notEqual(matcherEnd, -1, "findHalfSpaceMatch must have a clear end boundary");
 
 const ruleData = source.slice(constantsStart, constantsEnd);
-const helpers = [isWordCharacter.toString(), formatComparative.toString()].join("\n");
+const helpers = [isWordCharacter.toString(), formatComparative.toString(), findEngineRuleCorrection.toString()].join("\n");
 const matcher = source.slice(matcherStart, matcherEnd);
 
 function createMatcher(overrides = {}) {
@@ -43,7 +52,7 @@ function createMatcher(overrides = {}) {
     matcher,
     "return findHalfSpaceMatch;"
   ].join("\n");
-  return new Function("settings", generated)(settings);
+  return new Function("settings", "analyzeExperimentalRule", generated)(settings, analyzeExperimentalRule);
 }
 
 const cases = [

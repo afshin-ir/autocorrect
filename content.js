@@ -23,69 +23,6 @@
     ["ویژه گی", "ویژگی"], ["ویژه‌گی", "ویژگی"], ["هفته گی", "هفتگی"], ["هفته‌گی", "هفتگی"],
     ["همه گی", "همگی"], ["همه‌گی", "همگی"], ["همیشه گی", "همیشگی"], ["همیشه‌گی", "همیشگی"]
   ]);
-  const fixedCompoundCorrections = new Map([
-    ["این طور", "این‌طور"], ["اینطور", "این‌طور"], ["آن طور", "آن‌طور"], ["آنگونه", "آن‌گونه"], ["آن گونه", "آن‌گونه"],
-    ["این گونه", "این‌گونه"], ["اینگونه", "این‌گونه"],
-    ["همان جا", "همان‌جا"], ["همانجا", "همان‌جا"], ["همین جا", "همین‌جا"], ["همینجا", "همین‌جا"],
-    ["همان جور", "همان‌جور"], ["همانجور", "همان‌جور"], ["همین جور", "همین‌جور"], ["همینجور", "همین‌جور"],
-    ["همان که", "همان‌که"], ["همین که", "همین‌که"],
-    ["همان گونه", "همان‌گونه"], ["همانگونه", "همان‌گونه"], ["همین گونه", "همین‌گونه"], ["همینگونه", "همین‌گونه"],
-    ["چنان که", "چنان‌که"], ["چنانکه", "چنان‌که"], ["چون که", "چون‌که"], ["چونکه", "چون‌که"],
-    ["هیچ کدام", "هیچ‌کدام"], ["هیچ کس", "هیچ‌کس"], ["هیچ گاه", "هیچ‌گاه"], ["هیچ گونه", "هیچ‌گونه"], ["هیچ یک", "هیچ‌یک"],
-    ["هیچکدام", "هیچ‌کدام"], ["هیچکس", "هیچ‌کس"], ["هیچگاه", "هیچ‌گاه"], ["هیچگونه", "هیچ‌گونه"], ["هیچیک", "هیچ‌یک"],
-    ["هر کدام", "هرکدام"], ["هر کس", "هرکس"], ["هر که", "هرکه"], ["هر گاه", "هرگاه"], ["هر گونه", "هرگونه"], ["هر یک", "هریک"],
-    ["چه طور", "چطور"], ["چه‌طور", "چطور"], ["چه قدر", "چقدر"], ["چه‌قدر", "چقدر"],
-    ["چه گونه", "چگونه"], ["چه‌گونه", "چگونه"],
-    ["به خصوص", "به‌خصوص"], ["به سختی", "به‌سختی"], ["به محض", "به‌محض"], ["به موجب", "به‌موجب"],
-    ["به جهت", "به‌جهت"],
-    // Name compounds explicitly listed in the book (p. 36).
-    ["ابا عبدالله", "اباعبدالله"], ["ابن سینا", "ابن‌سینا"], ["ابو القاسم", "ابوالقاسم"],
-    ["ابو طالب", "ابوطالب"], ["ابو عبید جوزجانی", "ابوعبید جوزجانی"],
-    ["ابو علی", "ابوعلی"], ["بو علی", "بوعلی"], ["ابو نصر فارابی", "ابونصر فارابی"],
-    ["ابی عبدالله", "ابی‌عبدالله"], ["ام سلمه", "ام‌سلمه"], ["ام البنین", "ام‌البنین"],
-    ["بن علی", "بن‌علی"], ["بو الوفای خوارزمی", "بوالوفای خوارزمی"], ["بنت الهدی", "بنت‌الهدی"],
-    ["محمد‌بن زکریای رازی", "محمد بن زکریای رازی"], ["محمد بن‌زکریای رازی", "محمد بن زکریای رازی"],
-    ["محمد‌ابن زکریای رازی", "محمد ابن زکریای رازی"], ["محمد ابن‌زکریای رازی", "محمد ابن زکریای رازی"],
-    ["حسین‌بن علی", "حسین بن علی"], ["حسین بن‌علی", "حسین بن علی"],
-    ["حسین‌ابن علی", "حسین ابن علی"], ["حسین ابن‌علی", "حسین ابن علی"],
-    ["فاطمه‌بنت رسول‌الله", "فاطمه بنت رسول‌الله"], ["فاطمه بنت‌رسول‌الله", "فاطمه بنت رسول‌الله"],
-    // Other exact prefix examples from the book (pp. 36–37).
-    ["ابر رسانا", "ابررسانا"], ["ارتا دندانپزشکی", "ارتادندانپزشکی"], ["پاد زهر", "پادزهر"],
-    ["پیرا پزشکی", "پیراپزشکی"], ["پیشا تولدی", "پیشاتولدی"], ["ترا کنش", "تراکنش"],
-    ["چند منظوره", "چندمنظوره"], ["در خواست", "درخواست"], ["دگر دیسی", "دگردیسی"],
-    ["رایان نامه", "رایانامه"], ["زیر مجموعه", "زیرمجموعه"], ["فرا جناحی", "فراجناحی"],
-    ["فرا یند", "فرایند"], ["فرو مایه", "فرومایه"], ["ناخود آگاه", "ناخودآگاه"],
-    ["وا کنش", "واکنش"], ["ورد ست", "وردست"],
-    ["برون مرزی", "برون‌مرزی"], ["برونمرزی", "برون‌مرزی"],
-    ["بوم شناسی", "بوم‌شناسی"], ["بومشناسی", "بوم‌شناسی"],
-    ["تک درس", "تک‌درس"], ["تکدرس", "تک‌درس"], ["درون مداری", "درون‌مداری"], ["درونمداری", "درون‌مداری"],
-    ["زیست فناوری", "زیست‌فناوری"], ["زیستفناوری", "زیست‌فناوری"],
-    ["میان واکه‌ای", "میان‌واکه‌ای"], ["میانواکه‌ای", "میان‌واکه‌ای"],
-    ["نیم بند", "نیم‌بند"], ["نیمبند", "نیم‌بند"],
-    // Exact suffix and compound examples (pp. 59–63).
-    ["جشن واره", "جشنواره"], ["سنگ واره", "سنگواره"], ["گاه واره", "گاهواره"], ["ماه واره", "ماهواره"],
-    ["هم سان", "همسان"], ["یک سان", "یکسان"],
-    ["توجیه گر", "توجیه‌گر"], ["افراط گری", "افراط‌گری"], ["لاابالی گری", "لاابالی‌گری"],
-    ["برق آسا", "برق‌آسا"], ["غول آسا", "غول‌آسا"], ["خشم آگین", "خشم‌آگین"], ["شرم آگین", "شرم‌آگین"],
-    ["شکم باره", "شکم‌باره"], ["غلام باره", "غلام‌باره"],
-    ["بدلی جات", "بدلی‌جات"], ["ترشی جات", "ترشی‌جات"], ["نوشته جات", "نوشته‌جات"],
-    ["سرخ فام", "سرخ‌فام"], ["آتش فام", "آتش‌فام"], ["تلخ وش", "تلخ‌وش"], ["لولی وش", "لولی‌وش"],
-    ["سفارت خانه", "سفارتخانه"], ["غسال خانه", "غسالخانه"], ["کتاب خانه", "کتابخانه"],
-    ["گل خانه", "گلخانه"], ["می خانه", "میخانه"], ["اساس نامه", "اساسنامه"], ["بخش نامه", "بخشنامه"],
-    ["دانش نامه", "دانشنامه"], ["سال نامه", "سالنامه"], ["شاه نامه", "شاهنامه"], ["فصل نامه", "فصلنامه"],
-    ["قطع نامه", "قطعنامه"], ["قول نامه", "قولنامه"], ["ماه نامه", "ماهنامه"],
-    ["تک تک", "تک‌تک"], ["جفت جفت", "جفت‌جفت"], ["فرد فرد", "فردفرد"],
-    ["دست به دست", "دست‌به‌دست"], ["رو به رو", "روبه‌رو"], ["دور ا دور", "دورادور"],
-    ["در گرفت", "درگرفت"], ["فرا می گیرد", "فرامی‌گیرد"]
-  ]);
-  const lexicalizedAnyWords = new Set([
-    "هرآینه", "هرازگاهی", "هرچند", "هرطور", "هرکدام", "هرکس", "هرکه", "هرگاه", "هرگونه", "هریک"
-  ]);
-  const fixedZwnjWords = new Set([
-    "این‌طور", "آن‌طور", "این‌گونه", "آن‌گونه", "همان‌جا", "همین‌جا", "همان‌جور", "همین‌جور",
-    "همان‌که", "همین‌که", "همان‌گونه", "همین‌گونه", "چنان‌که", "چون‌که"
-  ]);
-
   browser.runtime.sendMessage({ type: "autocorrect:get-rules" })
     .then((result) => {
       rules = normalizeRules(result);
@@ -186,11 +123,23 @@
     const separator = nonJoiningFinalLetters.has(finalLetter) ? "" : "\u200c";
     return cleanStem + separator + suffix;
   }
+  function findEngineRuleCorrection(text, ruleId) {
+    const engine = globalThis.DasturkhatRuleEngine;
+    if (!engine || typeof engine.analyzeRule !== "function") return null;
+    const result = engine.analyzeRule(text, ruleId, { mode: "typing" });
+    const candidates = result.fixes.filter((fix) => fix.end === text.length);
+    if (candidates.length !== 1) return null;
+    const fix = candidates[0];
+    return { start: fix.start, end: fix.end, replace: fix.replacement };
+  }
+
   function findHalfSpaceMatch(text) {
     if (halfSpaceSettings.mi) {
       const prefixMatch = /(^|[^\p{L}\p{M}\p{N}_])(نمی|می) +([\p{L}\p{M}\u200c]+)$/u.exec(text);
       if (prefixMatch) {
         const start = prefixMatch.index + prefixMatch[1].length;
+        const beforeStart = text.slice(0, start);
+        if (/(^|[^\p{L}\p{M}\p{N}_])(?:در|فرا|ور) $/u.test(beforeStart)) return null;
         return {
           start,
           end: text.length,
@@ -361,56 +310,19 @@
     }
 
     if (halfSpaceSettings.fixedCompounds) {
-      for (const [trigger, replacement] of fixedCompoundCorrections) {
-        if (!text.endsWith(trigger)) continue;
-        const start = text.length - trigger.length;
-        const previous = [...text.slice(0, start)].pop() || "";
-        if (isWordCharacter(previous)) continue;
-        if (text.slice(start) !== replacement) return { start, end: text.length, replace: replacement };
-      }
-
-      const prefixMatch = /(^|[^\p{L}\p{M}\p{N}_])(هر|هیچ|همین|همان)\u200c([\p{L}\p{M}]+)$/u.exec(text);
-      if (prefixMatch) {
-        const prefix = prefixMatch[2];
-        const suffix = prefixMatch[3];
-        const start = prefixMatch.index + prefixMatch[1].length;
-        const whole = prefix + suffix;
-        if (prefix === "همین" || prefix === "همان") {
-          if (fixedZwnjWords.has(prefix + "\u200c" + suffix)) return null;
-          return { start, end: text.length, replace: prefix + " " + suffix };
-        }
-        let replacement;
-        if (prefix === "هیچ") {
-          const canonical = new Map([
-            ["هیچکدام", "هیچ‌کدام"],
-            ["هیچکس", "هیچ‌کس"],
-            ["هیچگاه", "هیچ‌گاه"],
-            ["هیچگونه", "هیچ‌گونه"],
-            ["هیچیک", "هیچ‌یک"]
-          ]);
-          replacement = canonical.get(whole) || prefix + " " + suffix;
-        } else {
-          replacement = lexicalizedAnyWords.has(whole) ? whole : prefix + " " + suffix;
-        }
-        if (text.slice(start) === replacement) return null;
-        return { start, end: text.length, replace: replacement };
-      }
-
-      const demonstrativeMatch = /(^|[^\p{L}\p{M}\p{N}_])(این|آن)\u200c([\p{L}\p{M}]+)$/u.exec(text);
-      if (demonstrativeMatch) {
-        const joined = demonstrativeMatch[2] + "\u200c" + demonstrativeMatch[3];
-        if (fixedZwnjWords.has(joined) || ["این‌که", "آن‌که", "این‌چه", "آن‌چه"].includes(joined)) return null;
-        const start = demonstrativeMatch.index + demonstrativeMatch[1].length;
-        return { start, end: text.length, replace: demonstrativeMatch[2] + " " + demonstrativeMatch[3] };
-      }
-
-      const vocative = /(^|[^\p{L}\p{M}\p{N}_])ای\u200c([\p{L}\p{M}]+)$/u.exec(text);
-      if (vocative) {
-        const start = vocative.index + vocative[1].length;
-        return { start, end: text.length, replace: "ای " + vocative[2] };
-      }
+      const compoundCorrection = findEngineRuleCorrection(text, "fa.compounds.explicit-examples");
+      if (compoundCorrection) return compoundCorrection;
+      const connectiveCorrection = findEngineRuleCorrection(text, "fa.compounds.prepositions-conjunctions");
+      if (connectiveCorrection) return connectiveCorrection;
     }
 
+    const numberCorrection = findEngineRuleCorrection(text, "fa.numbers.explicit-examples");
+    if (numberCorrection) return numberCorrection;
+    
+    if (halfSpaceSettings.fixedCompounds) {
+      const page68Correction = findEngineRuleCorrection(text, "fa.compounds.page68-explicit-forms");
+      if (page68Correction) return page68Correction;
+    }
     return null;
   }
 

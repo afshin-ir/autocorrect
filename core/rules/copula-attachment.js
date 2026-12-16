@@ -27,35 +27,31 @@ const BARE_PRESENT = new Set(["توان"]);
 
 const ZWNJ = "\u200c";
 const LETTER = /[\p{L}\p{M}]/u;
-const TOKEN_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+) +(ایم|اید|اند|ام|ای|ات|اش|مان|تان|شان)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
+const TOKEN_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}\u200c]+) +(ایم|اید|اند|ام|ای|ید|ات|اش|مان|تان|شان)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 const SEPARATE_MEDIATOR_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}]+[اوآ]) +(یم|یت|یش|یمان|یتان|یشان|یی|ییم|یید|یند)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 const INDEFINITE_VARIANT_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}]+[هی])[ \u200c]+(?:یی|ئی|ایی|ائی)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 const HAMZA_MEDIATOR_PATTERN = /(^|[^\p{L}\p{M}\p{N}_])([\p{L}\p{M}]+[اوآ])ئ(ی|یم|ید)(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 const ZWNJ_EST_PATTERN = /([\p{L}\p{M}])\u200c+است(?=$|[^\p{L}\p{M}\p{N}_])/gu;
 
 const SOURCE_COPULA = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۲، جدول «مجموعهٔ ام، ای، است، ایم، اید، اند»",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۳–۴۴، جدول «مجموعهٔ ام، ای، است، ایم، اید، اند»"
 });
 const SOURCE_POSSESSIVE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۴، جدول «ضمایر ملکی و مفعولی»",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۵–۴۶، جدول «ضمایر ملکی و مفعولی»"
 });
 const SOURCE_INDEFINITE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۶، جدول «یای نکره و مصدری و نسبت»",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۷، جدول «یای نکره و مصدری و نسبت»"
 });
 const SOURCE_TIHU_PRONUNCIATION = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)؛ همراه با دادهٔ تلفظ Tihu",
+  title: "دستور خطّ فارسی (ویراست دوم)؛ همراه با دادهٔ تلفظ Tihu",
   publisher: "فرهنگستان زبان و ادب فارسی؛ Tihu NLP",
-  locator: "ص ۴۶؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
-  url: SOURCE_INDEFINITE.url,
+  locator: "ص ۴۷؛ تعیین ملفوظ یا غیرملفوظ بودن هاء پایانی با دادهٔ آوایی",
   pronunciationSource: Object.freeze({
     title: "Tihu Persia Dictionary",
     publisher: "Tihu NLP",
@@ -76,6 +72,42 @@ const FUNCTION_WORDS = new Set([
   "یک", "هر", "چند", "هم", "نیز", "اگر", "مگر", "ولی", "اما", "پس", "چون"
 ]);
 const LONG_VOWELS = new Set(["ا", "و", "ی", "آ"]);
+
+const TABLE_SUFFIX_EXAMPLES = Object.freeze({
+  "تو": Object.freeze({ "ام": "توام", "ایم": "توایم", "اند": "تواند" }),
+  "مترو": Object.freeze({ "اید": "مترواید" }),
+  "رهرو": Object.freeze({
+    "ام": "رهروم", "ای": "رهروی", "ید": "رهروید", "اند": "رهروند",
+    "ات": "رهروت", "اش": "رهروش", "مان": "رهرومان", "تان": "رهروتان", "شان": "رهروشان"
+  }),
+  "توجّه": Object.freeze({
+    "ام": "توجّهم", "ات": "توجّهت", "اش": "توجّهش",
+    "مان": "توجّهمان", "تان": "توجّهتان", "شان": "توجّهشان"
+  }),
+  "سعی": Object.freeze({
+    "ام": "سعیم", "ات": "سعیت", "اش": "سعیش",
+    "مان": "سعیمان", "تان": "سعیتان", "شان": "سعیشان"
+  }),
+  "دانا": Object.freeze({ "ای": "دانایی" }),
+  "دانشجو": Object.freeze({ "ای": "دانشجویی", "ایم": "دانشجویم", "اید": "دانشجویید", "اند": "دانشجویند" }),
+  "رادیو": Object.freeze({
+    "ام": "رادیوام", "ات": "رادیوات", "اش": "رادیواش",
+    "مان": "رادیومان", "تان": "رادیوتان", "شان": "رادیوشان"
+  }),
+  "طوبی": Object.freeze({
+    "ام": "طوبایم", "ایم": "طوباییم", "اید": "طوبایید", "اند": "طوبایند",
+    "ای": "طوبایی", "ات": "طوبایت", "اش": "طوبایش",
+    "مان": "طوبایمان", "تان": "طوبایتان", "شان": "طوبایشان"
+  }),
+  "خلأ": Object.freeze({
+    "ام": "خلأم", "ای": "خلأی", "ایم": "خلأیم", "اید": "خلأید", "اند": "خلأند",
+    "ات": "خلأت", "اش": "خلأش", "مان": "خلأمان", "تان": "خلأتان", "شان": "خلأشان"
+  }),
+  "جزء": Object.freeze({
+    "ام": "جزئم", "ای": "جزئی", "ایم": "جزئیم", "اید": "جزئید",
+    "ات": "جزئت", "اش": "جزئش", "مان": "جزئمان", "تان": "جزئتان", "شان": "جزئشان"
+  })
+});
 
 function isKnown(word, context) {
   if (typeof context.isKnown === "function" && context.isKnown(word)) return true;
@@ -134,6 +166,12 @@ function sourceOf(ending) {
   return ending === "ات" || ending === "اش" || POSSESSIVE_PLURAL.has(ending)
     ? SOURCE_POSSESSIVE
     : SOURCE_COPULA;
+}
+
+function mediatorSourceFor(ending) {
+  if (ending === "یی") return SOURCE_INDEFINITE;
+  if (["ییم", "یید", "یند"].includes(ending)) return SOURCE_COPULA;
+  return SOURCE_POSSESSIVE;
 }
 
 function sourceFor(word, context, fallback) {
@@ -219,9 +257,12 @@ const copulaAttachmentRule = Object.freeze({
 
   analyze(inputText, context = {}) {
     const diagnostics = [];
+    const suffixEnabled = context.settings?.["legacy.halfSpaceSuffixEnabled"] !== false;
+    const yaEnabled = context.settings?.["legacy.yayeNakerahEnabled"] !== false;
 
     ZWNJ_EST_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(ZWNJ_EST_PATTERN)) {
+      if (!suffixEnabled) continue;
       const start = match.index + 1;
       const end = match.index + match[0].length;
       pushFix(
@@ -238,15 +279,18 @@ const copulaAttachmentRule = Object.freeze({
       const start = match.index + match[1].length;
       const end = start + match[2].length + 1 + ending.length;
       const last = word[word.length - 1];
-      let replacement = null;
+      const hasExplicitTableForm = Boolean(TABLE_SUFFIX_EXAMPLES[word]?.[ending]);
+      const isYaScope = ending === "ای" && (last === "ه" || last === "ی") && !hasExplicitTableForm;
+      if (isYaScope ? !yaEnabled : !suffixEnabled) continue;
+      let replacement = TABLE_SUFFIX_EXAMPLES[word] && TABLE_SUFFIX_EXAMPLES[word][ending] || null;
 
-      if (last === "ه" || last === "ی") {
+      if (!replacement && (last === "ه" || last === "ی")) {
         replacement = afterHeOrYeh(word, ending, nextWord(inputText, end), context);
-      } else if (last === "ا") {
+      } else if (!replacement && last === "ا") {
         if (ending !== "ای" && !POSSESSIVE_PLURAL.has(ending)) {
           replacement = afterAlef(word, ending, context);
         }
-      } else if (!"آوءأؤئ".includes(last) && ending !== "ای") {
+      } else if (!replacement && !"آوءأؤئ".includes(last) && ending !== "ای") {
         replacement = afterConsonant(word, ending, nextWord(inputText, end), context);
       }
 
@@ -271,17 +315,19 @@ const copulaAttachmentRule = Object.freeze({
       const word = match[2];
       if (!isKnown(word, context)) continue;
       const ending = match[3];
+      if (ending === "یی" ? !yaEnabled : !suffixEnabled) continue;
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
       pushFix(
         diagnostics, inputText, start, end, word + ending,
         "«ی» میانجی و شناسهٔ پس از آن به واژهٔ پیشین می‌پیوندند.",
-        SOURCE_POSSESSIVE
+        mediatorSourceFor(ending)
       );
     }
 
     INDEFINITE_VARIANT_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(INDEFINITE_VARIANT_PATTERN)) {
+      if (!yaEnabled) continue;
       const word = match[2];
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
@@ -296,6 +342,7 @@ const copulaAttachmentRule = Object.freeze({
 
     HAMZA_MEDIATOR_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(HAMZA_MEDIATOR_PATTERN)) {
+      if (!suffixEnabled) continue;
       const word = match[2];
       const ending = match[3];
       const full = word + "ئ" + ending;

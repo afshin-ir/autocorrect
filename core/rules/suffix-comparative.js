@@ -1,10 +1,9 @@
 "use strict";
 
 const GUIDE_SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۰، قاعدهٔ پسوندهای «تر» و «ترین»",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۱، قاعدهٔ پسوندهای «تر» و «ترین»"
 });
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";

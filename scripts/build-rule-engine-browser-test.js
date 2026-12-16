@@ -82,6 +82,7 @@ function load(id) {
 const engine = load("/${ENTRY}");
 global.DasturkhatRuleEngine = Object.freeze({
   analyze: engine.analyzeExperimentalText,
+  analyzeRule: engine.analyzeExperimentalRule,
   applyFixes: engine.applyFixes,
   mapLegacyRuleSettings: engine.mapLegacyRuleSettings,
   readReviewPreferences: engine.readReviewPreferences,

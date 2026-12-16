@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const { experimentalLexicon } = require("../core/data/experimental-lexicon.js");
+const { mapLegacyRuleSettings } = require("../core/settings-policy.js");
 const {
   experimentalRules,
   analyzeExperimentalText,
@@ -12,7 +13,7 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   const sources = experimentalLexicon.sources();
   const ids = sources.map((source) => source.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.includes("academy-orthography-1401"));
+  assert.ok(ids.includes("academy-orthography-1404"));
   assert.equal(ids.includes("academy-orthographic-dictionary"), false);
   assert.equal(ids.includes("legacy-project-rule"), false);
   assert.ok(ids.includes("tihu-persian-pronunciation-dictionary"));
@@ -26,7 +27,7 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   assert.equal(experimentalLexicon.hasFeature("بی علاقه گی", "suffixGiyReplacement", "بی‌علاقگی"), true);
 });
 
-test("comparative exceptions are limited to the explicit 1401 list", () => {
+test("comparative exceptions are limited to the explicit second-edition list", () => {
   const input = "به تر؛ کم تر؛ مه تر؛ بیش تر؛ که تر؛ به ترین؛ کم ترین؛ بیش ترین؛ مهترین؛ کهترین";
   const result = analyzeExperimentalText(input, { mode: "review" });
 
@@ -42,14 +43,14 @@ test("comparative exceptions are limited to the explicit 1401 list", () => {
   );
 });
 
-test("bi-gharār example is attributed to the 1401 rule", () => {
+test("bi-gharār example is attributed to the second-edition rule", () => {
   const result = analyzeExperimentalText("بی قرار", { mode: "review" });
   const diagnostic = result.diagnostics.find((item) => item.ruleId === "fa.halfspace.prefix-bi");
 
   assert.ok(diagnostic);
   assert.deepEqual(diagnostic.replacements, ["بی‌قرار"]);
-  assert.equal(diagnostic.source.title, "دستور خط فارسی (ویراست جدید)");
-  assert.equal(diagnostic.source.locator, "ص ۳۹، بخش فاصله‌گذاری «بی»");
+  assert.equal(diagnostic.source.title, "دستور خطّ فارسی (ویراست دوم)");
+  assert.equal(diagnostic.source.locator, "ص ۴۰، بخش فاصله‌گذاری «بی»");
 });
 
 test("runs all experimental rule adapters together using one composed lexicon", () => {
@@ -90,9 +91,42 @@ test("runs all experimental rule adapters together using one composed lexicon", 
   );
 });
 
-test("the experimental engine exposes a stable registry of thirteen rules", () => {
-  assert.equal(experimentalRules.length, 13);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 13);
+test("legacy suffix and indefinite-ya checkboxes work independently", () => {
+  const input = "خسته ام؛ خانه ای";
+  const suffixOnly = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({
+      halfSpaceSuffixEnabled: true,
+      yayeNakerahEnabled: false
+    })
+  });
+  assert.equal(applyFixes(input, suffixOnly.fixes), "خسته‌ام؛ خانه ای");
+
+  const yaOnly = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({
+      halfSpaceSuffixEnabled: false,
+      yayeNakerahEnabled: true
+    })
+  });
+  assert.equal(applyFixes(input, yaOnly.fixes), "خسته ام؛ خانه‌ای");
+
+  const bothOff = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({
+      halfSpaceSuffixEnabled: false,
+      yayeNakerahEnabled: false
+    })
+  });
+  assert.equal(bothOff.diagnostics.length, 0);
+});
+
+test("the experimental engine exposes a stable registry of twenty-one rules", () => {
+  assert.equal(experimentalRules.length, 21);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 21);
+  assert.ok(experimentalRules.some((rule) => rule.id === "fa.compounds.prepositions-conjunctions"));
+  assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.book-approved-general"));
+  assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.culture-dictionary"));
 });
 
 test("ambiguous final-he pronunciation is review-only and never auto-applied", () => {

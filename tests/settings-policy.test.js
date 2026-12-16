@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
   LEGACY_RULE_SETTINGS,
+  SPELLING_RULE_SETTINGS,
   UNMAPPED_LEGACY_SETTINGS,
   mapLegacyRuleSettings,
   readReviewPreferences,
@@ -16,24 +17,63 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     halfSpaceHaEnabled: true,
     halfSpaceBiEnabled: false,
     halfSpaceComparativeEnabled: true,
-    halfSpaceHamEnabled: false
+    halfSpaceHamEnabled: false,
+    fixedCompoundsEnabled: true,
+    bookPreferredSpellingsEnabled: false,
+    preferredWordsEnabled: true
   });
   assert.equal(mapped["fa.halfspace.mi"], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHaEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceBiEnabled) assert.equal(mapped[id], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceComparativeEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHamEnabled) assert.equal(mapped[id], false);
+  for (const id of [
+    "fa.compounds.explicit-examples",
+    "fa.compounds.page68-explicit-forms",
+    "fa.compounds.pages69-70-explicit-forms",
+    "fa.compounds.prepositions-conjunctions"
+  ]) assert.equal(mapped[id], true);
+  assert.equal(mapped["fa.spellings.book-approved-general"], false);
+  assert.equal(mapped["fa.spellings.culture-dictionary"], true);
+  assert.deepEqual(SPELLING_RULE_SETTINGS.bookPreferredSpellingsEnabled, ["fa.spellings.book-approved-general"]);
 });
 
-test("ignores the retired preferredWordsEnabled setting", () => {
-  assert.deepEqual(mapLegacyRuleSettings({ preferredWordsEnabled: true }), {});
+test("maps the optional culture spelling checkbox to a suggestion-only rule", () => {
+  const mapped = mapLegacyRuleSettings({ preferredWordsEnabled: true });
+  assert.equal(mapped["fa.spellings.culture-dictionary"], true);
+  assert.deepEqual(mapLegacyRuleSettings({ preferredWordsEnabled: false }), {
+    "fa.spellings.culture-dictionary": false
+  });
 });
 
 test("keeps registry defaults when no legacy setting is stored", () => {
   assert.deepEqual(mapLegacyRuleSettings({}), {});
 });
 
-test("mapped legacy switches actually enable and disable their review rules", () => {
+test("the compound preference controls every compound rule in review mode", () => {
+  const { analyzeExperimentalText } = require("../core/experimental-engine.js");
+  const input = "ایخدا؛ بهانه گیر؛ آب لیمو؛ از جهت";
+  const compoundRuleIds = [
+    "fa.compounds.explicit-examples",
+    "fa.compounds.page68-explicit-forms",
+    "fa.compounds.pages69-70-explicit-forms",
+    "fa.compounds.prepositions-conjunctions"
+  ];
+  const enabled = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ fixedCompoundsEnabled: true })
+  });
+  const disabled = analyzeExperimentalText(input, {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ fixedCompoundsEnabled: false })
+  });
+  for (const id of compoundRuleIds) {
+    assert.ok(enabled.diagnostics.some((item) => item.ruleId === id), id);
+    assert.ok(disabled.diagnostics.every((item) => item.ruleId !== id), id);
+  }
+});
+
+test("mapped legacy half-space switches actually enable and disable their review rules", () => {
   const { analyzeExperimentalText } = require("../core/experimental-engine.js");
   const input = "می شود";
   const enabled = analyzeExperimentalText(input, {
@@ -48,18 +88,32 @@ test("mapped legacy switches actually enable and disable their review rules", ()
   assert.ok(disabled.diagnostics.every((item) => item.ruleId !== "fa.halfspace.mi"));
 });
 
-test("does not map broad legacy controls that still need rule separation", () => {
-  const mapped = mapLegacyRuleSettings({
-    halfSpaceSuffixEnabled: false,
-    yayeNakerahEnabled: false,
-    fixedCompoundsEnabled: false
+test("maps the suffix and indefinite-ya checkboxes to independent analyzer scopes", () => {
+  const suffixOnly = mapLegacyRuleSettings({
+    halfSpaceSuffixEnabled: true,
+    yayeNakerahEnabled: false
   });
-  assert.deepEqual(mapped, {});
-  assert.deepEqual(UNMAPPED_LEGACY_SETTINGS, [
-    "halfSpaceSuffixEnabled",
-    "yayeNakerahEnabled",
-    "fixedCompoundsEnabled"
-  ]);
+  assert.equal(suffixOnly["fa.vajban.copula-attachment"], true);
+  assert.equal(suffixOnly["fa.halfspace.indefinite-ya-ambiguous"], false);
+  assert.equal(suffixOnly["legacy.halfSpaceSuffixEnabled"], true);
+  assert.equal(suffixOnly["legacy.yayeNakerahEnabled"], false);
+
+  const yaOnly = mapLegacyRuleSettings({
+    halfSpaceSuffixEnabled: false,
+    yayeNakerahEnabled: true
+  });
+  assert.equal(yaOnly["fa.vajban.copula-attachment"], true);
+  assert.equal(yaOnly["fa.halfspace.indefinite-ya-ambiguous"], true);
+  assert.equal(yaOnly["legacy.halfSpaceSuffixEnabled"], false);
+  assert.equal(yaOnly["legacy.yayeNakerahEnabled"], true);
+
+  const bothOff = mapLegacyRuleSettings({
+    halfSpaceSuffixEnabled: false,
+    yayeNakerahEnabled: false
+  });
+  assert.equal(bothOff["fa.vajban.copula-attachment"], false);
+  assert.equal(bothOff["fa.halfspace.indefinite-ya-ambiguous"], false);
+  assert.equal(UNMAPPED_LEGACY_SETTINGS.length, 0);
 });
 
 test("review display preferences default to visible and can be disabled independently", () => {

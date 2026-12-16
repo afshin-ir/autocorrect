@@ -35,6 +35,10 @@
       policyPromise = browser.storage.local.get(null).then((storage) => ({
         ruleSettings: engine.mapLegacyRuleSettings(storage),
         reviewPreferences: engine.readReviewPreferences(storage),
+        cultureSpellings: {
+          overrides: storage.preferredWordOverrides && typeof storage.preferredWordOverrides === "object" ? storage.preferredWordOverrides : {},
+          disabled: Array.isArray(storage.preferredWordDisabled) ? storage.preferredWordDisabled : []
+        },
       })).then((snapshot) => {
         policySnapshot = snapshot;
         return snapshot;
@@ -60,6 +64,7 @@
       const result = engine.analyze(text, {
         mode: "review",
         settings: policy.ruleSettings,
+        context: { cultureSpellings: policy.cultureSpellings },
       });
       const diagnostics = engine.filterReviewDiagnostics(result.diagnostics, policy.reviewPreferences)
         .filter((item) =>
@@ -112,7 +117,7 @@
   if (browser.storage && browser.storage.onChanged) {
     browser.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== "local" || !Object.keys(changes).some((key) =>
-        key.endsWith("Enabled") || key === "reviewShowSuggestions" || key === "reviewShowWarnings"
+        key.endsWith("Enabled") || key === "reviewShowSuggestions" || key === "reviewShowWarnings" || key === "preferredWordOverrides" || key === "preferredWordDisabled"
       )) return;
       policySnapshot = null;
       policyPromise = null;

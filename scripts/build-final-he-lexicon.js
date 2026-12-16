@@ -6,17 +6,16 @@ const path = require("node:path");
 const ROOT = path.resolve(__dirname, "..");
 const INPUT = path.join(ROOT, "third_party/tihu/tihu.demo.dict");
 const OUTPUT = path.join(ROOT, "core/data/final-he-lexicon.js");
-const ACADEMY_SOURCE = "academy-orthography-1401";
+const ACADEMY_SOURCE = "academy-orthography-1404";
 const TIHU_SOURCE = "tihu-persian-pronunciation-dictionary";
 const SNAPSHOT = "614c2826241c9494793c6645a0917ccf9ea8fa35";
 
 const sources = [
   {
     id: ACADEMY_SOURCE,
-    title: "دستور خط فارسی (ویرایش جدید)",
+    title: "دستور خطّ فارسی (ویراست دوم)",
     license: "Copyrighted reference; only independently encoded factual classifications and short headword examples are included",
-    url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",
-    version: "۱۴۰۱",
+    version: "۱۴۰۴",
     attribution: "فرهنگستان زبان و ادب فارسی"
   },
   {
@@ -108,7 +107,7 @@ function render(entries) {
   return `/* SPDX-License-Identifier: GPL-3.0-or-later
  * Pronunciation classifications derived from Tihu's tihu.demo.dict.
  * The suffix-giy mappings are independently encoded from the Academy's
- * Dastour-e Khat (new edition), page 46.
+ * Dastour-e Khat (second edition), printed page 47.
  */
 "use strict";
 

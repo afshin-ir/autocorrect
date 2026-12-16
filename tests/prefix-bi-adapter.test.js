@@ -20,6 +20,13 @@ function byRule(result, id) {
   return result.diagnostics.filter((item) => item.ruleId === id);
 }
 
+test("attributes all بی-prefix rules to the second edition without a legacy URL", () => {
+  for (const rule of prefixBiRules) {
+    assert.equal(rule.source.title, "دستور خطّ فارسی (ویراست دوم)");
+    assert.equal(rule.source.url, undefined);
+  }
+});
+
 test("corrects spaced forms of documented بی-prefix examples", () => {
   const input = "بی تردید، بی توجه، بی حاصل، بی حساب، بی حوصله و بی جهت";
   const result = run(input);
@@ -35,8 +42,9 @@ test("corrects attached forms of known بی-prefix words", () => {
   const result = run(input);
   assert.equal(byRule(result, prefixBiRule.id).length, 2);
   assert.equal(applyFixes(input, result.fixes), "بی‌توجه و بی‌قرار");
-  assert.equal(byRule(result, prefixBiRule.id)[1].source.title, "دستور خط فارسی (ویراست جدید)");
-  assert.equal(byRule(result, prefixBiRule.id)[1].source.locator, "ص ۳۹، بخش فاصله‌گذاری «بی»");
+  assert.equal(byRule(result, prefixBiRule.id)[1].source.title, "دستور خطّ فارسی (ویراست دوم)");
+  assert.equal(byRule(result, prefixBiRule.id)[1].source.locator, "ص ۴۰، بخش فاصله‌گذاری «بی»");
+  assert.equal(byRule(result, prefixBiRule.id)[1].source.url, undefined);
 });
 
 test("writes lexicalized exceptions without a half-space", () => {
@@ -127,4 +135,9 @@ test("supports both typing and review modes without mutating input", () => {
 
 test("honors registry settings when disabled", () => {
   assert.equal(run("بی توجه و بی دل", "review", false).diagnostics.length, 0);
+});
+
+test("does not match a بی-prefix after a ZWNJ inside another word", () => {
+  assert.equal(byRule(run("پیش‌بی تردید"), prefixBiRule.id).length, 0);
+  assert.equal(byRule(run("پیش‌بی تردید"), ambiguousPrefixBiRule.id).length, 0);
 });

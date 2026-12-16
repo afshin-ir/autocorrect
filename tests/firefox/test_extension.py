@@ -293,7 +293,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
               clientY: rect.top + rect.height / 2
             }));
         """)
-        replacement = "جایگزینی با «هم‌اتاق»"
+        replacement = "تصحیح کن"
         button = self.wait.until(lambda driver: next(
             (item for item in driver.find_elements(By.CSS_SELECTOR, "#dasturkhat-review-ui-popup button")
              if item.text == replacement),
@@ -302,6 +302,41 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         button.click()
         self.wait.until(lambda driver: self._text("editable", driver) == "هم‌اتاق")
         self.assertEqual(self._text("editable", self.driver), "هم‌اتاق")
+
+    def test_review_suggestion_can_be_ignored_without_changing_text(self):
+        editor = self.driver.find_element(By.ID, "editable")
+        editor.click()
+        editor.send_keys("هم اتاق")
+
+        self.wait.until(lambda driver: driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
+        """))
+        self.driver.execute_script("""
+            const highlights = CSS.highlights.get("dasturkhat-review-suggestion");
+            const range = [...highlights].find((item) => item.toString() === "هم اتاق");
+            const rect = range.getBoundingClientRect();
+            document.getElementById("editable").dispatchEvent(new MouseEvent("click", {
+              bubbles: true,
+              clientX: rect.left + rect.width / 2,
+              clientY: rect.top + rect.height / 2
+            }));
+        """)
+        ignore = self.wait.until(lambda driver: next(
+            (item for item in driver.find_elements(By.CSS_SELECTOR, "#dasturkhat-review-ui-popup button")
+             if item.text == "نادیده بگیر"),
+            False
+        ))
+        ignore.click()
+        self.wait.until(lambda driver: driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return !highlights || ![...highlights].some((range) => range.toString() === "هم اتاق");
+        """))
+        self.assertEqual(self._text("editable", self.driver), "هم اتاق")
+        self.assertEqual(
+            self.driver.find_elements(By.ID, "dasturkhat-review-ui-popup"),
+            []
+        )
 
     def _experimental_engine_result(self, text, mode="review"):
         self.wait.until(
@@ -330,17 +365,191 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 13)
+        self.assertEqual(len(result["ruleIds"]), 21)
+        self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
+        self.assertIn("fa.compounds.page68-explicit-forms", result["ruleIds"])
+        self.assertIn("fa.compounds.pages69-70-explicit-forms", result["ruleIds"])
+        self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
+        self.assertIn("fa.spellings.book-approved-general", result["ruleIds"])
+        self.assertIn("fa.spellings.culture-dictionary", result["ruleIds"])
+        number_result = self._experimental_engine_result("بیست‌وسوم")
+        self.assertEqual(number_result["fixed"], "بیست و سوم")
+        self.assertTrue(any(
+            item["ruleId"] == "fa.numbers.explicit-examples"
+            for item in number_result["diagnostics"]
+        ))
+        syntax_result = self._experimental_engine_result("آب لیمو")
+        syntax_diagnostics = [
+            item for item in syntax_result["diagnostics"]
+            if item["ruleId"] == "fa.compounds.pages69-70-explicit-forms"
+        ]
+        self.assertEqual(len(syntax_diagnostics), 1)
+        self.assertEqual(syntax_diagnostics[0]["severity"], "suggestion")
+        self.assertIsNone(syntax_diagnostics[0]["autoFix"])
+        self.assertEqual(syntax_result["fixed"], "آب لیمو")
         self.assertGreater(result["lexicon"]["entryCount"], 300)
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))
         self.assertIn("tihu-persian-pronunciation-dictionary", source_ids)
+
+    def test_culture_dictionary_is_optional_and_suggestion_only_in_real_firefox(self):
+        result = self.driver.execute_script("""
+            const api = window.DasturkhatRuleEngine;
+            const input = "آب صاف کن";
+            const defaultResult = api.analyze(input, { mode: "review" });
+            const enabled = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({ preferredWordsEnabled: true }),
+              context: { cultureSpellings: { overrides: {}, disabled: [] } }
+            });
+            return {
+              defaultMatches: defaultResult.diagnostics.filter((item) =>
+                item.ruleId === "fa.spellings.culture-dictionary"
+              ),
+              enabledMatches: enabled.diagnostics.filter((item) =>
+                item.ruleId === "fa.spellings.culture-dictionary"
+              )
+            };
+        """)
+        self.assertEqual(result["defaultMatches"], [])
+        self.assertEqual(len(result["enabledMatches"]), 1)
+        self.assertEqual(result["enabledMatches"][0]["replacements"], ["آب‌صاف‌کُن"])
+        self.assertIsNone(result["enabledMatches"][0]["autoFix"])
+        self.assertEqual(result["enabledMatches"][0]["severity"], "suggestion")
+
+    def test_legacy_suffix_and_indefinite_ya_controls_are_independent_in_firefox(self):
+        result = self.driver.execute_script("""
+            const api = window.DasturkhatRuleEngine;
+            const input = "خسته ام؛ خانه ای";
+            const suffixOnly = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({
+                halfSpaceSuffixEnabled: true,
+                yayeNakerahEnabled: false
+              })
+            });
+            const yaOnly = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({
+                halfSpaceSuffixEnabled: false,
+                yayeNakerahEnabled: true
+              })
+            });
+            const bothOff = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({
+                halfSpaceSuffixEnabled: false,
+                yayeNakerahEnabled: false
+              })
+            });
+            return {
+              suffixOnly: api.applyFixes(input, suffixOnly.fixes),
+              yaOnly: api.applyFixes(input, yaOnly.fixes),
+              bothOffCount: bothOff.diagnostics.length
+            };
+        """)
+        self.assertEqual(result["suffixOnly"], "خسته‌ام؛ خانه ای")
+        self.assertEqual(result["yaOnly"], "خسته ام؛ خانه‌ای")
+        self.assertEqual(result["bothOffCount"], 0)
+
+    def test_book_approved_spelling_is_highlighted_as_review_suggestion(self):
+        editor = self.driver.find_element(By.ID, "editable")
+        editor.click()
+        editor.send_keys("اطاق")
+
+        self.wait.until(lambda driver: driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return Boolean(highlights && [...highlights].some((range) => range.toString() === "اطاق"));
+        """))
+        self.assertEqual(self._text("editable", self.driver), "اطاق")
+
+        self.driver.execute_script("""
+            const highlights = CSS.highlights.get("dasturkhat-review-suggestion");
+            const range = [...highlights].find((item) => item.toString() === "اطاق");
+            const rect = range.getBoundingClientRect();
+            document.getElementById("editable").dispatchEvent(new MouseEvent("click", {
+              bubbles: true,
+              clientX: rect.left + rect.width / 2,
+              clientY: rect.top + rect.height / 2
+            }));
+        """)
+        replacement = "تصحیح کن"
+        button = self.wait.until(lambda driver: next(
+            (item for item in driver.find_elements(By.CSS_SELECTOR, "#dasturkhat-review-ui-popup button")
+             if item.text == replacement),
+            False
+        ))
+        button.click()
+        self.wait.until(lambda driver: self._text("editable", driver) == "اتاق")
+        self.assertEqual(self._text("editable", self.driver), "اتاق")
 
     def test_shadow_safe_fixes_match_legacy_live_corrections(self):
         cases = [
             ("می شود", "می‌شود"),
             ("آنزیمها", "آنزیم‌ها"),
             ("بی توجه", "بی‌توجه"),
+            ("این طور", "این‌طور"),
+            ("به خصوص", "به‌خصوص"),
+            ("جشن واره", "جشنواره"),
+            ("غلام باره", "غلام‌باره"),
+            ("نوشته جات", "نوشته‌جات"),
+            ("لاابالی گری", "لاابالی‌گری"),
+            ("فضا نامه", "فضا نامه"),
+            ("با قاعده", "باقاعده"),
+            ("باز آفرینی", "بازآفرینی"),
+            ("بر آورد", "برآورد"),
+            ("پرا شنوی", "پراشنوی"),
+            ("پسا تحریم", "پساتحریم"),
+            ("زبان شناس", "زبان‌شناس"),
+            ("ره آورد", "ره‌آورد"),
+            ("مشقت بار", "مشقت‌بار"),
+            ("هرازگاهی", "هرازگاهی"),
+            ("هریک", "هریک"),
+            ("این که", "این که"),
+            ("این‌که", "این‌که"),
+            ("آن‌که", "آن‌که"),
+            ("ایخدا", "ای خدا"),
+            ("ای‌که", "ای که"),
+            ("اینطور", "این‌طور"),
+            ("چه طور", "چطور"),
+            ("چه‌قدر", "چقدر"),
+            ("چون که", "چون‌که"),
+            ("چونکه", "چون‌که"),
+            ("چنان که", "چنان‌که"),
+            ("چنانکه", "چنان‌که"),
+            ("شما که", "شما که"),
+            ("کتاب‌را", "کتاب‌را"),
+            ("من را", "من را"),
+            ("مرا", "مرا"),
+            ("چرا آمدی؟", "چرا آمدی؟"),
+            ("ابر رسانا", "ابررسانا"),
+            ("ارتا دندانپزشکی", "ارتادندان‌پزشکی"),
+            ("پاد زهر", "پادزهر"),
+            ("پیرا پزشکی", "پیراپزشکی"),
+            ("فرا یند", "فرایند"),
+            ("برون مرزی", "برون‌مرزی"),
+            ("بوم شناسی", "بوم‌شناسی"),
+            ("تک درس", "تک‌درس"),
+            ("زیست فناوری", "زیست‌فناوری"),
+            ("میان واکه‌ای", "میان‌واکه‌ای"),
+            ("نیم بند", "نیم‌بند"),
+            ("به خصوص", "به‌خصوص"),
+            ("به سختی", "به‌سختی"),
+            ("به محض", "به‌محض"),
+            ("به موجب", "به‌موجب"),
+            ("به جهت", "به‌جهت"),
+            ("از جهت", "ازجهت"),
+            ("از این رو", "ازاین‌رو"),
+            ("به خانه", "به خانه"),
+            ("هیچکدام", "هیچ‌کدام"),
+            ("هیچکس", "هیچ‌کس"),
+            ("هیچگاه", "هیچ‌گاه"),
+            ("هیچگونه", "هیچ‌گونه"),
+            ("هیچیک", "هیچ‌یک"),
+            ("ابن سینا", "ابن سینا"),
+            ("ابن‌سینا", "ابن‌سینا"),
+            ("ابو القاسم", "ابو القاسم"),
+            ("کم کم", "کم‌کم"),
             ("بزرگ تر", "بزرگ‌تر"),
             ("به ترین", "به‌ترین"),
             ("بهترین", "به‌ترین"),
@@ -367,6 +576,33 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             legacy_text = editor.get_attribute("value")
             self.assertTrue(legacy_text.endswith(" "))
             self.assertEqual(legacy_text[:-1], engine_result["fixed"], original)
+
+    def test_prefixed_verb_examples_remain_review_only_in_real_firefox(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, replacement in [
+            ("در گرفت", "درگرفت"), ("در می گرفت", "درمی‌گرفت"),
+            ("در نمی گرفت", "درنمی‌گرفت"), ("فرا می گیرد", "فرامی‌گیرد"),
+            ("ور می آید", "ورمی‌آید")
+        ]:
+            review = self._experimental_engine_result(original, "review")
+            self.assertEqual(review["fixed"], original)
+            matches = [
+                item for item in review["diagnostics"]
+                if item["ruleId"] == "fa.compounds.explicit-examples"
+            ]
+            self.assertEqual(len(matches), 1, original)
+            self.assertEqual(matches[0]["replacements"][0], replacement)
+            self.assertEqual(matches[0]["severity"], "suggestion")
+            self.assertIsNone(matches[0]["autoFix"])
+
+            typing = self._experimental_engine_result(original, "typing")
+            self.assertEqual(typing["fixed"], original)
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda driver, expected=original:
+                    driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
+            )
 
     def test_shadow_review_suggestions_record_intentional_legacy_divergences(self):
         cases = [
@@ -449,6 +685,55 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.wait.until(
             lambda driver:
                 driver.find_element(By.ID, "plain").get_attribute("value") == "روزه‌ای "
+        )
+
+
+    def test_number_writing_safe_examples_are_corrected_during_typing(self):
+        cases = [
+            ("بیست‌ویک", "بیست و یک"),
+            ("یک صد", "یک‌صد"),
+            ("دو پنجم", "دوپنجم"),
+        ]
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, expected in cases:
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda driver, expected=expected:
+                    driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
+            )
+
+    def test_contextual_number_compounds_remain_suggestions_during_typing(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys("پنج تن", Keys.SPACE)
+        self.wait.until(
+            lambda driver:
+                driver.find_element(By.ID, "plain").get_attribute("value") == "پنج تن "
+        )
+
+
+    def test_page68_silent_heh_compounds_are_corrected_during_typing(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        for original, expected in [
+            ("بهانه گیر", "بهانه‌گیر"),
+            ("پایه دار", "پایه‌دار"),
+            ("کنارهگیر", "کناره‌گیر"),
+        ]:
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda driver, expected=expected:
+                    driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
+            )
+
+    def test_page68_proper_name_compounds_remain_user_choice_during_typing(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys("تهران گردی", Keys.SPACE)
+        self.wait.until(
+            lambda driver:
+                driver.find_element(By.ID, "plain").get_attribute("value") == "تهران گردی "
         )
 
 

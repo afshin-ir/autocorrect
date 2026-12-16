@@ -16,6 +16,7 @@ const findHalfSpaceMatch = new Function(
   "yayeSpokenHehWords",
   "yaSilentHehCorrections",
   "isWordCharacter",
+  "findEngineRuleCorrection",
   `${source.slice(start, end)}; return findHalfSpaceMatch;`
 )(
   {
@@ -30,7 +31,8 @@ const findHalfSpaceMatch = new Function(
   },
   new Set(["گره"]),
   new Map(),
-  (char) => Boolean(char && /[\p{L}\p{N}_]/u.test(char))
+  (char) => Boolean(char && /[\p{L}\p{N}_]/u.test(char)),
+  () => null
 );
 
 for (const [typed, expected] of [
