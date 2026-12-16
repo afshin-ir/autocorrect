@@ -169,7 +169,7 @@ function renderCultureManager() {
       input.className = "culture-edit-input";
       input.type = "text";
       input.value = cultureOverrides[word] || word;
-      input.setAttribute("aria-label", `صورت مرجّح برای ${word}`);
+      input.setAttribute("aria-label", `صورت پیشنهادی برای ${word}`);
       const form = document.createElement("div");
       form.className = "culture-edit-form";
       const actions = document.createElement("div");
@@ -220,7 +220,7 @@ function renderCultureManager() {
     if (cultureAmbiguous.has(word)) {
       const ambiguous = document.createElement("small");
       ambiguous.className = "culture-ambiguous-label";
-      ambiguous.textContent = "این مدخل با صورت مرجّح دیگری هم‌کلید است؛ تا رفع ابهام پیشنهادی داده نمی‌شود.";
+      ambiguous.textContent = "این مدخل با مدخل دیگری هم‌کلید است؛ تا رفع ابهام پیشنهادی داده نمی‌شود.";
       copy.append(ambiguous);
     }
 
@@ -255,7 +255,7 @@ async function saveCultureOverride(word, value) {
     editingCultureWord = null;
     rebuildCultureAmbiguity();
     renderCultureManager();
-    setCultureStatus(replacement === word ? "صورت اصلی فرهنگ بازگردانده شد." : "صورت مرجّح ذخیره شد.");
+    setCultureStatus(replacement === word ? "صورت اصلی فرهنگ بازگردانده شد." : "صورت پیشنهادی ذخیره شد.");
   } catch {
     setCultureStatus("ذخیرهٔ صورت مرجّح ناموفق بود.", true);
   }
