@@ -54,15 +54,12 @@ test("all active book-based rules identify the second edition and expose no unve
 
 
 test("prefix lexicons cite the second-edition pages they encode", () => {
-  for (const [lexicon, locator] of [
-    [prefixBiLexicon, "ص ۴۰، بخش «بی»"],
-    [hamLexicon, "ص ۴۱، بخش «هم»"]
-  ]) {
+  for (const lexicon of [prefixBiLexicon, hamLexicon]) {
     const [source] = lexicon.sources();
     assert.equal(source.title, BOOK_TITLE);
     assert.equal(source.version, "۱۴۰۴");
     assert.equal(source.url, null);
     assert.equal(source.attribution, "فرهنگستان زبان و ادب فارسی");
-    assert.equal(source.locator, undefined);
+    assert.equal(source.id, "academy-orthography-1404");
   }
 });
