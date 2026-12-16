@@ -31,15 +31,20 @@ test("corrects explicit spacing examples from printed pages 34–35", () => {
 test("follows lexicalized exceptions and connected forms on printed pages 34–36", () => {
   const input = "این‌که، آن‌که، هر آینه، هر چند، هر طور، هر‌چند، همین‌خانه، هیچ‌کس، این‌خانه";
   const result = run(input);
-  assert.equal(byRule(result).length, 8);
+  assert.equal(byRule(result).length, 6);
   assert.equal(
     applyFixes(input, result.fixes),
-    "اینکه، آنکه، هرآینه، هرچند، هرطور، هرچند، همین خانه، هیچ‌کس، این خانه"
+    "این‌که، آن‌که، هرآینه، هرچند، هرطور، هرچند، همین خانه، هیچ‌کس، این خانه"
   );
 });
 
 test("does not flag the book's canonical lexicalized forms", () => {
-  const input = "اینجا، آنجا، اینکه، آنکه، هرآینه، هر از گاهی، هرچند، هرطور، هرکدام، هر یک، هیچ‌کس، همین‌که";
+  const input = "اینجا، آنجا، اینکه، آنکه، این‌که، آن‌که، هرآینه، هر از گاهی، هرچند، هرطور، هرکدام، هر یک، هیچ‌کس، همین‌که";
+  assert.equal(byRule(run(input)).length, 0);
+});
+
+test("does not guess between the three documented readings of این/آن + که", () => {
+  const input = "این که حرف تازه‌ای نیست؛ آن که آمد؛ این‌که را می‌دانم؛ آن‌که را می‌خواهم";
   assert.equal(byRule(run(input)).length, 0);
 });
 
