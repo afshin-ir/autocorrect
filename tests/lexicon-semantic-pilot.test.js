@@ -259,3 +259,59 @@ test("pilot: two similar headwords with different parenthetical glosses remain s
   assert.equal(result.valid, true);
   assert.equal(annotation.relations[0].type, "unresolved");
 });
+
+
+test("pilot: guide-only examples keep alternative, spelling, explanation and grammatical roles distinct", () => {
+  const cases = [
+    {
+      text: "برای آنکه",
+      rawText: "(اینکه)",
+      role: "lexical_alternative",
+      claim: "راهنمای صفحهٔ ۲۰ برای آنکه (اینکه) را نمونهٔ بدیل واژه یا ترکیب معرفی می‌کند."
+    },
+    {
+      text: "است",
+      rawText: "(- ست)",
+      role: "spelling_variation",
+      claim: "راهنمای صفحهٔ ۲۰ است (- ست) را نمونهٔ املای متفاوت در بافت جمله می‌آورد."
+    },
+    {
+      text: "-شان",
+      rawText: "(ضمیر متصل ملکی برای سوم شخص جمع)",
+      role: "explanation_or_example",
+      claim: "راهنمای صفحهٔ ۲۰ پس از -شان توضیح دستوری/کاربردی می‌آورد."
+    },
+    {
+      text: "بجا",
+      rawText: "(صفت)",
+      role: "grammatical_category",
+      claim: "راهنمای صفحهٔ ۲۰ بجا (صفت) را نمونهٔ مقولهٔ دستوری معرفی می‌کند."
+    }
+  ];
+
+  for (const [index, item] of cases.entries()) {
+    const annotation = {
+      segments: [{
+        segmentIndex: 0,
+        text: item.text,
+        role: "headword",
+        formStatus: "unknown",
+        evidenceIds: []
+      }],
+      relations: [],
+      parentheticalAnnotations: [{
+        groupId: `guide-${index + 1}`,
+        segmentIndex: 0,
+        rawText: item.rawText,
+        role: item.role,
+        targetSegmentIndices: [],
+        evidenceIds: ["guide-example"],
+        confidence: "high"
+      }],
+      evidence: [
+        evidence("guide-example", "source_notation_guide", item.claim, 20, "specific-example")
+      ]
+    };
+    assert.equal(validateSemanticAnnotation(annotation).valid, true, item.role);
+  }
+});
