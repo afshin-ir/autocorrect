@@ -388,7 +388,7 @@
       const demonstrativeMatch = /(^|[^\p{L}\p{M}\p{N}_])(این|آن)\u200c([\p{L}\p{M}]+)$/u.exec(text);
       if (demonstrativeMatch) {
         const joined = demonstrativeMatch[2] + "\u200c" + demonstrativeMatch[3];
-        if (fixedZwnjWords.has(joined) || ["این‌که", "آن‌که", "این‌چه", "آن‌چه"].includes(joined)) return null;
+        if (fixedZwnjWords.has(joined) || ["این‌که", "آن‌که", "آن‌چه", "این‌جا", "آن‌جا"].includes(joined)) return null;
         const start = demonstrativeMatch.index + demonstrativeMatch[1].length;
         return { start, end: text.length, replace: demonstrativeMatch[2] + " " + demonstrativeMatch[3] };
       }
