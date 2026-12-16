@@ -6,7 +6,7 @@ const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const { numberWritingRule, NUMBER_ENTRIES } = require("../core/rules/number-writing.js");
-const { analyzeExperimentalText, experimentalRules } = require("../core/experimental-engine.js");
+const { analyzeExperimentalText, analyzeExperimentalRule, experimentalRules } = require("../core/experimental-engine.js");
 
 function run(text, mode = "review") {
   return analyzeText(text, {
@@ -85,6 +85,23 @@ test("preserves punctuation, emoji, and UTF-16 offsets", () => {
   for (const item of byRule(result)) {
     assert.equal(input.slice(item.start, item.end), item.text);
   }
+});
+
+test("number-writing safe fixes are available in typing mode", () => {
+  const cases = [
+    ["بیست‌ویک", "بیست و یک"],
+    ["یک صد", "یک‌صد"],
+    ["دو پنجم", "دوپنجم"]
+  ];
+  for (const [input, expected] of cases) {
+    const result = analyzeExperimentalRule(input, numberWritingRule.id, { mode: "typing" });
+    assert.equal(result.fixes.length, 1, input);
+    assert.equal(result.fixes[0].replacement, expected, input);
+  }
+  const contextual = analyzeExperimentalRule("پنج تن", numberWritingRule.id, { mode: "typing" });
+  assert.equal(contextual.fixes.length, 0);
+  assert.equal(contextual.diagnostics.length, 1);
+  assert.equal(contextual.diagnostics[0].severity, "suggestion");
 });
 
 test("registers the number-writing rule in the experimental engine", () => {
