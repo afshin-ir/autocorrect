@@ -16,6 +16,7 @@ const findHalfSpaceMatch = new Function(
   "yayeSpokenHehWords",
   "yaSilentHehCorrections",
   "isWordCharacter",
+  "findEngineRuleCorrection",
   `${source.slice(start, end)}; return findHalfSpaceMatch;`
 )(
   {
