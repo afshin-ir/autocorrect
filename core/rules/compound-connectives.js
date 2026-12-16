@@ -147,15 +147,14 @@ function analyzeCompoundConnectives(inputText) {
     }
   }
 
-  const seen = new Set();
-  return diagnostics
-    .sort((a, b) => a.start - b.start || b.end - a.end)
-    .filter((item) => {
-      const key = item.start + ":" + item.end;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+  const accepted = [];
+  for (const item of diagnostics.sort((a, b) => a.start - b.start || b.end - a.end)) {
+    if (accepted.some((previous) =>
+      Math.max(previous.start, item.start) < Math.min(previous.end, item.end)
+    )) continue;
+    accepted.push(item);
+  }
+  return accepted;
 }
 
 const compoundConnectivesRule = Object.freeze({
