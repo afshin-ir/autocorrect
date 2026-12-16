@@ -35,7 +35,9 @@ jobs:
           python-version: "3.12"
 
       - name: ساخت bundle آزمایشی موتور جدید
-        run: node scripts/build-rule-engine-browser-test.js
+        run: |
+          node scripts/build-rule-engine-browser-test.js
+          node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
 
       - name: نصب Selenium
         run: python -m pip install selenium==4.55.0
@@ -46,7 +48,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           zip -qr dist/dasturkhat-test.xpi \
-            manifest.json background.js content.js dictionary.json \
+            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             book-variants.json preferred-words.json \
             options.js options.html options.css popup.js popup.html popup.css icons
 

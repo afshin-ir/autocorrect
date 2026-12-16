@@ -52,7 +52,10 @@
         "<all_urls>"
       ],
       "js": [
-        "content.js"
+        "content.js",
+        "rule-engine.bundle.js",
+        "review-ui.js",
+        "review-controller.js"
       ],
       "run_at": "document_idle",
       "all_frames": true
