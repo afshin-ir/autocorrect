@@ -97,15 +97,6 @@
           <small>اگر استثنایی را با نیم‌فاصله بنویسی، افزونه آن را به صورت پیوسته برمی‌گرداند.</small>
         </span>
       </label>
-      <label class="setting-row" for="preferred-words">
-        <input id="preferred-words" type="checkbox">
-        <span class="setting-copy">
-          <strong>نمایش پیشنهادهای فاصله‌گذاری و اعراب بر اساس فرهنگ املایی</strong>
-          <small>این گزینه به‌طور پیش‌فرض خاموش است. صورت‌های مرجّح فقط پیشنهاد می‌شوند و هیچ واژه‌ای خودکار تغییر نمی‌کند.</small>
-          <small>نمونهٔ پیشنهادها: «آب صاف کن» ← «آب‌صاف‌کُن»؛ «باغ‌بان» و «باغ بان» ← «باغبان»؛ «با شکوه» ← «باشکوه»</small>
-          <small>فاصله، نیم‌فاصله و اعراب معمول فقط هنگام تطبیق نادیده گرفته می‌شوند؛ صورت مرجّح عیناً حفظ می‌شود و مدخل‌های مبهم تغییر نمی‌کنند.</small>
-        </span>
-      </label>
       <label class="setting-row" for="half-space-fixed">
         <input id="half-space-fixed" type="checkbox" checked>
         <span class="setting-copy">
@@ -149,47 +140,6 @@
         </label>
       </div>
       <p id="review-preferences-status" class="review-preferences-status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="culture-manager card" aria-labelledby="culture-title">
-      <button id="culture-toggle" class="rules-toggle" type="button" aria-expanded="false" aria-controls="culture-content">
-        <span class="rules-title-group">
-          <span id="culture-title" class="rules-title" role="heading" aria-level="2">مدیریت مدخل‌های فرهنگ املایی</span>
-          <span id="culture-summary" class="rules-summary" aria-live="polite">۰ ویرایش · ۰ خاموش</span>
-        </span>
-        <span class="rules-open-action">
-          <span id="culture-action-label">جست‌وجو و مدیریت</span>
-          <svg class="rules-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="m6 9 6 6 6-6"></path>
-          </svg>
-        </span>
-      </button>
-      <div id="culture-content" class="rules-content culture-content" hidden>
-        <p class="rules-help">برای تغییر صورت مرجّح یا خاموش‌کردن پیشنهاد یک مدخل، آن را جست‌وجو کن. تغییرها فقط در همین دستگاه ذخیره می‌شوند؛ خاموش‌کردن فقط پیشنهاد بر پایهٔ همان مدخل را غیرفعال می‌کند.</p>
-        <div class="culture-custom-editor">
-          <label for="culture-custom-form">افزودن مدخل شخصی</label>
-          <div class="culture-custom-fields">
-            <input id="culture-custom-form" type="text" maxlength="128" autocomplete="off" placeholder="واژه یا ترکیب دلخواه">
-            <select id="culture-custom-type" aria-label="نوع مدخل شخصی">
-              <option value="preferred">صورت مرجّح</option>
-              <option value="accepted">صورت پذیرفته‌شده</option>
-            </select>
-            <button id="culture-custom-add" class="culture-action" type="button">افزودن</button>
-          </div>
-          <small>«صورت مرجّح» برای شکل‌های دیگر پیشنهاد می‌شود؛ «صورت پذیرفته‌شده» از پیشنهادهای همان صورت جلوگیری می‌کند.</small>
-        </div>
-        <p class="culture-custom-heading">مدخل‌های شخصی</p>
-        <div id="culture-custom-entries" class="culture-results culture-custom-entries"></div>
-        <p id="culture-custom-empty" class="empty" hidden>هنوز مدخل شخصی اضافه نکرده‌ای.</p>
-        <div class="culture-search-field">
-          <label for="culture-search">جست‌وجو در مدخل‌های فرهنگ</label>
-          <input id="culture-search" class="search" type="search" autocomplete="off" placeholder="مثلاً: باغبان یا با شکوه">
-        </div>
-        <p id="culture-results-summary" class="culture-results-summary">برای دیدن مدخل‌ها، بخشی از واژه را جست‌وجو کن.</p>
-        <div id="culture-results" class="culture-results"></div>
-        <p id="culture-empty" class="empty" hidden>مدخلی پیدا نشد.</p>
-        <p id="culture-status" class="culture-status" role="status" aria-live="polite"></p>
-      </div>
     </section>
 
     <section class="editor card" aria-label="افزودن یا ویرایش واژه">
