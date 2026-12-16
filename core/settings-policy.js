@@ -23,7 +23,11 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
     "fa.halfspace.prefix-ham",
     "fa.halfspace.prefix-ham-ambiguous"
   ]),
-  fixedCompoundsEnabled: Object.freeze(["fa.compounds.explicit-examples"])
+  fixedCompoundsEnabled: Object.freeze([
+    "fa.compounds.explicit-examples",
+    "fa.compounds.page66-explicit-forms",
+    "fa.compounds.pages67-68-explicit-forms"
+  ])
 });
 
 /*
