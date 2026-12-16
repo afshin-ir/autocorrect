@@ -34,7 +34,7 @@ test("follows lexicalized exceptions and connected forms on printed pages 34–3
   assert.equal(byRule(result).length, 8);
   assert.equal(
     applyFixes(input, result.fixes),
-    "اینگه، آنکه، هرآینه، هرچند، هرطور، هرچند، همین خانه، هیچ‌کس، این خانه"
+    "اینکه، آنکه، هرآینه، هرچند، هرطور، هرچند، همین خانه، هیچ‌کس، این خانه"
   );
 });
 
