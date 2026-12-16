@@ -12,7 +12,7 @@ const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
 const SEPARATOR = "[ \\u200c]*";
 
 function escapeRegExp(value) {
-  return value.replace(/[.*+?^{}()|[\\]\\\\]/g, "\\\\$&");
+  return value;
 }
 
 function makeEntry(tokens, separators, options = {}) {
@@ -68,12 +68,9 @@ const ENTRIES = Object.freeze([
     [["با", "آن", "که"], ["", ""]],
     [["با", "این", "که"], ["", ""]],
     [["بی", "آن", "که"], ["‌", ""]],
-    [["چنان", "که"], ["‌"]],
-    [["چون", "که"], ["‌"]],
     [["در", "حالی", "که"], ["", "‌"]],
     [["در", "صورتی", "که"], ["", "‌"]],
     [["زیرا", "که"], [""]],
-    [["همین", "که"], ["‌"]]
   ].map(([tokens, separators]) => makeEntry(tokens, separators, {
     group: "conjunction-with-ke", autoFix: true
   })),
