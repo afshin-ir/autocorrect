@@ -181,7 +181,7 @@ test("keeps proper-name constructions as suggestions, not automatic fixes", () =
 });
 
 test("keeps all listed prefixed-verb cases as suggestions, never automatic fixes", () => {
-  const input = "در گرفت، در نگرفت، در می گرفت، در نمی گرفت، فرا گرفتن، فرا گرفت، فرا گرفته، فرا می گیرد، ور آمد، ور می آید، ور نمی آید";
+  const input = "در گرفت، در نگرفت، در می گرفت، در نمی گرفت، فرا گرفتن، فرا گرفت، فرا گرفته، فرا نگیرد، فرا می گیرد، ور آمد، ور می آید، ور نمی آید";
   const result = run(input);
   assert.equal(byRule(result).length, 12);
   assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
