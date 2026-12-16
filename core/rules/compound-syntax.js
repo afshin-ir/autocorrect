@@ -78,7 +78,7 @@ const ACCEPTED_ZWNJ_EXCEPTIONS = Object.freeze([
 ]);
 
 function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function analyzeCompoundSyntax(inputText) {
