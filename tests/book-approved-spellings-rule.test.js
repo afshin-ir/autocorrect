@@ -92,7 +92,7 @@ test("attributes every suggestion to the book's general multi-spelling appendix"
   assert.equal(result.length, 1);
   assert.equal(result[0].source.title, "دستور خطّ فارسی (ویراست دوم)");
   assert.equal(result[0].source.locator, "ص ۷۵–۸۳، فهرست واژه‌های عامّ دو یا چنداملایی");
-  assert.ok(result[0].source.url.includes("Dastour-e-Khat"));
+  assert.equal(result[0].source.url, undefined);
 });
 
 test("registers the rule in the experimental engine", () => {
