@@ -1,9 +1,9 @@
 "use strict";
 
-const SOURCE_PAGE_66 = Object.freeze({
+const SOURCE_PAGE_68 = Object.freeze({
   title: "دستور خط فارسی (ویراست جدید)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۶۶، بندهای ۱۱ تا ۱۳: ترکیب با های غیرملفوظ، اسم خاص و صفت مرکب",
+  locator: "ص ۶۸، بندهای ۱۱ تا ۱۳: ترکیب با های غیرملفوظ، اسم خاص و صفت مرکب",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 
@@ -75,7 +75,7 @@ function makeReport(inputText, start, end, replacements, options = {}) {
     replacements,
     severity: autoFix ? "error" : "suggestion",
     autoFix,
-    source: SOURCE_PAGE_66
+    source: SOURCE_PAGE_68
   };
 }
 
@@ -125,7 +125,7 @@ const compoundFormsRule = Object.freeze({
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "suggestion",
-  source: SOURCE_PAGE_66,
+  source: SOURCE_PAGE_68,
   autoFixPolicy: "safe-only",
   modes: Object.freeze(["typing", "review"]),
   analyze: analyzeCompoundForms
