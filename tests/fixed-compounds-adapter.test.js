@@ -259,7 +259,7 @@ test("does not import unsupported or uncertain forms from secondary lists", () =
   assert.equal(byRule(run(input)).length, 0);
 });
 
-test("covers explicit present-stem and repeated-compound examples on pages 61–62", () => {
+test("covers explicit present-stem and repeated-compound examples on pages 61–66", () => {
   const examples = [
     ["اخم آلود", "اخم‌آلود"], ["خواب آلود", "خواب‌آلود"], ["خنده آور", "خنده‌آور"],
     ["ره آورد", "ره‌آورد"], ["گله آمیز", "گله‌آمیز"], ["مه آلود", "مه‌آلود"],
