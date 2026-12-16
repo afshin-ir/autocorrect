@@ -417,6 +417,41 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.assertIsNone(result["enabledMatches"][0]["autoFix"])
         self.assertEqual(result["enabledMatches"][0]["severity"], "suggestion")
 
+    def test_legacy_suffix_and_indefinite_ya_controls_are_independent_in_firefox(self):
+        result = self.driver.execute_script("""
+            const api = window.DasturkhatRuleEngine;
+            const input = "خسته ام؛ خانه ای";
+            const suffixOnly = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({
+                halfSpaceSuffixEnabled: true,
+                yayeNakerahEnabled: false
+              })
+            });
+            const yaOnly = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({
+                halfSpaceSuffixEnabled: false,
+                yayeNakerahEnabled: true
+              })
+            });
+            const bothOff = api.analyze(input, {
+              mode: "review",
+              settings: api.mapLegacyRuleSettings({
+                halfSpaceSuffixEnabled: false,
+                yayeNakerahEnabled: false
+              })
+            });
+            return {
+              suffixOnly: api.applyFixes(input, suffixOnly.fixes),
+              yaOnly: api.applyFixes(input, yaOnly.fixes),
+              bothOffCount: bothOff.diagnostics.length
+            };
+        """)
+        self.assertEqual(result["suffixOnly"], "خسته‌ام؛ خانه ای")
+        self.assertEqual(result["yaOnly"], "خسته ام؛ خانه‌ای")
+        self.assertEqual(result["bothOffCount"], 0)
+
     def test_book_approved_spelling_is_highlighted_as_review_suggestion(self):
         editor = self.driver.find_element(By.ID, "editable")
         editor.click()
