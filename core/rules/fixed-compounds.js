@@ -103,6 +103,29 @@ const CORRECTIONS = Object.freeze([
     ["نیم بند", "نیم‌بند"], ["نیمبند", "نیم‌بند"]
   ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P37_38 })),
 
+  // Printed page 38: prefixoids ending in kasra are written attached.
+  ...[
+    ["سوء استفاده", "سوءاستفاده"], ["ضد زنگ", "ضدزنگ"], ["غیر اصولی", "غیراصولی"]
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P37_38 })),
+
+  // Printed page 38: silent-heh prefixoids take a half-space.
+  ...[
+    ["پاره وقت", "پاره‌وقت"], ["نصفه کاره", "نصفه‌کاره"], ["نیمه تعطیل", "نیمه‌تعطیل"]
+  ].map(([trigger, replacement]) => ({ trigger, replacement, source: SOURCE_P37_38 })),
+
+  // Printed page 38: listed lexicalized پیش-/پس- compounds.
+  // Keep these as review suggestions because a spaced sequence may be syntactically intended.
+  ...[
+    ["پیش اب", "پیشاب"], ["پیش آهنگ", "پیشاهنگ"], ["پیش تاز", "پیشتاز"],
+    ["پیش خدمت", "پیشخدمت"], ["پیش داد", "پیشداد"], ["پیش دار", "پیشدار"],
+    ["پیش داشت", "پیشداشت"], ["پیش کار", "پیشکار"], ["پیش کوه", "پیشکوه"],
+    ["پیش گاه", "پیشگاه"], ["پیش گفتار", "پیشگفتار"], ["پیش گو", "پیشگو"],
+    ["پیش گیری", "پیشگیری"], ["پیش نهاد", "پیشنهاد"], ["پیش وا", "پیشوا"],
+    ["پیش وند", "پیشوند"], ["پس آب", "پساب"], ["پس وند", "پسوند"]
+  ].map(([trigger, replacement]) => ({
+    trigger, replacement, source: SOURCE_P37_38, severity: "suggestion", autoFix: false
+  })),
+
   // Printed page 39: combinations with «به».
   ...[
     ["به خصوص", "به‌خصوص"], ["به سختی", "به‌سختی"], ["به محض", "به‌محض"],
