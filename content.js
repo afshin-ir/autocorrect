@@ -401,18 +401,6 @@
     return null;
   }
 
-  function normalizeRuleKey(value) {
-    return value.normalize("NFC")
-      .replace(/[\u064b-\u0652]/gu, "")
-      .replace(/[\s\u200c]+/gu, "");
-  }
-
-  function isKnownJoinedBiVariant(text) {
-    const key = normalizePreferredKey(text);
-    return biPrefixWords.some((word) => key === normalizePreferredKey("بی" + word)) ||
-      ["بیچون و چرا", "بیچونوچرا", "بیچون‌وچرا"].some((form) => key === normalizePreferredKey(form));
-  }
-
   function findCorrection(text) {
     const exactMatch = findMatch(text);
     if (exactMatch) {
