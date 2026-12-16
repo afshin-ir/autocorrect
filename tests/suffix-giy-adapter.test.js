@@ -50,6 +50,6 @@ test("uses UTF-16 offsets after supplementary characters", () => {
 
 test("uses the official Academy source and safe-only policy", () => {
   const result = run("ویژه گی");
-  assert.equal(result.diagnostics[0].source.locator, "ص ۴۶، یادداشت پایانی بخش «یای نکره و مصدری و نسبت»");
+  assert.equal(result.diagnostics[0].source.locator, "ص ۴۷، یادداشت پایانی بخش «یای نکره و مصدری و نسبت»");
   assert.equal(result.diagnostics[0].autoFix.policy, "safe-only");
 });
