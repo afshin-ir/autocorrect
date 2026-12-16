@@ -19,6 +19,9 @@ const { suffixComparativeRules } = require("../core/rules/suffix-comparative.js"
 const { verbalSuffixRule } = require("../core/rules/verbal-suffix.js");
 const { miHalfSpaceRule } = require("../core/rules/halfspace-mi.js");
 const { comparativeLexicon } = require("../core/data/comparative-lexicon.js");
+const { finalHeLexicon } = require("../core/data/final-he-lexicon.js");
+const { indefiniteYaLexicon } = require("../core/data/indefinite-ya-lexicon.js");
+const { pluralHaLexicon } = require("../core/data/plural-ha-lexicon.js");
 const { prefixBiLexicon } = require("../core/data/prefix-bi-lexicon.js");
 const { hamLexicon } = require("../core/data/prefix-ham-lexicon.js");
 
@@ -74,4 +77,20 @@ test("comparative lexicon cites the second-edition exception list", () => {
   assert.equal(source.title, BOOK_TITLE);
   assert.equal(source.version, "۱۴۰۴");
   assert.equal(source.url, null);
+});
+
+
+test("remaining page-specific lexicons cite the verified second-edition source", () => {
+  const lexicons = [
+    [finalHeLexicon, "academy-orthography-1404"],
+    [indefiniteYaLexicon, "academy-orthography-1404"],
+    [pluralHaLexicon, "academy-orthography-1404"]
+  ];
+  for (const [lexicon, expectedId] of lexicons) {
+    const source = lexicon.sources().find((item) => item.id === expectedId);
+    assert.ok(source);
+    assert.equal(source.title, BOOK_TITLE);
+    assert.equal(source.version, "۱۴۰۴");
+    assert.equal(source.url, null);
+  }
 });
