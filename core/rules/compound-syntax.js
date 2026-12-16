@@ -55,12 +55,12 @@ const SUGGESTIONS = Object.freeze([
 
   // Printed page 68, note 2: lexicalized nouns derived from compound verbs.
   ...[
-    ["برون داد", ["برونداد"]],
-    ["پس ماند", ["پسماند"]],
+    ["برون داد", ["برون‌داد", "برونداد"]],
+    ["پس ماند", ["پس‌ماند", "پسماند"]],
     ["پیش رفت", ["پیشرفت"]],
     ["چشم داشت", ["چشمداشت"]],
     ["عمل کرد", ["عملکرد"]],
-    ["گرامی داشت", ["گرامیداشت"]]
+    ["گرامی داشت", ["گرامی‌داشت", "گرامیداشت"]]
   ].map(([trigger, replacements]) => ({ trigger, replacements, group: "lexicalized-noun" }))
 ].map((entry) => Object.freeze({
   trigger: entry.trigger,
