@@ -39,6 +39,12 @@ const RELATION_TYPES = new Set([
   "unresolved"
 ]);
 
+const NOTATION_BASED_RELATIONS = new Set([
+  "equal_preference_spelling_variants",
+  "first_spelling_form_preferred",
+  "rule_based_vs_more_frequent"
+]);
+
 const EVIDENCE_KINDS = new Set([
   "explicit_entry",
   "source_notation_guide",
@@ -73,18 +79,12 @@ function validateSemanticAnnotation(annotation) {
     return { valid: false, errors: [{ path: "$", message: "annotation must be an object" }] };
   }
 
-  if (!Array.isArray(annotation.segments)) {
-    add("segments", "must be an array");
-  }
-  if (!Array.isArray(annotation.relations)) {
-    add("relations", "must be an array");
-  }
+  if (!Array.isArray(annotation.segments)) add("segments", "must be an array");
+  if (!Array.isArray(annotation.relations)) add("relations", "must be an array");
   if (!Array.isArray(annotation.parentheticalAnnotations)) {
     add("parentheticalAnnotations", "must be an array");
   }
-  if (!Array.isArray(annotation.evidence)) {
-    add("evidence", "must be an array");
-  }
+  if (!Array.isArray(annotation.evidence)) add("evidence", "must be an array");
 
   const segments = Array.isArray(annotation.segments) ? annotation.segments : [];
   const relations = Array.isArray(annotation.relations) ? annotation.relations : [];
@@ -120,6 +120,11 @@ function validateSemanticAnnotation(annotation) {
     return refs;
   };
 
+  const evidenceFor = (refs, predicate) => refs.some((id) => {
+    const item = evidenceById.get(id);
+    return item && item.strength === "direct" && predicate(item);
+  });
+
   const segmentIndexes = new Set();
   segments.forEach((segment, index) => {
     const path = `segments[${index}]`;
@@ -137,16 +142,17 @@ function validateSemanticAnnotation(annotation) {
     if (typeof segment.text !== "string") add(`${path}.text`, "must be a string");
     if (!SEGMENT_ROLES.has(segment.role)) add(`${path}.role`, "is not a supported segment role");
     if (!FORM_STATUSES.has(segment.formStatus)) add(`${path}.formStatus`, "is not a supported form status");
-    const refs = validEvidenceRefs(segment.evidenceIds || [], `${path}.evidenceIds`, segment.formStatus === "standard");
-    if (segment.formStatus === "standard" && refs.length) {
-      const hasDirectNormativeEvidence = refs.some((id) => {
-        const item = evidenceById.get(id);
-        return item && item.strength === "direct" &&
-          (item.kind === "explicit_entry" || item.kind === "orthography_rule");
-      });
-      if (!hasDirectNormativeEvidence) {
-        add(`${path}.evidenceIds`, "standard requires direct evidence from an explicit entry or orthography rule");
-      }
+
+    const refs = validEvidenceRefs(
+      segment.evidenceIds || [],
+      `${path}.evidenceIds`,
+      segment.formStatus === "standard"
+    );
+    if (segment.formStatus === "standard" && refs.length &&
+      !evidenceFor(refs, (item) =>
+        item.kind === "explicit_entry" || item.kind === "orthography_rule"
+      )) {
+      add(`${path}.evidenceIds`, "standard requires direct evidence from an explicit entry or orthography rule");
     }
   });
 
@@ -169,12 +175,26 @@ function validateSemanticAnnotation(annotation) {
     }
     if (!RELATION_TYPES.has(relation.type)) add(`${path}.type`, "is not a supported relation type");
     checkSegmentRefs(relation.segmentIndices, `${path}.segmentIndices`, relation.type !== "unresolved");
-    const refs = validEvidenceRefs(relation.evidenceIds || [], `${path}.evidenceIds`, relation.type !== "unresolved");
+    const refs = validEvidenceRefs(
+      relation.evidenceIds || [],
+      `${path}.evidenceIds`,
+      relation.type !== "unresolved"
+    );
     if (relation.confidence && !CONFIDENCE_LEVELS.has(relation.confidence)) {
       add(`${path}.confidence`, "is not a supported confidence level");
     }
-    if (relation.type !== "unresolved" && refs.length === 0) {
-      add(`${path}.evidenceIds`, "a resolved relation requires evidence");
+
+    if (relation.type !== "unresolved" && refs.length) {
+      const hasDirectEntryInterpretation = evidenceFor(refs, (item) =>
+        item.kind === "explicit_entry" || item.kind === "editorial_review"
+      );
+      if (!hasDirectEntryInterpretation) {
+        add(`${path}.evidenceIds`, "a resolved relation requires direct entry-level or editorial evidence establishing that the segments have this relation");
+      }
+      if (NOTATION_BASED_RELATIONS.has(relation.type) &&
+        !evidenceFor(refs, (item) => item.kind === "source_notation_guide")) {
+        add(`${path}.evidenceIds`, "this relation also requires direct evidence for the source's notation convention");
+      }
     }
   });
 
@@ -189,9 +209,16 @@ function validateSemanticAnnotation(annotation) {
     if (typeof item.rawText !== "string") add(`${path}.rawText`, "must preserve the raw parenthetical text");
     if (!PARENTHETICAL_ROLES.has(item.role)) add(`${path}.role`, "is not a supported parenthetical role");
     checkSegmentRefs(item.targetSegmentIndices || [], `${path}.targetSegmentIndices`);
-    const refs = validEvidenceRefs(item.evidenceIds || [], `${path}.evidenceIds`, item.role !== "unknown");
-    if (item.role !== "unknown" && refs.length === 0) {
-      add(`${path}.evidenceIds`, "a classified parenthetical role requires evidence");
+    const refs = validEvidenceRefs(
+      item.evidenceIds || [],
+      `${path}.evidenceIds`,
+      item.role !== "unknown"
+    );
+    if (item.role !== "unknown" && refs.length &&
+      !evidenceFor(refs, (evidenceItem) =>
+        evidenceItem.kind === "explicit_entry" || evidenceItem.kind === "editorial_review"
+      )) {
+      add(`${path}.evidenceIds`, "a classified parenthetical role requires direct entry-level or editorial evidence identifying this group's function");
     }
     if (item.confidence && !CONFIDENCE_LEVELS.has(item.confidence)) {
       add(`${path}.confidence`, "is not a supported confidence level");
