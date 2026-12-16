@@ -263,7 +263,7 @@ test("covers explicit present-stem and repeated-compound examples on pages 61–
   const examples = [
     ["اخم آلود", "اخم‌آلود"], ["خواب آلود", "خواب‌آلود"], ["خنده آور", "خنده‌آور"],
     ["ره آورد", "ره‌آورد"], ["گله آمیز", "گله‌آمیز"], ["مه آلود", "مه‌آلود"],
-    ["پاگون دار", "پاگون‌دار"], ["خوش پژ", "خوش‌پژ"], ["شیک پوش", "شیک‌پوش"],
+    ["پاگون دار", "پاگون‌دار"], ["خوش پز", "خوش‌پُز"], ["شیک پوش", "شیک‌پوش"],
     ["اندوه بار", "اندوه‌بار"], ["ریاضی دان", "ریاضی‌دان"], ["زبان شناس", "زبان‌شناس"],
     ["گیاه شناس", "گیاه‌شناس"], ["مشقت بار", "مشقت‌بار"], ["موسیقی دان", "موسیقی‌دان"],
     ["پایین پایین‌ها", "پایین‌پایین‌ها"], ["خط خطی", "خط‌خطی"], ["کم کم", "کم‌کم"],
@@ -279,8 +279,59 @@ test("covers explicit present-stem and repeated-compound examples on pages 61–
   }
 });
 
+test("offers review-only suggestions for the page-64–65 linker and repetition examples", () => {
+  const examples = [
+    ["پول مول", "پول‌مول"], ["پول و پله", "پول‌وپله"],
+    ["دم و دستگاه", "دم‌ودستگاه"], ["دنگ و فنگ", "دنگ‌وفنگ"],
+    ["شلوغ پلوغ", "شلوغ‌پلوغ"], ["کم کمک", "کم‌کمک"],
+    ["بیخ تاب بیخ", "بیخ‌تابیخ"], ["تنگا تنگ", "تنگاتنگ"],
+    ["دم ادم", "دمادم"], ["رنگا رنگ", "رنگارنگ"], ["لبا لب", "لبالب"],
+    ["مالا مال", "مالامال"], ["آب و هوا", "آب‌وهوا"], ["بر و رو", "بَرورو"],
+    ["پر و بال", "پروبال"], ["پر و پیمان", "پُروپیمان"],
+    ["حدود و ثغور", "حدودوثغور"], ["حیص و بیص", "حیص‌وبیص"],
+    ["دور و بر", "دوروبر"], ["رتق و فتق", "رتق‌وفتق"], ["رفت و آمد", "رفت‌وآمد"],
+    ["رفع و رجوع", "رفع‌ورجوع"], ["غث و سمین", "غثّ‌وسمین"],
+    ["کم و کاست", "کم‌وکاست"], ["مور و ملخ", "موروملخ"],
+    ["هست و نیست", "هست‌ونیست"], ["پشتک وارو", "پشتک‌وارو"],
+    ["سبک سنگین", "سبک‌سنگین"], ["سنگین رنگین", "سنگین‌رنگین"],
+    ["عجیب غریب", "عجیب‌غریب"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+});
+
+test("offers review-only suggestions for the page-65 prefixed verb examples", () => {
+  const examples = [
+    ["به در بردن", "به‌دربردن"], ["به در برد", "به‌دربُرد"],
+    ["به در نبرد", "به‌درنبُرد"], ["به در می برد", "به‌درمی‌برد"],
+    ["به در نمی برد", "به‌درنمی‌برد"],
+    ["در گرفتن", "درگرفتن"], ["در گرفت", "درگرفت"], ["در نگرفت", "درنگرفت"],
+    ["در می گرفت", "درمی‌گرفت"], ["در نمی گرفت", "درنمی‌گرفت"],
+    ["فرا گرفتن", "فراگرفتن"], ["فرا گرفت", "فراگرفت"],
+    ["فرا نگرفت", "فرانگرفت"], ["فرا بگیرد", "فرابگیرد"],
+    ["فرا نگیرد", "فرانگیرد"], ["فرا می گیرد", "فرامی‌گیرد"],
+    ["فرا نمی گیرد", "فرانمی‌گیرد"],
+    ["ور آمدن", "ورآمدن"], ["ور آمد", "ورآمد"], ["ور نیامد", "ورنیامد"],
+    ["ور می آید", "ورمی‌آید"], ["ور نمی آید", "ورنمی‌آید"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+});
+
 test("preserves full-space repetitions and rejects unsupported lookalikes", () => {
-  const input = "خیس خیس، داغ داغ، آب و هوا، کم کمک، بین تاریخ، رأی آور، مشتق بار";
+  const input = "خیس خیس، داغ داغ، بین تاریخ، رأی آور، مشتق بار";
   assert.equal(byRule(run(input)).length, 0);
 });
 
