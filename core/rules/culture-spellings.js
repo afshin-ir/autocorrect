@@ -19,12 +19,15 @@ const BASE_WORDS = Object.freeze(cultureData.words.filter((word) =>
 const MAX_WORD_LENGTH = BASE_WORDS.reduce((max, word) => Math.max(max, word.length), 0);
 const BOUNDARY_BEFORE = /[\\p{L}\\p{M}\\p{N}_\\u200c]/u;
 const ALLOWED = /[\\p{L}\\p{M}\\p{N}_\\u200c ]/u;
-const LETTER_OR_MARK_OR_NUMBER = /[\\p{L}\\p{M}\\p{N}_\\u200c]/u;
+const WORD_TOKEN = /[\\p{L}\\p{M}\\p{N}_\\u200c]+/gu;
+const indexCache = new WeakMap();
+const EMPTY_SETTINGS = Object.freeze({});
 
 function buildCultureIndex(context = {}) {
   const settings = context.cultureSpellings && typeof context.cultureSpellings === "object"
     ? context.cultureSpellings
-    : {};
+    : EMPTY_SETTINGS;
+  if (indexCache.has(settings)) return indexCache.get(settings);
   const overrides = settings.overrides && typeof settings.overrides === "object"
     ? settings.overrides
     : {};
@@ -45,6 +48,7 @@ function buildCultureIndex(context = {}) {
   for (const [key, values] of replacements) {
     if (values.size === 1) index.set(key, values.values().next().value);
   }
+  indexCache.set(settings, index);
   return index;
 }
 
@@ -52,57 +56,42 @@ function analyzeCultureSpellings(inputText, context = {}) {
   if (typeof inputText !== "string" || !inputText) return [];
   const index = buildCultureIndex(context);
   if (!index.size) return [];
+  const tokens = [...inputText.matchAll(WORD_TOKEN)].map((match) => ({
+    start: match.index,
+    end: match.index + match[0].length,
+    text: match[0]
+  }));
   const diagnostics = [];
-  const maxSpan = Math.max(2, MAX_WORD_LENGTH * 2 + 2);
+  const maxTokens = Math.max(1, MAX_WORD_LENGTH);
 
-  for (let start = 0; start < inputText.length; start++) {
-    if (start > 0 && BOUNDARY_BEFORE.test(inputText[start - 1])) continue;
-    if (!ALLOWED.test(inputText[start])) continue;
-
-    const limit = Math.min(inputText.length, start + maxSpan);
+  for (let i = 0; i < tokens.length; i++) {
     let best = null;
-    for (let end = start + 1; end <= limit; end++) {
-      const current = inputText[end - 1];
-      if (!ALLOWED.test(current)) break;
-      if (end < inputText.length && LETTER_OR_MARK_OR_NUMBER.test(inputText[end])) continue;
-
-      const typed = inputText.slice(start, end);
-      const key = normalizeCultureKey(typed);
-      const replacement = index.get(key);
-      if (replacement && typed !== replacement) best = { end, typed, replacement };
+    let combined = tokens[i].text;
+    for (let j = i; j < tokens.length && j < i + maxTokens; j++) {
+      if (j > i) {
+        const separator = inputText.slice(tokens[j - 1].end, tokens[j].start);
+        if (!/^[\\s\\u200c]*$/u.test(separator)) break;
+        combined += separator + tokens[j].text;
+      }
+      const replacement = index.get(normalizeCultureKey(combined));
+      if (replacement && combined !== replacement) {
+        best = { end: tokens[j].end, text: combined, replacement, lastToken: j };
+      }
+      if (combined.length > MAX_WORD_LENGTH * 2 + 2) break;
     }
-
     if (!best) continue;
     diagnostics.push({
-      start,
+      start: tokens[i].start,
       end: best.end,
-      text: best.typed,
+      text: best.text,
       message: "صورت «" + best.replacement + "» در فرهنگ املایی ثبت شده است؛ این پیشنهاد خودکار اعمال نمی‌شود.",
       replacements: [best.replacement],
       severity: "suggestion",
       autoFix: null,
       source: SOURCE
     });
-    start = best.end - 1;
+    i = best.lastToken;
   }
   return diagnostics;
 }
 
-const cultureSpellingsRule = Object.freeze({
-  id: "fa.spellings.culture-dictionary",
-  category: "orthography",
-  defaultEnabled: false,
-  defaultSeverity: "suggestion",
-  source: SOURCE,
-  autoFixPolicy: "never",
-  modes: Object.freeze(["review"]),
-  analyze: analyzeCultureSpellings
-});
-
-module.exports = {
-  cultureSpellingsRule,
-  analyzeCultureSpellings,
-  buildCultureIndex,
-  normalizeCultureKey,
-  BASE_WORDS
-};
