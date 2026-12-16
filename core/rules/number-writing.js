@@ -24,7 +24,7 @@ const ENTRIES = Object.freeze([
   { parts: ["یک", "خوابه"], separators: ["‌"], kind: "compound", autoFix: false },
   // Printed page 65: mathematical numbers without waw.
   { parts: ["یک", "صد"], separators: ["‌"], accepted: ["یکصد"], kind: "cardinal", autoFix: true },
-  { parts: ["چهارصد"], separators: [""], kind: "cardinal", autoFix: true },
+  { parts: ["چهار", "صد"], separators: [""], kind: "cardinal", autoFix: true },
   { parts: ["شش", "صد"], separators: ["‌"], accepted: ["ششصد"], kind: "cardinal", autoFix: true },
   { parts: ["هفت", "صد"], separators: ["‌"], accepted: ["هفتصد"], kind: "cardinal", autoFix: true },
   { parts: ["هشت", "صد"], separators: ["‌"], accepted: ["هشتصد"], kind: "cardinal", autoFix: true },
