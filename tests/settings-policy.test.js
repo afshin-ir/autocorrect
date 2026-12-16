@@ -16,13 +16,15 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     halfSpaceHaEnabled: true,
     halfSpaceBiEnabled: false,
     halfSpaceComparativeEnabled: true,
-    halfSpaceHamEnabled: false
+    halfSpaceHamEnabled: false,
+    fixedCompoundsEnabled: true
   });
   assert.equal(mapped["fa.halfspace.mi"], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHaEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceBiEnabled) assert.equal(mapped[id], false);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceComparativeEnabled) assert.equal(mapped[id], true);
   for (const id of LEGACY_RULE_SETTINGS.halfSpaceHamEnabled) assert.equal(mapped[id], false);
+  assert.equal(mapped["fa.compounds.explicit-examples"], true);
 });
 
 test("ignores the retired preferredWordsEnabled setting", () => {
@@ -51,14 +53,12 @@ test("mapped legacy switches actually enable and disable their review rules", ()
 test("does not map broad legacy controls that still need rule separation", () => {
   const mapped = mapLegacyRuleSettings({
     halfSpaceSuffixEnabled: false,
-    yayeNakerahEnabled: false,
-    fixedCompoundsEnabled: false
+    yayeNakerahEnabled: false
   });
   assert.deepEqual(mapped, {});
   assert.deepEqual(UNMAPPED_LEGACY_SETTINGS, [
     "halfSpaceSuffixEnabled",
-    "yayeNakerahEnabled",
-    "fixedCompoundsEnabled"
+    "yayeNakerahEnabled"
   ]);
 });
 
