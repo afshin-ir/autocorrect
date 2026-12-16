@@ -120,7 +120,7 @@ function analyzeCompoundForms(inputText) {
 }
 
 const compoundFormsRule = Object.freeze({
-  id: "fa.compounds.page66-explicit-forms",
+  id: "fa.compounds.page68-explicit-forms",
   category: "orthography",
   defaultEnabled: true,
   defaultSeverity: "suggestion",
