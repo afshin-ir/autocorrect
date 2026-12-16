@@ -180,6 +180,17 @@ test("supports typing and review modes without mutating input", () => {
   assert.equal(input, "این طور");
 });
 
+test("prevents the general می rule from partially fixing a listed prefixed verb", () => {
+  const input = "فرا می گیرد";
+  const result = analyzeExperimentalText(input, { mode: "review" });
+  assert.equal(applyFixes(input, result.fixes), input);
+  const item = result.diagnostics.find((diagnostic) => diagnostic.ruleId === fixedCompoundsRule.id);
+  assert.ok(item);
+  assert.equal(item.severity, "suggestion");
+  assert.equal(item.autoFix, null);
+  assert.deepEqual(item.replacements, ["فرامی‌گیرد"]);
+});
+
 test("registers the rule in the experimental engine for review and typing", () => {
   assert.ok(experimentalRules.some((rule) => rule.id === fixedCompoundsRule.id));
   for (const mode of ["review", "typing"]) {
