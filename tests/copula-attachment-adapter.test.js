@@ -44,8 +44,6 @@ function run(inputText, options = {}) {
     context: {
       lexicon: options.lexicon || lexicon,
       isVerbForm: options.isVerbForm,
-      isSpokenAt: options.isSpokenAt,
-      isSpokenWord: options.isSpokenWord
     }
   });
 }
@@ -162,15 +160,12 @@ test("does not join suffixes to function words, verb forms or unknown stems", ()
   assert.equal(run(input).diagnostics.length, 0);
 });
 
-test("supports opt-in spoken-register suffix handling as suggestions only", () => {
-  const input = "کتاب شون";
-  const result = run(input, {
+test("does not apply spoken-register suffixes outside the rulebook", () => {
+  const result = run("کتاب شون", {
     isSpokenAt: () => true,
-    isSpokenWord: (word) => word === "کتاب"
+    isSpokenWord: () => true
   });
-  assert.equal(result.diagnostics.length, 1);
-  assert.equal(result.diagnostics[0].severity, "suggestion");
-  assert.equal(result.diagnostics[0].autoFix, null);
+  assert.equal(result.diagnostics.length, 0);
   assert.equal(result.fixes.length, 0);
 });
 
