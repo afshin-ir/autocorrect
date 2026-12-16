@@ -143,12 +143,13 @@ test("keeps proper-name constructions as suggestions, not automatic fixes", () =
   assert.equal(byRule(run("محمد بن علی")).length, 0);
 });
 
-test("keeps syntactically dependent compound-verb cases as suggestions", () => {
-  const input = "در گرفت و فرا می گیرد";
+test("keeps all listed prefixed-verb cases as suggestions, never automatic fixes", () => {
+  const input = "در گرفت، در نگرفت، در می گرفت، در نمی گرفت، فرا گرفتن، فرا گرفت، فرا گرفته، فرا می گیرد، ور آمد، ور می آید، ور نمی آید";
   const result = run(input);
-  assert.equal(byRule(result).length, 2);
+  assert.equal(byRule(result).length, 11);
   assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
   assert.equal(result.fixes.length, 0);
+  assert.equal(applyFixes(input, result.fixes), input);
 });
 
 test("does not report canonical examples", () => {
