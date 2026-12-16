@@ -222,6 +222,15 @@ test("reports the Academy source and keeps automatic fixes within safe-only poli
   assert.equal(result.diagnostics[0].autoFix.policy, "safe-only");
 });
 
+test("uses the corrected printed-page locators for all three Academy tables", () => {
+  const copula = run("خسته ام").diagnostics[0];
+  const possessive = run("کتاب اش").diagnostics[0];
+  const indefinite = run("خانه ای").diagnostics[0];
+  assert.match(copula.source.locator, /ص ۴۳–۴۴/u);
+  assert.match(possessive.source.locator, /ص ۴۵–۴۶/u);
+  assert.match(indefinite.source.locator, /ص ۴۷/u);
+});
+
 test("respects rule settings and does not mutate the source text", () => {
   const input = "خانه ای";
   assert.equal(run(input, { enabled: false }).diagnostics.length, 0);
