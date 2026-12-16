@@ -330,15 +330,25 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 16)
+        self.assertEqual(len(result["ruleIds"]), 17)
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page66-explicit-forms", result["ruleIds"])
+        self.assertIn("fa.compounds.pages67-68-explicit-forms", result["ruleIds"])
         number_result = self._experimental_engine_result("بیست‌وسوم")
         self.assertEqual(number_result["fixed"], "بیست و سوم")
         self.assertTrue(any(
             item["ruleId"] == "fa.numbers.explicit-examples"
             for item in number_result["diagnostics"]
         ))
+        syntax_result = self._experimental_engine_result("آب لیمو")
+        syntax_diagnostics = [
+            item for item in syntax_result["diagnostics"]
+            if item["ruleId"] == "fa.compounds.pages67-68-explicit-forms"
+        ]
+        self.assertEqual(len(syntax_diagnostics), 1)
+        self.assertEqual(syntax_diagnostics[0]["severity"], "suggestion")
+        self.assertIsNone(syntax_diagnostics[0]["autoFix"])
+        self.assertEqual(syntax_result["fixed"], "آب لیمو")
         self.assertGreater(result["lexicon"]["entryCount"], 300)
         source_ids = result["lexicon"]["sourceIds"]
         self.assertEqual(len(source_ids), len(set(source_ids)))
