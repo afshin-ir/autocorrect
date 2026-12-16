@@ -3,7 +3,7 @@
 const GUIDE_SOURCE = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۰، قاعدهٔ پسوندهای «تر» و «ترین»"
+  locator: "ص ۴۱، قاعدهٔ پسوندهای «تر» و «ترین»"
 });
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
