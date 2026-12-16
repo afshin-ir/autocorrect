@@ -14,7 +14,7 @@ test("composes all rule seed lexicons with consistent unique source metadata", (
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.includes("academy-orthography-1401"));
   assert.equal(ids.includes("academy-orthographic-dictionary"), false);
-  assert.ok(ids.includes("legacy-project-rule"));
+  assert.equal(ids.includes("legacy-project-rule"), false);
   assert.ok(ids.includes("tihu-persian-pronunciation-dictionary"));
   assert.ok(experimentalLexicon.hasFeature("خانه", "pluralHaRequired", true));
   assert.ok(experimentalLexicon.hasFeature("توجه", "biPrefix", true));
