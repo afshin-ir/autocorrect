@@ -7,8 +7,8 @@ const SOURCE_PAGE_68 = Object.freeze({
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 
-const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
-const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
+const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
+const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 
 const REQUIRED_ZWNJ = Object.freeze([
   ["بهانه گیر", "بهانه‌گیر"],
