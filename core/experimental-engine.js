@@ -23,6 +23,7 @@ const { compoundFormsRule } = require("./rules/compound-forms.js");
 const { compoundSyntaxRule } = require("./rules/compound-syntax.js");
 const { compoundConnectivesRule } = require("./rules/compound-connectives.js");
 const { bookApprovedSpellingsRule } = require("./rules/book-approved-spellings.js");
+const { cultureSpellingsRule } = require("./rules/culture-spellings.js");
 const { doubleWawRule } = require("./rules/double-waw.js");
 
 const experimentalRules = Object.freeze([
@@ -40,6 +41,7 @@ const experimentalRules = Object.freeze([
   compoundSyntaxRule,
   compoundConnectivesRule,
   bookApprovedSpellingsRule,
+  cultureSpellingsRule,
   doubleWawRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
