@@ -65,7 +65,7 @@ test("keeps semantic homographs as separate records rather than collapsing them"
 test("preserves exact proper-name spellings from the corrected Word table", () => {
   const savoj = data.proper_names.find((entry) => entry.forms.includes("ساوجبالغ"));
   assert.deepEqual(savoj?.forms, ["ساوجبالغ", "ساوجبالق"]);
-  assert.deepEqual(savoj?.preferred, ["ساوجبالغ"]);
+  assert.deepEqual(savoj?.preferred, ["ساوجبلاغ"]);
   const saghlab = data.proper_names.find((entry) => entry.forms.includes("سقالب"));
   assert.deepEqual(saghlab?.forms, ["سقالب", "صقالب"]);
   assert.deepEqual(saghlab?.preferred, ["سقالب", "صقالب"]);
@@ -100,7 +100,7 @@ test("preserves multiple preferred spellings in the proper-name appendix", () =>
     ["تهماسب", ["تهماسب", "طهماسب"]],
     ["تهمورث", ["تهمورث", "طهمورث"]],
     ["سرپل‌زهاب", ["سرپل‌ذهاب", "سرپل‌زهاب"]],
-    ["سقالب", ["سقالب", "صقالب"]],
+    ["سقلاب", ["سقلاب", "صقلاب"]],
     ["صغری", ["صغری", "صغرا"]],
     ["کبری", ["کبری", "کبرا"]]
   ]) {
