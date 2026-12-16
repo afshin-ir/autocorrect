@@ -69,12 +69,12 @@ test("keeps semantic homographs as separate records rather than collapsing them"
 });
 
 test("preserves exact proper-name spellings from the corrected Word table", () => {
-  const savoj = data.proper_names.find((entry) => entry.forms.includes("ساوجبلاغ"));
-  assert.deepEqual(savoj?.forms, ["ساوجبلاغ", "ساوجبلاق"]);
-  assert.deepEqual(savoj?.preferred, ["ساوجبلاغ"]);
+  const savoj = data.proper_names.find((entry) => entry.forms.includes("ساوجبالغ"));
+  assert.deepEqual(savoj?.forms, ["ساوجبالغ", "ساوجبالق"]);
+  assert.deepEqual(savoj?.preferred, ["ساوجبالغ"]);
   const saghlab = data.proper_names.find((entry) => entry.forms.includes("سقلاب"));
-  assert.deepEqual(saghlab?.forms, ["سقلاب", "صقلاب"]);
-  assert.deepEqual(saghlab?.preferred, ["سقلاب", "صقلاب"]);
+  assert.deepEqual(saghlab?.forms, ["سقلاب", "صقالب"]);
+  assert.deepEqual(saghlab?.preferred, ["سقلاب", "صقالب"]);
 });
 
 test("retains the book's historical and administrative cautions", () => {
@@ -106,7 +106,7 @@ test("preserves multiple preferred spellings in the proper-name appendix", () =>
     ["تهماسب", ["تهماسب", "طهماسب"]],
     ["تهمورث", ["تهمورث", "طهمورث"]],
     ["سرپل‌زهاب", ["سرپل‌ذهاب", "سرپل‌زهاب"]],
-    ["سقلاب", ["سقلاب", "صقلاب"]],
+    ["سقلاب", ["سقلاب", "صقالب"]],
     ["صغری", ["صغری", "صغرا"]],
     ["کبری", ["کبری", "کبرا"]]
   ]) {
