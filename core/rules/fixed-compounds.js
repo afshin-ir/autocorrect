@@ -192,7 +192,7 @@ function collectPrefixSpacingCorrections(inputText) {
   );
   for (const match of inputText.matchAll(demonstrativePattern)) {
     const joined = match[2] + "\u200c" + match[3];
-    if (FIXED_ZWNJ_WORDS.has(joined) || ["این‌که", "آن‌که", "این‌چه", "آن‌چه", "این‌جا", "آن‌جا"].includes(joined)) continue;
+    if (FIXED_ZWNJ_WORDS.has(joined) || ["این‌که", "آن‌که", "آن‌چه", "این‌جا", "آن‌جا"].includes(joined)) continue;
     const start = match.index + match[1].length;
     const end = start + match[2].length + 1 + match[3].length;
     const report = makeDiagnostic(inputText, start, end, match[2] + " " + match[3], SOURCE_P34_35);
