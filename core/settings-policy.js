@@ -34,7 +34,6 @@ const LEGACY_RULE_SETTINGS = Object.freeze({
  * - yayeNakerahEnabled: indefinite-ya handling is currently embedded in that
  *   same broad rule, so a safe independent toggle needs a rule split first.
  * - fixedCompoundsEnabled: no equivalent experimental rule is registered.
- * - preferredWordsEnabled: now maps to a review-only preferred-word suggestion rule.
  */
 const UNMAPPED_LEGACY_SETTINGS = Object.freeze([
   "halfSpaceSuffixEnabled",
