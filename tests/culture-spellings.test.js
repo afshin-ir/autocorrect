@@ -6,10 +6,13 @@ const { analyzeCultureSpellings, buildCultureIndex, cultureSpellingsRule, BASE_W
 const { analyzeExperimentalText } = require("../core/experimental-engine.js");
 const { mapLegacyRuleSettings } = require("../core/settings-policy.js");
 
-test("loads the restored culture spelling bank without changing its entries", () => {
+test("loads the restored culture spelling bank with its source attribution", () => {
   assert.equal(BASE_WORDS.length, 30867);
   assert.ok(BASE_WORDS.includes("آب‌صاف‌کُن"));
   assert.ok(BASE_WORDS.includes("باشکوه"));
+  assert.equal(cultureSpellingsRule.source.title, "فرهنگ املایی خط فارسی");
+  assert.equal(cultureSpellingsRule.source.authors, "علی‌اشرف صادقی و زهرا زندی‌مقدم");
+  assert.equal(cultureSpellingsRule.source.publicationYear, "۱۳۹۲");
 });
 
 test("suggests the culture spelling for separated and half-spaced variants", () => {
