@@ -6,9 +6,9 @@ const SOURCE = Object.freeze({
   locator: "ص ۳۹، بخش فاصله‌گذاری «بی»",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
-const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
+const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const WORD = "[\\p{L}\\p{M}\\u200c]+";
-const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
+const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const SPACED_PATTERN = new RegExp(BOUNDARY + "بی +(" + WORD + ")" + END, "gu");
 const HALF_SPACED_PATTERN = new RegExp(BOUNDARY + "بی\\u200c(" + WORD + ")" + END, "gu");
 const ATTACHED_PATTERN = new RegExp(BOUNDARY + "بی(" + WORD + ")" + END, "gu");
