@@ -246,6 +246,67 @@ test("pilot: آب‌گردی (گردشگری) uses a subject-field label, not a 
   assert.equal(annotation.parentheticalAnnotations[0].role, "subject_field");
 });
 
+
+test("pilot: grammatical category and subject field are distinct parenthetical roles", () => {
+  const cases = [
+    {
+      headword: "بجا",
+      rawText: "(صفت)",
+      role: "grammatical_category",
+      page: 20,
+      claim: "راهنمای صفحهٔ ۲۰ بجا (صفت) را نمونهٔ مقولهٔ دستوری معرفی می‌کند."
+    },
+    {
+      headword: "آتش‌باره",
+      rawText: "(روان‌شناسی)",
+      role: "subject_field",
+      page: 31,
+      claim: "مدخل آتش‌باره (روان‌شناسی) در صفحهٔ ۳۱ حوزهٔ تخصصی را در پرانتز مشخص می‌کند."
+    },
+    {
+      headword: "آتش‌مرگی",
+      rawText: "(زراعت)",
+      role: "subject_field",
+      page: 32,
+      claim: "مدخل آتش‌مرگی (زراعت) در صفحهٔ ۳۲ حوزهٔ تخصصی را در پرانتز مشخص می‌کند."
+    }
+  ];
+
+  const annotations = cases.map((item, index) => ({
+    segments: [{
+      segmentIndex: 0,
+      text: item.headword,
+      role: "headword",
+      formStatus: "unknown",
+      evidenceIds: []
+    }],
+    relations: [],
+    parentheticalAnnotations: [{
+      groupId: `paren-${index + 1}`,
+      segmentIndex: 0,
+      rawText: item.rawText,
+      role: item.role,
+      targetSegmentIndices: [],
+      evidenceIds: ["entry"],
+      confidence: "high"
+    }],
+    evidence: [
+      evidence("entry", "explicit_entry", item.claim, item.page)
+    ]
+  }));
+
+  for (let index = 0; index < annotations.length; index += 1) {
+    assert.equal(validateSemanticAnnotation(annotations[index]).valid, true);
+    assert.equal(
+      annotations[index].parentheticalAnnotations[0].role,
+      cases[index].role
+    );
+  }
+
+  assert.notEqual(cases[0].role, cases[1].role);
+  assert.notEqual(cases[0].role, cases[2].role);
+});
+
 test("pilot: two similar headwords with different parenthetical glosses remain separate entries", () => {
   const annotation = {
     segments: [
