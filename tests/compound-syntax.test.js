@@ -9,7 +9,8 @@ const {
   analyzeCompoundSyntax,
   SUGGESTIONS,
   ACCEPTED_JOINED_EXCEPTIONS,
-  ACCEPTED_ZWNJ_EXCEPTIONS
+  ACCEPTED_ZWNJ_EXCEPTIONS,
+  CONTEXTUAL_LEXICALIZED_NOUNS
 } = require("../core/rules/compound-syntax.js");
 const { experimentalRules, analyzeExperimentalRule } = require("../core/experimental-engine.js");
 
@@ -74,6 +75,12 @@ test("lexicalized exceptions and already joined forms are preserved", () => {
     "در باغ", "دوست صمیمی", "نامهٔ من"
   ].join("، ");
   assert.equal(byRule(run(input)).length, 0);
+});
+
+test("does not guess between lexicalized nouns and ordinary verb phrases", () => {
+  for (const item of CONTEXTUAL_LEXICALIZED_NOUNS) {
+    assert.equal(byRule(run(item.ambiguousSequence)).length, 0, item.ambiguousSequence);
+  }
 });
 
 test("does not generalize to unlisted phrases or ordinary ezafe groups", () => {
