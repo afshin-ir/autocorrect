@@ -52,7 +52,8 @@ const ENTRIES = Object.freeze([
   // The two three-part prepositions on page 71 retain full spaces.
   ...[
     ["از", "برای", "خاطر"],
-    ["با", "توجه", "به"]
+    ["با", "توجه", "به"],
+    ["با", "توجّه", "به"]
   ].map((tokens) => makeEntry(tokens, [" ", " "], {
     group: "three-part-preposition"
   })),
