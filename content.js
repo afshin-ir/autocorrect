@@ -316,6 +316,9 @@
 
     const numberCorrection = findEngineRuleCorrection(text, "fa.numbers.explicit-examples");
     if (numberCorrection) return numberCorrection;
+    
+    const page66Correction = findEngineRuleCorrection(text, "fa.compounds.page66-explicit-forms");
+    if (page66Correction) return page66Correction;
     return null;
   }
 
