@@ -56,14 +56,10 @@ test("corrects the exact «که» conjunction examples on printed page 72", () =
   );
 });
 
-test("normalizes the exact joined form «همینکه» listed on printed page 72", () => {
-  const input = "همین که؛ همین‌که؛ همینکه";
-  const result = run(input);
-  assert.equal(byRule(result).length, 2);
-  assert.equal(
-    applyFixes(input, result.fixes),
-    "همینکه؛ همینکه؛ همینکه"
-  );
+test("preserves the joined page 72 form «همینکه» without normalizing its conflicting page 36 variant", () => {
+  assert.equal(analyzeCompoundConnectives("همینکه").length, 0);
+  assert.equal(analyzeCompoundConnectives("همین‌که").length, 0);
+  assert.equal(analyzeCompoundConnectives("همین که").length, 0);
 });
 
 test("keeps the explicit exception «بلکه» unchanged", () => {
