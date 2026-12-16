@@ -2,18 +2,6 @@
   "version": 1,
   "rules": [
     {
-      "trigger": "1/2",
-      "replace": "½"
-    },
-    {
-      "trigger": "1/4",
-      "replace": "¼"
-    },
-    {
-      "trigger": "3/4",
-      "replace": "¾"
-    },
-    {
       "trigger": "آروق",
       "replace": "آروغ"
     },
@@ -692,10 +680,6 @@
     {
       "trigger": "برده‌گی",
       "replace": "بردگی"
-    },
-    {
-      "trigger": "برّسی",
-      "replace": "بررسی"
     },
     {
       "trigger": "برعلیه",
@@ -4196,6 +4180,22 @@
     {
       "trigger": "یهو",
       "replace": "یه‌هو"
+    },
+    {
+      "trigger": "1/2",
+      "replace": "½"
+    },
+    {
+      "trigger": "1/4",
+      "replace": "¼"
+    },
+    {
+      "trigger": "3/4",
+      "replace": "¾"
+    },
+    {
+      "trigger": "برّسی",
+      "replace": "بررسی"
     }
   ]
 }
