@@ -1,10 +1,9 @@
 "use strict";
 
 const SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویرایش جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۶، یادداشت پایانی بخش «یای نکره و مصدری و نسبت»",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
+  locator: "ص ۴۶، یادداشت پایانی بخش «یای نکره و مصدری و نسبت»"
 });
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
