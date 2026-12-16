@@ -37,8 +37,7 @@ function hasLexiconRequirement(stem, context) {
 }
 function isMandatorySeparate(stem, context) {
   const clean = cleanStem(stem);
-  return hasLexiconRequirement(clean, context) || clean.endsWith("ی") ||
-    clean.endsWith("ط") || clean.endsWith("ظ");
+  return hasLexiconRequirement(clean, context) || clean.endsWith("ی");
 }
 function makeReport(inputText, match, stem, suffix, options) {
   const start = match.index + match[1].length;
