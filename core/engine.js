@@ -21,7 +21,7 @@ function analyzeText(inputText, options = {}) {
     mode,
     settings: options.settings ?? {}
   });
-  const context = Object.freeze({ ...(options.context ?? {}), mode });
+  const context = Object.freeze({ ...(options.context ?? {}), mode, settings: options.settings ?? options.context?.settings ?? {} });
   const rawDiagnostics = [];
 
   for (const rule of selectedRules) {
