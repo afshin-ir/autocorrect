@@ -79,7 +79,7 @@ function makeReport(inputText, start, end, replacements, options = {}) {
 }
 
 function analyzeCompoundForms(inputText, context = {}) {
-  if (typeof inputText !== "string" || !inputText || context.mode === "typing") return [];
+  if (typeof inputText !== "string" || !inputText) return [];
   const diagnostics = [];
 
   for (const entry of REQUIRED_ZWNJ) {
