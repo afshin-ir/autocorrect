@@ -314,33 +314,6 @@ const copulaAttachmentRule = Object.freeze({
       );
     }
 
-    // Spoken suffixes are deliberately gated by an injected sentence-level detector.
-    // Without a reliable register classifier, the rule does not guess whether prose is dialogue.
-    if (typeof context.isSpokenAt === "function") {
-      SPOKEN_PATTERN.lastIndex = 0;
-      for (const match of inputText.matchAll(SPOKEN_PATTERN)) {
-        const word = match[2].replace(/\u200c+$/u, "");
-        const ending = match[3];
-        const start = match.index + match[1].length;
-        const end = start + match[2].length + 1 + ending.length;
-        if (!context.isSpokenAt(inputText, start) ||
-            !(isKnown(word, context) || (typeof context.isSpokenWord === "function" && context.isSpokenWord(word))) ||
-            FUNCTION_WORDS.has(word) || isVerbForm(word) ||
-            (typeof context.isVerbForm === "function" && context.isVerbForm(word))) continue;
-        const last = word[word.length - 1];
-        if ("آوءأؤئ".includes(last)) continue;
-        if (last === "ه" && finalHeClass(word, context) !== "silent" && finalHeClass(word, context) !== "pronounced") continue;
-        const replacement = last === "ه"
-          ? (isPronouncedHe(word, context) ? word + ending : word + ZWNJ + ending)
-          : last === "ی" ? word + ZWNJ + ending : word + ending;
-        pushFix(
-          diagnostics, inputText, start, end, replacement,
-          "ضمیر محاوره‌ای در بافت گفتاری به واژهٔ پیشین می‌پیوندد.",
-          sourceFor(word, context, SOURCE_POSSESSIVE),
-          { severity: "suggestion", autoFix: false }
-        );
-      }
-    }
 
     return diagnostics;
   }
