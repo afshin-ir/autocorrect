@@ -31,8 +31,8 @@ const SOURCE_P61_66 = Object.freeze({
   url: SOURCE_P35_36.url
 });
 
-const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
-const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_])";
+const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
+const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const LEXICALIZED_ANY_WORDS = new Set([
   "هرآینه", "هرازگاهی", "هرچند", "هرطور", "هرکدام", "هرکس", "هرکه", "هرگاه", "هرگونه", "هریک"
 ]);
