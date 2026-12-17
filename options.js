@@ -503,12 +503,10 @@ function isValidCompoundSuffix(value) {
 
 function renderCompoundSuffixes() {
   const list = $("compound-suffix-list");
-  const query = $("compound-suffix-search").value.trim().toLocaleLowerCase("fa");
-  const visible = compoundSuffixes.filter((suffix) => suffix.toLocaleLowerCase("fa").includes(query));
   $("compound-suffix-count").textContent = `${compoundSuffixes.length.toLocaleString("fa-IR")} پسوند`;
   list.replaceChildren();
-  $("compound-suffix-empty").hidden = visible.length !== 0;
-  for (const suffix of visible) {
+  $("compound-suffix-empty").hidden = compoundSuffixes.length !== 0;
+  for (const suffix of compoundSuffixes) {
     const row = document.createElement("tr");
     const value = document.createElement("td");
     const actions = document.createElement("td");
@@ -532,6 +530,7 @@ async function updateCompoundSuffixes(next) {
   try {
     await browser.storage.local.set({ compoundSuffixes });
     renderCompoundSuffixes();
+    renderCompoundSuffixSuggestions();
     const status = $("compound-suffix-status");
     status.textContent = "فهرست پسوندها ذخیره شد.";
     status.classList.remove("error");
@@ -541,6 +540,7 @@ async function updateCompoundSuffixes(next) {
     status.textContent = "ذخیرهٔ فهرست پسوندها ناموفق بود.";
     status.classList.add("error");
     renderCompoundSuffixes();
+    renderCompoundSuffixSuggestions();
   }
 }
 
@@ -575,7 +575,30 @@ $("compound-suffix-add").addEventListener("click", async () => {
 $("compound-suffix-input").addEventListener("keydown", (event) => {
   if (event.key === "Enter") $("compound-suffix-add").click();
 });
-$("compound-suffix-search").addEventListener("input", renderCompoundSuffixes);
+function renderCompoundSuffixSuggestions() {
+  const input = $("compound-suffix-input");
+  const suggestions = $("compound-suffix-suggestions");
+  const query = normalizeCompoundSuffix(input.value);
+  suggestions.replaceChildren();
+  if (!query) {
+    suggestions.hidden = true;
+    return;
+  }
+  const matches = compoundSuffixes.filter((suffix) => suffix.startsWith(query));
+  if (!matches.length) {
+    suggestions.hidden = true;
+    return;
+  }
+  for (const suffix of matches) {
+    const item = document.createElement("div");
+    item.className = "compound-suffix-suggestion";
+    item.textContent = suffix;
+    item.setAttribute("role", "listitem");
+    suggestions.append(item);
+  }
+  suggestions.hidden = false;
+}
+$("compound-suffix-input").addEventListener("input", renderCompoundSuffixSuggestions);
 
 function beginEdit(rule) {
   hideSuggestions();
