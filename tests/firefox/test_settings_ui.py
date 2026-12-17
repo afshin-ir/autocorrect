@@ -190,7 +190,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             ]).then(done).catch((error) => done({ error: String(error) }));
         """)
         self.assertEqual(stored["compoundSuffixes"], ["کنشگر", "دهنده", "کننده"])
-        self.assertEqual(stored["compoundSuffixOrderVersion"], 1)
+        self.assertEqual(stored["compoundSuffixOrderVersion"], 2)
 
     def test_new_compound_suffix_is_inserted_at_the_top(self):
         suffix_input = self.driver.find_element(By.ID, "compound-suffix-input")
