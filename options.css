@@ -81,9 +81,8 @@ tbody tr:hover { background: #fbfcfc; }
 
 
 .culture-manager { padding: 0; margin-bottom: 18px; }
-.culture-heading { display: flex; align-items: center; justify-content: space-between; padding: 15px 19px; border-radius: 9px 9px 0 0; background: #287c70; }
-.culture-heading .rules-title { color: #fff; }
-.culture-heading .rules-summary { border-color: #ffffff55; background: #ffffff20; color: #fff; }
+.culture-heading { display: flex; align-items: center; justify-content: space-between; padding: 15px 19px; border-radius: 9px 9px 0 0; background: transparent; }
+.culture-heading .rules-title { padding: 8px 12px; border-radius: 6px; background: #287c70; color: #fff; }
 .setting-master { padding-inline: 16px; }
 .culture-content { padding: 0 16px 16px; }
 .culture-search-help { margin: 0; color: #758581; font-size: 12px; line-height: 1.7; }
