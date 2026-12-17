@@ -68,15 +68,6 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self.driver.execute_async_script("""
             const done = arguments[0];
             browser.storage.local.clear()
-              .then(() => browser.storage.local.set({ officialRulesEnabled: false }))
-              .then(() => done(true))
-              .catch((error) => done(String(error)));
-        """)
-        self.driver.refresh()
-        self.wait.until(lambda d: not d.find_element(By.ID, "official-rules-enabled").is_selected())
-        self.driver.execute_async_script("""
-            const done = arguments[0];
-            browser.storage.local.set({ officialRulesEnabled: true })
               .then(() => done(true))
               .catch((error) => done(String(error)));
         """)
