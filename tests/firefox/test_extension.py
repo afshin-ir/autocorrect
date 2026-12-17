@@ -433,40 +433,21 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.assertIsNone(result["enabledMatches"][0]["autoFix"])
         self.assertEqual(result["enabledMatches"][0]["severity"], "suggestion")
 
-    def test_legacy_suffix_and_indefinite_ya_controls_are_independent_in_firefox(self):
+    def test_legacy_orthography_preferences_cannot_disable_official_rules_in_firefox(self):
         result = self.driver.execute_script("""
             const api = window.DasturkhatRuleEngine;
             const input = "خسته ام؛ خانه ای";
-            const suffixOnly = api.analyze(input, {
-              mode: "review",
-              settings: api.mapLegacyRuleSettings({
-                halfSpaceSuffixEnabled: true,
-                yayeNakerahEnabled: false
-              })
-            });
-            const yaOnly = api.analyze(input, {
+            const legacyOff = api.analyze(input, {
               mode: "review",
               settings: api.mapLegacyRuleSettings({
                 halfSpaceSuffixEnabled: false,
-                yayeNakerahEnabled: true
+                yayeNakerahEnabled: false,
+                officialRulesEnabled: false
               })
             });
-            const bothOff = api.analyze(input, {
-              mode: "review",
-              settings: api.mapLegacyRuleSettings({
-                halfSpaceSuffixEnabled: false,
-                yayeNakerahEnabled: false
-              })
-            });
-            return {
-              suffixOnly: api.applyFixes(input, suffixOnly.fixes),
-              yaOnly: api.applyFixes(input, yaOnly.fixes),
-              bothOffCount: bothOff.diagnostics.length
-            };
+            return api.applyFixes(input, legacyOff.fixes);
         """)
-        self.assertEqual(result["suffixOnly"], "خسته‌ام؛ خانه ای")
-        self.assertEqual(result["yaOnly"], "خسته ام؛ خانه‌ای")
-        self.assertEqual(result["bothOffCount"], 0)
+        self.assertEqual(result, "خسته‌ام؛ خانه‌ای")
 
     def test_permitted_book_spelling_is_not_highlighted_as_review_suggestion(self):
         result = self._experimental_engine_result("اطاق", "review")
@@ -540,7 +521,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("هیچگونه", "هیچ‌گونه"),
             ("هیچیک", "هیچ‌یک"),
             ("ابن‌سینا", "ابن‌سینا"),
-            ("ابو القاسم", "ابو القاسم"),
+            ("ابو القاسم", "ابوالقاسم"),
             ("کم کم", "کم‌کم"),
             ("بزرگ تر", "بزرگ‌تر"),
             ("به ترین", "به‌ترین"),
