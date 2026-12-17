@@ -747,6 +747,8 @@ $("import-file").addEventListener("change", async (event) => {
           .filter((suffix) => typeof suffix === "string")
           .map(normalizeCompoundSuffix)
           .filter(isValidCompoundSuffix))];
+        // Preserve the newest-first order used by the suffix manager.
+        legacyPreferredWordSettings.compoundSuffixOrderVersion = 2;
       }
       if (Object.keys(legacyPreferredWordSettings).length) {
         await browser.storage.local.set(legacyPreferredWordSettings);
@@ -767,20 +769,26 @@ $("import-file").addEventListener("change", async (event) => {
 $("export").addEventListener("click", async () => {
   try {
     const state = await browser.runtime.sendMessage({ type: "autocorrect:get-rule-state" });
+    const preferences = await browser.storage.local.get([
+      "reviewShowSuggestions",
+      "reviewShowWarnings",
+      "preferredWordsEnabled",
+      "preferredWordOverrides",
+      "preferredWordDisabled",
+      "preferredWordCustomEntries",
+      "compoundSuffixes"
+    ]);
     const data = {
-      version: 4,
+      version: 5,
       added: state.added,
       removed: state.removed,
       disabled: state.disabled,
-      ...(await browser.storage.local.get([
-        "reviewShowSuggestions",
-        "reviewShowWarnings",
-        "preferredWordsEnabled",
-        "preferredWordOverrides",
-        "preferredWordDisabled",
-        "preferredWordCustomEntries",
-        "compoundSuffixes"
-      ]))
+      ...preferences,
+      // Always include the suffix list and its ordering marker in the same backup.
+      compoundSuffixes: Array.isArray(preferences.compoundSuffixes)
+        ? preferences.compoundSuffixes
+        : compoundSuffixes,
+      compoundSuffixOrderVersion: 2
     };
     const now = new Date();
     const date = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
