@@ -1,0 +1,38 @@
+name: Build temporary XPI artifact
+
+on:
+  push:
+    branches:
+      - "feature/suffix-manager-bank-style"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build browser rule engine
+        run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
+      - name: Package Firefox extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -qr dist/Dasturkhat-0.3.71-test.xpi \
+            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
+            options.js options.html options.css popup.js popup.html popup.css icons data
+          unzip -t dist/Dasturkhat-0.3.71-test.xpi
+      - name: Upload temporary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dasturkhat-xpi-test
+          path: dist/Dasturkhat-0.3.71-test.xpi
+          if-no-files-found: error
+          retention-days: 3
