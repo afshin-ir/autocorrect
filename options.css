@@ -174,3 +174,26 @@ tbody tr:hover { background: #fbfcfc; }
   .compound-suffix-description { padding-inline: 12px; }
   .compound-suffix-table th, .compound-suffix-table td { padding-inline: 12px; }
 }
+
+
+/* Colored labels for table columns, matching the culture-dictionary heading. */
+.bank-table thead,
+.compound-suffix-table thead { background: transparent; }
+
+.bank-table th,
+.compound-suffix-table th {
+  color: #294540;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.bank-table th > span,
+.compound-suffix-table th > span {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #287c70;
+  color: #fff;
+}
+
+.compound-suffix-table th + th { border-inline-start: 0; }
