@@ -23,7 +23,7 @@ function normalizeSuffixes(value) {
 }
 
 function escapeRegExp(value) {
-  return value.replace(/[.*+?^\${}()|[\]\\]/gu, "\\$&");
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 }
 
 function createSuffixPattern(suffixes) {
