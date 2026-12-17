@@ -20,7 +20,6 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     halfSpaceComparativeEnabled: true,
     halfSpaceHamEnabled: false,
     fixedCompoundsEnabled: true,
-    bookPreferredSpellingsEnabled: false,
     preferredWordsEnabled: true
   });
   assert.equal(mapped["fa.halfspace.mi"], false);
@@ -34,9 +33,7 @@ test("maps each independent legacy option to its exact rule IDs", () => {
     "fa.compounds.pages69-70-explicit-forms",
     "fa.compounds.prepositions-conjunctions"
   ]) assert.equal(mapped[id], true);
-  assert.equal(mapped["fa.spellings.book-approved-general"], false);
   assert.equal(mapped["fa.spellings.culture-dictionary"], true);
-  assert.deepEqual(SPELLING_RULE_SETTINGS.bookPreferredSpellingsEnabled, ["fa.spellings.book-approved-general"]);
 });
 
 test("maps the optional culture spelling checkbox to a suggestion-only rule", () => {
@@ -51,7 +48,6 @@ test("the master official-rules switch disables every book-based rule without di
   const mapped = mapLegacyRuleSettings({
     officialRulesEnabled: false,
     halfSpaceMiEnabled: true,
-    bookPreferredSpellingsEnabled: true,
     preferredWordsEnabled: true
   });
   for (const id of OFFICIAL_RULE_IDS) assert.equal(mapped[id], false, id);
