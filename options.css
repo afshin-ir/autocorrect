@@ -201,3 +201,27 @@ tbody tr:hover { background: #fbfcfc; }
 }
 
 .compound-suffix-table th + th { border-inline-start: 0; }
+
+
+/* Make the new-suffix field more compact and reduce the add buttons. */
+.compound-suffix-editor .field {
+  max-width: 460px;
+}
+
+#compound-suffix-add,
+#save {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.compound-suffix-input-row #compound-suffix-add {
+  min-width: 84px;
+}
+
+@media (max-width: 760px) {
+  .compound-suffix-input-row #compound-suffix-add {
+    min-width: 78px;
+    padding-inline: 9px;
+  }
+}
