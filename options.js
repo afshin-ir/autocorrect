@@ -501,47 +501,28 @@ function isValidCompoundSuffix(value) {
   return /^(?:\p{L}\p{M}*)+$/u.test(value);
 }
 
-function createCompoundSuffixChip(suffix, removable = false) {
-  const item = document.createElement("span");
-  item.className = "compound-suffix-item";
-  const label = document.createElement("strong");
-  label.textContent = suffix;
-  item.append(label);
-  if (removable) {
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "compound-suffix-remove";
-    remove.textContent = "حذف";
-    remove.setAttribute("aria-label", `حذف پسوند ${suffix}`);
-    remove.addEventListener("click", () => updateCompoundSuffixes(compoundSuffixes.filter((value) => value !== suffix)));
-    item.append(remove);
-  }
-  return item;
-}
-
 function renderCompoundSuffixes() {
   const list = $("compound-suffix-list");
-  const preview = $("compound-suffix-preview");
+  const query = $("compound-suffix-search").value.trim().toLocaleLowerCase("fa");
+  const visible = compoundSuffixes.filter((suffix) => suffix.toLocaleLowerCase("fa").includes(query));
+  $("compound-suffix-count").textContent = `${compoundSuffixes.length.toLocaleString("fa-IR")} پسوند`;
   list.replaceChildren();
-  preview.replaceChildren();
-  $("compound-suffix-count").textContent = `· ${compoundSuffixes.length.toLocaleString("fa-IR")} پسوند`;
-  for (const suffix of compoundSuffixes) {
-    list.append(createCompoundSuffixChip(suffix, true));
-  }
-  const previewItems = compoundSuffixes.slice(0, 6);
-  for (const suffix of previewItems) preview.append(createCompoundSuffixChip(suffix));
-  if (compoundSuffixes.length > previewItems.length) {
-    const more = document.createElement("span");
-    more.className = "compound-suffix-more";
-    more.textContent = `+ ${(compoundSuffixes.length - previewItems.length).toLocaleString("fa-IR")} مورد دیگر`;
-    preview.append(more);
-  }
-  if (!compoundSuffixes.length) {
-    const empty = document.createElement("span");
-    empty.className = "empty";
-    empty.textContent = "هنوز پسوندی ثبت نشده است.";
-    list.append(empty);
-    preview.append(empty.cloneNode(true));
+  $("compound-suffix-empty").hidden = visible.length !== 0;
+  for (const suffix of visible) {
+    const row = document.createElement("tr");
+    const value = document.createElement("td");
+    const actions = document.createElement("td");
+    value.textContent = suffix;
+    actions.className = "row-actions";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "small-button delete";
+    remove.textContent = "حذف";
+    remove.setAttribute("aria-label", `حذف پسوند ${suffix}`);
+    remove.addEventListener("click", () => updateCompoundSuffixes(compoundSuffixes.filter((item) => item !== suffix)));
+    actions.append(remove);
+    row.append(value, actions);
+    list.append(row);
   }
 }
 
@@ -586,12 +567,15 @@ $("compound-suffix-add").addEventListener("click", async () => {
     return;
   }
   await updateCompoundSuffixes([...compoundSuffixes, suffix]);
-  input.value = "";
-  input.focus();
+  if (!status.classList.contains("error")) {
+    input.value = "";
+    input.focus();
+  }
 });
 $("compound-suffix-input").addEventListener("keydown", (event) => {
   if (event.key === "Enter") $("compound-suffix-add").click();
 });
+$("compound-suffix-search").addEventListener("input", renderCompoundSuffixes);
 
 function beginEdit(rule) {
   hideSuggestions();
