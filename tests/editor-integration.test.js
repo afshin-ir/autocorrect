@@ -171,19 +171,17 @@ function createHarness(options = {}) {
   const generated = [
     "let autocorrectPaused = initialPaused;",
     "let rulesReady = initialRulesReady;",
-    "let halfSpaceSettingsReady = initialSettingsReady;",
     ...productionHandlers,
     "return { onKeydown, replaceInInput, replaceInEditable, pointAtTextOffset };"
   ].join("\n");
   const handlers = new Function(
-    "findCorrection", "initialPaused", "initialRulesReady", "initialSettingsReady",
+    "findCorrection", "initialPaused", "initialRulesReady",
     "HTMLElement", "HTMLTextAreaElement", "HTMLInputElement", "InputEvent", "document", "NodeFilter",
     generated
   )(
     findCorrection,
     options.paused === true,
     options.rulesReady !== false,
-    options.settingsReady !== false,
     FakeHTMLElement,
     FakeTextArea,
     FakeInput,
@@ -254,8 +252,8 @@ test("ignores unsupported input types and non-delimiter keys", () => {
   assert.equal(ordinaryKey.value, "اشتباه");
 });
 
-test("waits until rules and settings have loaded and skips paused sites", () => {
-  for (const options of [{ rulesReady: false }, { settingsReady: false }, { paused: true }]) {
+test("waits until custom rules have loaded and skips paused sites", () => {
+  for (const options of [{ rulesReady: false }, { paused: true }]) {
     const input = new FakeInput("اشتباه");
     createHarness(options).onKeydown(keydown(input));
     assert.equal(input.value, "اشتباه");
