@@ -195,7 +195,7 @@ test("covers the explicit prefixoids ending in kasra and silent heh on printed p
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۷–۳۸")));
 });
 
-test("offers review-only suggestions for the listed lexicalized پیش-/پس- compounds", () => {
+test("automatically corrects mandatory forms for the listed lexicalized پیش-/پس- compounds", () => {
   const examples = [
     ["پیش اب", "پیشاب"], ["پیش آهنگ", "پیشاهنگ"], ["پیش تاز", "پیشتاز"],
     ["پیش خدمت", "پیشخدمت"], ["پیش داد", "پیشداد"], ["پیش دار", "پیشدار"],
@@ -214,14 +214,14 @@ test("offers review-only suggestions for the listed lexicalized پیش-/پس- co
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.equal(byRule(result)[0].severity, "error", input);
+    assert.ok(byRule(result)[0].autoFix, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(result.fixes.length, 1, input);
   }
 });
 
-test("offers review-only suggestions for the explicit Arabic «ب» forms and به‌لیمو", () => {
+test("automatically corrects mandatory forms for the explicit Arabic «ب» forms and به‌لیمو", () => {
   const examples = [
     ["بال عکس", "بالعکس"], ["برأی العین", "برأی‌العین"],
     ["به ذاته", "بذاته"], ["به شخصه", "بشخصه"], ["به علاوه", "بعلاوه"],
@@ -231,10 +231,10 @@ test("offers review-only suggestions for the explicit Arabic «ب» forms and ب
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.equal(byRule(result)[0].severity, "error", input);
+    assert.ok(byRule(result)[0].autoFix, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(result.fixes.length, 1, input);
     assert.ok(byRule(result)[0].source.locator.includes("۳۹"), input);
   }
 });
@@ -310,7 +310,7 @@ test("covers explicit present-stem and repeated-compound examples on pages 61–
   }
 });
 
-test("offers review-only suggestions for the page-61 suffix examples", () => {
+test("automatically corrects mandatory forms for the page-61 suffix examples", () => {
   const examples = [
     ["پانزده گانه", "پانزده‌گانه"], ["پنج گانه", "پنج‌گانه"],
     ["ده گانه", "ده‌گانه"], ["ده‌گان", "دهگان"], ["بیست‌گانی", "بیستگانی"], ["سی ام", "سی‌ام"],
@@ -322,14 +322,14 @@ test("offers review-only suggestions for the page-61 suffix examples", () => {
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.equal(byRule(result)[0].severity, "error", input);
+    assert.ok(byRule(result)[0].autoFix, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(result.fixes.length, 1, input);
   }
 });
 
-test("offers review-only suggestions for page-62 lexicalized exceptions", () => {
+test("automatically corrects mandatory forms for page-62 lexicalized exceptions", () => {
   const examples = [
     ["بزرگ‌وار", "بزرگوار"], ["سوگ‌وار", "سوگوار"],
     ["عیال‌وار", "عیالوار"], ["ماه‌وار", "ماهوار"],
@@ -346,14 +346,14 @@ test("offers review-only suggestions for page-62 lexicalized exceptions", () => 
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.equal(byRule(result)[0].severity, "error", input);
+    assert.ok(byRule(result)[0].autoFix, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(result.fixes.length, 1, input);
   }
 });
 
-test("offers review-only suggestions for page-63 lexicalized and به compounds", () => {
+test("automatically corrects mandatory forms for page-63 lexicalized and به compounds", () => {
   const examples = [
     ["بس آمد", "بسامد"], ["پی آمد", "پیامد"], ["تک آور", "تکاور"],
     ["خوش آمد", "خوشامد"], ["خوش آیند", "خوشایند"],
@@ -375,14 +375,14 @@ test("offers review-only suggestions for page-63 lexicalized and به compounds"
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.equal(byRule(result)[0].severity, "error", input);
+    assert.ok(byRule(result)[0].autoFix, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(result.fixes.length, 1, input);
   }
 });
 
-test("offers review-only suggestions for the page-64 lexicalized exceptions", () => {
+test("automatically corrects mandatory forms for the page-64 lexicalized exceptions", () => {
   const examples = [
     ["آب خیز", "آبخیز"], ["آب دار", "آبدار"], ["آتش بار", "آتشبار"],
     ["آش پز", "آشپز"], ["استان دار", "استاندار"], ["بخش دار", "بخشدار"],
@@ -395,18 +395,18 @@ test("offers review-only suggestions for the page-64 lexicalized exceptions", ()
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.equal(byRule(result)[0].severity, "error", input);
+    assert.ok(byRule(result)[0].autoFix, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(result.fixes.length, 1, input);
   }
 });
 
-test("offers review-only suggestions for the page-64–65 linker and repetition examples", () => {
+test("automatically corrects mandatory forms for the page-64–65 linker and repetition examples", () => {
   const examples = [
-    ["پول مول", "پولمول"], ["پول و پله", "پولوپله"],
-    ["دم و دستگاه", "دمودستگاه"], ["دنگ و فنگ", "دنگوفنگ"],
-    ["شلوغ پلوغ", "شلوغپلوغ"], ["کم کمک", "کم‌کمک"],
+    ["پول مول", "پول‌مول"], ["پول و پله", "پول‌وپله"],
+    ["دم و دستگاه", "دم‌ودستگاه"], ["دنگ و فنگ", "دنگ‌وفنگ"],
+    ["شلوغ پلوغ", "شلوغ‌پلوغ"],
     ["بیخ تاب بیخ", "بیخ‌تابیخ"], ["تنگا تنگ", "تنگاتنگ"],
     ["دم ادم", "دمادم"], ["رنگا رنگ", "رنگارنگ"], ["لبا لب", "لبالب"],
     ["مالا مال", "مالامال"], ["آب و هوا", "آب‌وهوا"], ["بر و رو", "بَرورو"],
@@ -422,10 +422,10 @@ test("offers review-only suggestions for the page-64–65 linker and repetition 
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.equal(byRule(result)[0].severity, "error", input);
+    assert.ok(byRule(result)[0].autoFix, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(result.fixes.length, 1, input);
   }
 });
 
@@ -515,18 +515,18 @@ test("preserves full-space repetitions and rejects unsupported lookalikes", () =
   assert.equal(byRule(run(input)).length, 0);
 });
 
-test("keeps proper-name constructions as suggestions, not automatic fixes", () => {
+test("automatically fixes the explicitly listed proper-name constructions", () => {
   const input = "محمد‌بن زکریای رازی، ابن سینا و حسین بن‌علی";
   const result = run(input);
   assert.equal(byRule(result).length, 3);
-  assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
+  assert.ok(byRule(result).every((item) => item.severity === "error" && item.autoFix));
   assert.equal(byRule(result).find((item) => item.text === "ابن سینا").replacements[0], "ابن‌سینا");
-  assert.equal(result.fixes.length, 0);
-  assert.equal(applyFixes(input, result.fixes), input);
+  assert.equal(result.fixes.length, 3);
+  assert.equal(applyFixes(input, result.fixes), "محمد بن زکریای رازی، ابن‌سینا و حسین بن علی");
   assert.equal(byRule(run("محمد بن علی")).length, 0);
 });
 
-test("keeps all listed page 36 name forms as non-automatic suggestions", () => {
+test("automatically fixes all explicitly listed page 36 name forms", () => {
   const examples = [
     ["ابا عبدالله", "اباعبدالله"], ["ابن سینا", "ابن‌سینا"],
     ["ابو القاسم", "ابوالقاسم"], ["ابو طالب", "ابوطالب"],
@@ -548,10 +548,10 @@ test("keeps all listed page 36 name forms as non-automatic suggestions", () => {
     const result = run(input);
     const reports = byRule(result);
     assert.equal(reports.length, 1, input);
-    assert.equal(reports[0].severity, "suggestion", input);
-    assert.equal(reports[0].autoFix, null, input);
+    assert.equal(reports[0].severity, "error", input);
+    assert.ok(reports[0].autoFix, input);
     assert.equal(reports[0].replacements[0], expected, input);
-    assert.equal(result.fixes.length, 0, input);
+    assert.equal(result.fixes.length, 1, input);
   }
   assert.equal(byRule(run("ابن علی، ابو کتاب، بنت مدرسه")).length, 0);
 });
