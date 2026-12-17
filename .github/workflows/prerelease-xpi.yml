@@ -32,12 +32,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-0.3.70pre3.xpi" \
+          zip -qr "dist/Dasturkhat-0.3.70pre4.xpi" \
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
-          unzip -t "dist/Dasturkhat-0.3.70pre3.xpi"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre3.xpi" | grep -Fxq "data/culture-spellings.json"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre3.xpi" | grep -Fxq "data/book-approved-spellings.json"
+          unzip -t "dist/Dasturkhat-0.3.70pre4.xpi"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre4.xpi" | grep -Fxq "data/culture-spellings.json"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre4.xpi" | grep -Fxq "data/book-approved-spellings.json"
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۳
+          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۴
 
           این بسته نسخهٔ اصلاح‌شدهٔ پیش‌انتشار است. شمارهٔ نسخهٔ داخلی افزونه به قالب عددی معتبر Firefox تغییر یافته است؛ پیش‌انتشار بودن فقط در GitHub Release مشخص می‌شود.
 
@@ -57,8 +57,8 @@ jobs:
 
           آزمون‌های Node.js و Firefox واقعی روی تغییرات PR78 پیش از ادغام موفق بوده‌اند.
           EOF
-          gh release create "V.0.3.70pre3" "dist/Dasturkhat-0.3.70pre3.xpi" \
+          gh release create "V.0.3.70pre4" "dist/Dasturkhat-0.3.70pre4.xpi" \
             --target "$GITHUB_SHA" \
-            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۳" \
+            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۴" \
             --notes-file "$NOTES" \
             --prerelease
