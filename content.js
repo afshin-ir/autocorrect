@@ -37,8 +37,10 @@
   }
   if (browser.storage?.onChanged) {
     browser.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && changes.compoundSuffixes && Array.isArray(changes.compoundSuffixes.newValue)) {
-        compoundSuffixes = changes.compoundSuffixes.newValue;
+      if (area === "local" && changes.compoundSuffixes) {
+        compoundSuffixes = Array.isArray(changes.compoundSuffixes.newValue)
+          ? changes.compoundSuffixes.newValue
+          : ["کننده", "دهنده"];
       }
     });
   }
