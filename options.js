@@ -17,7 +17,6 @@ const cultureToggle = $("culture-toggle");
 const cultureSearchInput = $("culture-search");
 const cultureResultsElement = $("culture-results");
 const reviewShowSuggestionsInput = $("review-show-suggestions");
-const bookPreferredSpellingsInput = $("book-preferred-spellings");
 const reviewShowWarningsInput = $("review-show-warnings");
 const rulesToggle = $("rules-toggle");
 const rulesContent = $("rules-content");
@@ -483,20 +482,17 @@ async function loadRulesPanelState() {
 async function loadReviewPreferences() {
   const settings = await browser.storage.local.get({
     reviewShowSuggestions: true,
-    reviewShowWarnings: true,
-    bookPreferredSpellingsEnabled: true
+    reviewShowWarnings: true
   });
   reviewShowSuggestionsInput.checked = settings.reviewShowSuggestions !== false;
   reviewShowWarningsInput.checked = settings.reviewShowWarnings !== false;
-  bookPreferredSpellingsInput.checked = settings.bookPreferredSpellingsEnabled !== false;
 }
 
 async function saveReviewPreferences() {
   try {
     await browser.storage.local.set({
       reviewShowSuggestions: reviewShowSuggestionsInput.checked,
-      reviewShowWarnings: reviewShowWarningsInput.checked,
-      bookPreferredSpellingsEnabled: bookPreferredSpellingsInput.checked
+      reviewShowWarnings: reviewShowWarningsInput.checked
     });
     const status = $("review-preferences-status");
     status.textContent = "تنظیمات بازبینی ذخیره شد.";
@@ -550,7 +546,6 @@ async function loadHalfSpaceSettings() {
   updateRulesSummary();
 }
 
-bookPreferredSpellingsInput.addEventListener("change", saveReviewPreferences);
 reviewShowSuggestionsInput.addEventListener("change", saveReviewPreferences);
 reviewShowWarningsInput.addEventListener("change", saveReviewPreferences);
 
@@ -708,7 +703,6 @@ $("import-file").addEventListener("change", async (event) => {
         "halfSpaceHamEnabled",
         "yayeNakerahEnabled",
         "fixedCompoundsEnabled",
-        "bookPreferredSpellingsEnabled",
         "reviewShowSuggestions",
         "reviewShowWarnings",
         "preferredWordsEnabled"
@@ -766,7 +760,6 @@ $("export").addEventListener("click", async () => {
         "halfSpaceHamEnabled",
         "yayeNakerahEnabled",
         "fixedCompoundsEnabled",
-        "bookPreferredSpellingsEnabled",
         "reviewShowSuggestions",
         "reviewShowWarnings",
         "preferredWordsEnabled",
