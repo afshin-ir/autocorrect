@@ -3,23 +3,12 @@ const triggerInput = $("trigger");
 const replacementInput = $("replacement");
 const rowsElement = $("rows");
 const searchInput = $("search");
-const officialRulesInput = $("official-rules-enabled");
-const halfSpaceMiInput = $("half-space-mi");
-const halfSpaceHaInput = $("half-space-ha");
-const halfSpaceSuffixInput = $("half-space-suffix");
-const halfSpaceBiInput = $("half-space-bi");
-const halfSpaceComparativeInput = $("half-space-comparative");
-const halfSpaceHamInput = $("half-space-ham");
-const halfSpaceYaInput = $("half-space-ya");
-const halfSpaceFixedInput = $("half-space-fixed");
 const preferredWordsInput = $("preferred-words");
 const cultureToggle = $("culture-toggle");
 const cultureSearchInput = $("culture-search");
 const cultureResultsElement = $("culture-results");
 const reviewShowSuggestionsInput = $("review-show-suggestions");
 const reviewShowWarningsInput = $("review-show-warnings");
-const rulesToggle = $("rules-toggle");
-const rulesContent = $("rules-content");
 const symbolTriggers = new Set([
   ":_-:", ":_(:", ":_):", ":---:", ":--:", ":-:", ":!:", ":!!:", ":!?:", ":?:",
   ":.:", ":':", ":/:", ":\\:", ":^-:", ":^(:", ":^):", ":<<:", ":>>:",
@@ -464,21 +453,6 @@ async function persist() {
   render();
 }
 
-function updateRulesSummary() {
-  $("rules-summary").textContent = officialRulesInput.checked ? "فعال" : "غیرفعال";
-}
-
-function setRulesExpanded(expanded) {
-  rulesToggle.setAttribute("aria-expanded", String(expanded));
-  rulesContent.hidden = !expanded;
-  $("rules-action-label").textContent = expanded ? "بستن تنظیمات" : "تنظیمات پیشرفته";
-}
-
-async function loadRulesPanelState() {
-  const settings = await browser.storage.local.get({ rulesPanelExpanded: false });
-  setRulesExpanded(settings.rulesPanelExpanded === true);
-}
-
 async function loadReviewPreferences() {
   const settings = await browser.storage.local.get({
     reviewShowSuggestions: true,
@@ -502,48 +476,6 @@ async function saveReviewPreferences() {
     status.textContent = "ذخیرهٔ تنظیمات بازبینی ناموفق بود.";
     status.classList.add("error");
   }
-}
-
-async function saveHalfSpaceSettings() {
-  await browser.storage.local.set({
-    officialRulesEnabled: officialRulesInput.checked,
-    halfSpaceMiEnabled: halfSpaceMiInput.checked,
-    halfSpaceHaEnabled: halfSpaceHaInput.checked,
-    halfSpaceSuffixEnabled: halfSpaceSuffixInput.checked,
-    halfSpaceBiEnabled: halfSpaceBiInput.checked,
-    halfSpaceComparativeEnabled: halfSpaceComparativeInput.checked,
-    halfSpaceHamEnabled: halfSpaceHamInput.checked,
-    yayeNakerahEnabled: halfSpaceYaInput.checked,
-    fixedCompoundsEnabled: halfSpaceFixedInput.checked,
-  });
-  updateRulesSummary();
-  showStatus("تنظیمات رسم‌الخط ذخیره شد.");
-}
-
-async function loadHalfSpaceSettings() {
-  const settings = await browser.storage.local.get({
-    officialRulesEnabled: true,
-    halfSpaceMiEnabled: true,
-    halfSpaceHaEnabled: true,
-    halfSpaceSuffixEnabled: true,
-    halfSpaceBiEnabled: true,
-    halfSpaceComparativeEnabled: true,
-    halfSpaceHamEnabled: true,
-    yayeNakerahEnabled: true,
-    fixedCompoundsEnabled: true,
-    preferredWordsEnabled: false,
-  });
-  officialRulesInput.checked = settings.officialRulesEnabled !== false;
-  halfSpaceMiInput.checked = settings.halfSpaceMiEnabled !== false;
-  halfSpaceHaInput.checked = settings.halfSpaceHaEnabled !== false;
-  halfSpaceSuffixInput.checked = settings.halfSpaceSuffixEnabled !== false;
-  halfSpaceBiInput.checked = settings.halfSpaceBiEnabled !== false;
-  halfSpaceComparativeInput.checked = settings.halfSpaceComparativeEnabled !== false;
-  halfSpaceHamInput.checked = settings.halfSpaceHamEnabled !== false;
-  halfSpaceYaInput.checked = settings.yayeNakerahEnabled !== false;
-  halfSpaceFixedInput.checked = settings.fixedCompoundsEnabled !== false;
-  preferredWordsInput.checked = settings.preferredWordsEnabled === true;
-  updateRulesSummary();
 }
 
 reviewShowSuggestionsInput.addEventListener("change", saveReviewPreferences);
@@ -571,16 +503,6 @@ preferredWordsInput.addEventListener("change", async () => {
     const status = $("preferred-words-status");
     status.textContent = "ذخیرهٔ تنظیمات فرهنگ املایی ناموفق بود.";
     status.classList.add("error");
-  }
-});
-
-rulesToggle.addEventListener("click", async () => {
-  const expanded = rulesToggle.getAttribute("aria-expanded") !== "true";
-  setRulesExpanded(expanded);
-  try {
-    await browser.storage.local.set({ rulesPanelExpanded: expanded });
-  } catch {
-    showStatus("ذخیرهٔ حالت نمایش قواعد ناموفق بود.", true);
   }
 });
 
@@ -649,15 +571,6 @@ function validateRules(data) {
 }
 
 $("save").addEventListener("click", saveRule);
-officialRulesInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
-halfSpaceMiInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
-halfSpaceHaInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
-halfSpaceSuffixInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
-halfSpaceBiInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
-halfSpaceComparativeInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
-halfSpaceHamInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
-halfSpaceYaInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
-halfSpaceFixedInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 $("cancel-edit").addEventListener("click", endEdit);
 searchInput.addEventListener("input", render);
 
@@ -694,15 +607,6 @@ $("import-file").addEventListener("change", async (event) => {
     if (data && !Array.isArray(data)) {
       const legacyPreferredWordSettings = {};
       for (const key of [
-        "officialRulesEnabled",
-        "halfSpaceMiEnabled",
-        "halfSpaceHaEnabled",
-        "halfSpaceSuffixEnabled",
-        "halfSpaceBiEnabled",
-        "halfSpaceComparativeEnabled",
-        "halfSpaceHamEnabled",
-        "yayeNakerahEnabled",
-        "fixedCompoundsEnabled",
         "reviewShowSuggestions",
         "reviewShowWarnings",
         "preferredWordsEnabled"
@@ -728,7 +632,6 @@ $("import-file").addEventListener("change", async (event) => {
       }
       if (Object.keys(legacyPreferredWordSettings).length) {
         await browser.storage.local.set(legacyPreferredWordSettings);
-        await loadHalfSpaceSettings();
         await loadReviewPreferences();
         await loadCultureSettings();
       }
@@ -751,15 +654,6 @@ $("export").addEventListener("click", async () => {
       removed: state.removed,
       disabled: state.disabled,
       ...(await browser.storage.local.get([
-        "officialRulesEnabled",
-        "halfSpaceMiEnabled",
-        "halfSpaceHaEnabled",
-        "halfSpaceSuffixEnabled",
-        "halfSpaceBiEnabled",
-        "halfSpaceComparativeEnabled",
-        "halfSpaceHamEnabled",
-        "yayeNakerahEnabled",
-        "fixedCompoundsEnabled",
         "reviewShowSuggestions",
         "reviewShowWarnings",
         "preferredWordsEnabled",
@@ -791,8 +685,6 @@ $("reset").addEventListener("click", async () => {
 
 (async () => {
   try {
-    await loadRulesPanelState();
-    await loadHalfSpaceSettings();
     await loadCultureWords();
     await loadCultureSettings();
     await loadReviewPreferences();
