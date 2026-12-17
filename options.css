@@ -96,6 +96,7 @@ tbody tr:hover { background: #fbfcfc; }
 
 
 .culture-manager { padding: 0; margin-bottom: 18px; }
+.setting-master { padding-inline: 16px; }
 .culture-content { padding-bottom: 16px; }
 .culture-search-field { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
 .culture-search-field label { color: #4d625e; font-size: 13px; }
