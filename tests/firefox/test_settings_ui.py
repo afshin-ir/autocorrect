@@ -37,9 +37,6 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             const { AddonManager } = ChromeUtils.importESModule(
               "resource://gre/modules/AddonManager.sys.mjs"
             );
-            const { Services } = ChromeUtils.importESModule(
-              "resource://gre/modules/Services.sys.mjs"
-            );
             AddonManager.getAddonByID("autocorrect-fa@afshin-ir.github.io").then((addon) => {
               if (!addon) throw new Error("Installed Dasturkhat add-on was not found");
               const url = addon.getResourceURI("options.html").spec;
