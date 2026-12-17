@@ -77,7 +77,7 @@ const CORRECTIONS = Object.freeze([
     ["حسین‌ابن علی", "حسین ابن علی"], ["حسین ابن‌علی", "حسین ابن علی"],
     ["فاطمه‌بنت رسول‌الله", "فاطمه بنت رسول‌الله"], ["فاطمه بنت‌رسول‌الله", "فاطمه بنت رسول‌الله"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P37, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P37
   })),
 
   // Printed pages 37–38: exact prefix examples.
@@ -125,7 +125,7 @@ const CORRECTIONS = Object.freeze([
     ["مولتی میلیونر", "مولتی‌میلیونر"], ["مولتی ویتامین", "مولتی‌ویتامین"],
     ["میکرو فیلم", "میکروفیلم"], ["نقش گرا", "نقش‌گرا"], ["نقش گرایی", "نقش‌گرایی"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P37_38, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P37_38
   })),
 
   // Printed page 39: fixed Arabic prepositional forms and the fruit-name compound.
@@ -135,7 +135,7 @@ const CORRECTIONS = Object.freeze([
     ["به عینه", "بعینه"], ["به نفسه", "بنفسه"], ["ما بازاء", "مابازاء"],
     ["به لیمو", "به‌لیمو"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P39, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P39
   })),
 
   // Printed page 39: combinations with «به».
@@ -179,7 +179,7 @@ const CORRECTIONS = Object.freeze([
     ["زباله دان", "زباله‌دان"], ["علاقه مند", "علاقه‌مند"],
     ["لاله زار", "لاله‌زار"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed pages 61–62: listed joined exceptions and fixed suffix forms.
@@ -194,7 +194,7 @@ const CORRECTIONS = Object.freeze([
     ["بی فام", "بی‌فام"], ["تک فام", "تک‌فام"], ["فام تن", "فام‌تن"],
     
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed page 63: lexicalized compounds and «به» compounds.
@@ -216,7 +216,7 @@ const CORRECTIONS = Object.freeze([
     ["به نام", "بهنام"], ["به آذین", "به‌آذین"], ["به آفرید", "به‌آفرید"],
     ["به آوا", "به‌آوا"], ["به آیین", "به‌آیین"], ["به افزار", "به‌افزار"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed page 64: lexicalized exceptions to ordinary compound spacing.
@@ -229,16 +229,16 @@ const CORRECTIONS = Object.freeze([
     ["سال نما", "سالنما"], ["فرمان دار", "فرماندار"], ["که ربا", "کهربا"],
     ["مه تاب", "مهتاب"], ["ول گرد", "ولگرد"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed page 64: exact اتباع compounds.
   ...[
-    ["پول مول", "پولمول"], ["پول و پله", "پولوپله"],
-    ["دم و دستگاه", "دمودستگاه"], ["دنگ و فنگ", "دنگوفنگ"],
-    ["شلوغ پلوغ", "شلوغپلوغ"], ["کم کمک", "کم‌کمک"]
+    ["پول مول", "پول‌مول"], ["پول و پله", "پول‌وپله"],
+    ["دم و دستگاه", "دم‌ودستگاه"], ["دنگ و فنگ", "دنگ‌وفنگ"],
+    ["شلوغ پلوغ", "شلوغ‌پلوغ"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed page 64–65: repetitions and linker compounds.
@@ -256,7 +256,7 @@ const CORRECTIONS = Object.freeze([
     ["سبک سنگین", "سبک‌سنگین"], ["سنگین رنگین", "سنگین‌رنگین"],
     ["عجیب غریب", "عجیب‌غریب"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed page 65: prefixed verbs; the intended construction is contextual.
