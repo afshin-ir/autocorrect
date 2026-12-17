@@ -37,12 +37,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-0.3.70pre8.xpi" \
+          zip -qr "dist/Dasturkhat-0.3.70pre9.xpi" \
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
-          unzip -t "dist/Dasturkhat-0.3.70pre8.xpi"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre8.xpi" | grep -Fxq "data/culture-spellings.json"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre8.xpi" | grep -Fxq "data/book-approved-spellings.json"
+          unzip -t "dist/Dasturkhat-0.3.70pre9.xpi"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre9.xpi" | grep -Fxq "data/culture-spellings.json"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre9.xpi" | grep -Fxq "data/book-approved-spellings.json"
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۸
+          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۹
 
           این پیش‌انتشار شامل اصلاح رفتار پیشنهادهای نگارشیِ نادیده‌گرفته‌شده و بازگرداندن اصلاحات رابط کاربری است.
 
@@ -66,8 +66,8 @@ jobs:
 
           آزمون‌های Firefox واقعی را کاربر روی سیستم خود انجام می‌دهد؛ این workflow فقط بسته‌بندی، بررسی نحو و داده‌ها و سلامت XPI را انجام می‌دهد.
           EOF
-          gh release create "V.0.3.70pre8" "dist/Dasturkhat-0.3.70pre8.xpi" \
+          gh release create "V.0.3.70pre9" "dist/Dasturkhat-0.3.70pre9.xpi" \
             --target "$GITHUB_SHA" \
-            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۸" \
+            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۹" \
             --notes-file "$NOTES" \
             --prerelease
