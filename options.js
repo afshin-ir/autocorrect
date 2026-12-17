@@ -528,7 +528,10 @@ async function updateCompoundSuffixes(next) {
   const previous = compoundSuffixes;
   compoundSuffixes = [...new Set(next.map(normalizeCompoundSuffix).filter(isValidCompoundSuffix))];
   try {
-    await browser.storage.local.set({ compoundSuffixes });
+    await browser.storage.local.set({
+      compoundSuffixes,
+      compoundSuffixOrderVersion: 1
+    });
     renderCompoundSuffixes();
     renderCompoundSuffixSuggestions();
     const status = $("compound-suffix-status");
@@ -545,7 +548,10 @@ async function updateCompoundSuffixes(next) {
 }
 
 async function loadCompoundSuffixes() {
-  const settings = await browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] });
+  const settings = await browser.storage.local.get([
+    "compoundSuffixes",
+    "compoundSuffixOrderVersion"
+  ]);
   const storedSuffixes = Array.isArray(settings.compoundSuffixes);
   const loadedSuffixes = storedSuffixes
     ? [...new Set(settings.compoundSuffixes.map(normalizeCompoundSuffix).filter(isValidCompoundSuffix))]
