@@ -1,8 +1,7 @@
 (() => {
   let rules = [];
   let rulesReady = false;
-  let halfSpaceSettingsReady = false;
-  const halfSpaceSettings = { enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
+  const halfSpaceSettings = Object.freeze({ enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true });
   const halfSpaceExceptions = new Set(["تنها", "رها", "بها", "آها", "مها"]);
   const biPrefixWords = ["تردید", "توجّه", "توجه", "حاصل", "حساب", "حوصله", "جهت", "قرار"];
   const biExceptionWords = ["جا", "چاره", "خود", "داد", "دل", "راه", "زار", "عار", "کار", "نوا", "هوش", "هوده", "گانه"];
@@ -29,74 +28,6 @@
       rulesReady = true;
     })
     .catch(() => {});
-
-  browser.storage.local.get({
-    officialRulesEnabled: true,
-    halfSpaceMiEnabled: true,
-    halfSpaceHaEnabled: true,
-    halfSpaceSuffixEnabled: true,
-    halfSpaceBiEnabled: true,
-    halfSpaceComparativeEnabled: true,
-    halfSpaceHamEnabled: true,
-    yayeNakerahEnabled: true,
-    fixedCompoundsEnabled: true
-  }).then((settings) => {
-    halfSpaceSettings.enabled = settings.officialRulesEnabled !== false;
-    halfSpaceSettings.mi = settings.halfSpaceMiEnabled !== false;
-    halfSpaceSettings.ha = settings.halfSpaceHaEnabled !== false;
-    halfSpaceSettings.suffix = settings.halfSpaceSuffixEnabled !== false;
-    halfSpaceSettings.bi = settings.halfSpaceBiEnabled !== false;
-    halfSpaceSettings.comparative = settings.halfSpaceComparativeEnabled !== false;
-    halfSpaceSettings.ham = settings.halfSpaceHamEnabled !== false;
-    halfSpaceSettings.indefiniteYa = settings.yayeNakerahEnabled !== false;
-    halfSpaceSettings.fixedCompounds = settings.fixedCompoundsEnabled !== false;
-    halfSpaceSettingsReady = true;
-  }).catch(() => {
-    halfSpaceSettingsReady = true;
-  });
-
-  browser.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local") return;
-    if (changes.ruleChanges || changes.disabledRuleIds) {
-      browser.runtime.sendMessage({ type: "autocorrect:get-rules" })
-        .then((result) => {
-          rules = normalizeRules(result);
-          rulesReady = true;
-        })
-        .catch(() => {});
-    }
-    if (changes.rules) {
-      rules = normalizeRules(changes.rules.newValue);
-      rulesReady = true;
-    }
-    if (changes.officialRulesEnabled) {
-      halfSpaceSettings.enabled = changes.officialRulesEnabled.newValue !== false;
-    }
-    if (changes.halfSpaceMiEnabled) {
-      halfSpaceSettings.mi = changes.halfSpaceMiEnabled.newValue !== false;
-    }
-    if (changes.halfSpaceHaEnabled) {
-      halfSpaceSettings.ha = changes.halfSpaceHaEnabled.newValue !== false;
-    }
-    if (changes.halfSpaceSuffixEnabled) {
-      halfSpaceSettings.suffix = changes.halfSpaceSuffixEnabled.newValue !== false;
-    }
-    if (changes.halfSpaceBiEnabled) {
-      halfSpaceSettings.bi = changes.halfSpaceBiEnabled.newValue !== false;
-    }
-    if (changes.halfSpaceComparativeEnabled) {
-      halfSpaceSettings.comparative = changes.halfSpaceComparativeEnabled.newValue !== false;
-    }
-    if (changes.halfSpaceHamEnabled) {
-      halfSpaceSettings.ham = changes.halfSpaceHamEnabled.newValue !== false;
-    }
-    if (changes.yayeNakerahEnabled) {
-      halfSpaceSettings.indefiniteYa = changes.yayeNakerahEnabled.newValue !== false;
-    }
-    if (changes.fixedCompoundsEnabled) {
-      halfSpaceSettings.fixedCompounds = changes.fixedCompoundsEnabled.newValue !== false;
-    }
-  });
 
   function normalizeRules(value) {
     if (!Array.isArray(value)) return [];
@@ -466,7 +397,7 @@
       setTimeout(() => restoreCaretAfterUndo(event.target), 0);
       return;
     }
-    if (!rulesReady || !halfSpaceSettingsReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
+    if (!rulesReady || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || !isDelimiter(event)) return;
     const target = event.target;
     if (event.key === " ") return; // Space is handled after the native input event.
 
