@@ -82,7 +82,6 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         """)
         self.driver.refresh()
         self.wait.until(lambda d: d.find_element(By.ID, "official-rules-enabled").is_selected())
-        self.wait.until(lambda d: d.find_element(By.ID, "preferred-words"))
 
     def _checked(self, element_id):
         return self.driver.find_element(By.ID, element_id).is_selected()
@@ -90,55 +89,62 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
     def _click(self, element_id):
         self.driver.find_element(By.ID, element_id).click()
 
-    def _storage_value(self, key):
-        return self.driver.execute_async_script("""
-            const done = arguments[0];
-            browser.storage.local.get(arguments[1])
-              .then((settings) => done(settings[arguments[1]]))
-              .catch((error) => done(String(error)));
-        """, key)
+    def _clear_status(self, element_id):
+        self.driver.execute_script(
+            "document.getElementById(arguments[0]).textContent = ''", element_id
+        )
 
-    def _wait_storage(self, key, expected):
-        self.wait.until(lambda d: self._storage_value(key) == expected)
+    def _click_and_wait(self, element_id, status_id, expected_text):
+        self._clear_status(status_id)
+        self._click(element_id)
+        self.wait.until(
+            lambda d: expected_text in d.find_element(By.ID, status_id).text
+        )
+
+    def _open_advanced_rules(self):
+        self._click("rules-toggle")
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "rules-content").get_attribute("hidden") is None
+        )
 
     def test_new_install_defaults_and_master_switch_preserve_granular_settings(self):
         self.assertTrue(self._checked("official-rules-enabled"))
         self.assertTrue(self._checked("half-space-mi"))
         self.assertFalse(self._checked("preferred-words"))
 
-        self._click("rules-toggle")
-        self.wait.until(lambda d: not d.find_element(By.ID, "rules-content").get_attribute("hidden"))
-        self._click("half-space-mi")
-        self._wait_storage("halfSpaceMiEnabled", False)
-        self._click("official-rules-enabled")
-        self._wait_storage("officialRulesEnabled", False)
-        self.wait.until(
-            lambda d: d.find_element(By.ID, "rules-summary").text == "غیرفعال"
+        self._open_advanced_rules()
+        self._click_and_wait(
+            "half-space-mi", "status", "تنظیمات رسم‌الخط ذخیره شد"
+        )
+        self._click_and_wait(
+            "official-rules-enabled", "status", "تنظیمات رسم‌الخط ذخیره شد"
         )
         self.driver.refresh()
 
         self.assertFalse(self._checked("official-rules-enabled"))
         self.assertFalse(self._checked("half-space-mi"))
 
-        self._click("official-rules-enabled")
-        self._wait_storage("officialRulesEnabled", True)
+        self._click_and_wait(
+            "official-rules-enabled", "status", "تنظیمات رسم‌الخط ذخیره شد"
+        )
         self.driver.refresh()
         self.assertTrue(self._checked("official-rules-enabled"))
         self.assertFalse(self._checked("half-space-mi"))
 
     def test_culture_dictionary_setting_is_independent_from_master_switch(self):
-        self._click("preferred-words")
-        self._wait_storage("preferredWordsEnabled", True)
-        self._click("official-rules-enabled")
-        self._wait_storage("officialRulesEnabled", False)
+        self._click_and_wait(
+            "preferred-words", "preferred-words-status", "روشن شد"
+        )
+        self._click_and_wait(
+            "official-rules-enabled", "status", "تنظیمات رسم‌الخط ذخیره شد"
+        )
         self.driver.refresh()
 
         self.assertFalse(self._checked("official-rules-enabled"))
         self.assertTrue(self._checked("preferred-words"))
 
     def test_backup_exports_and_restores_all_settings(self):
-        self._click("rules-toggle")
-        self.wait.until(lambda d: not d.find_element(By.ID, "rules-content").get_attribute("hidden"))
+        self._open_advanced_rules()
         desired = {
             "official-rules-enabled": False,
             "half-space-mi": False,
@@ -147,20 +153,24 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "review-show-suggestions": False,
             "review-show-warnings": True,
         }
-        storage_keys = {
-            "official-rules-enabled": "officialRulesEnabled",
-            "half-space-mi": "halfSpaceMiEnabled",
-            "preferred-words": "preferredWordsEnabled",
-            "book-preferred-spellings": "bookPreferredSpellingsEnabled",
-            "review-show-suggestions": "reviewShowSuggestions",
-            "review-show-warnings": "reviewShowWarnings",
+        status_for = {
+            "official-rules-enabled": ("status", "تنظیمات رسم‌الخط ذخیره شد"),
+            "half-space-mi": ("status", "تنظیمات رسم‌الخط ذخیره شد"),
+            "preferred-words": ("preferred-words-status", "روشن شد"),
+            "book-preferred-spellings": ("review-preferences-status", "تنظیمات بازبینی ذخیره شد"),
+            "review-show-suggestions": ("review-preferences-status", "تنظیمات بازبینی ذخیره شد"),
+            "review-show-warnings": ("review-preferences-status", "تنظیمات بازبینی ذخیره شد"),
         }
         for element_id, expected in desired.items():
             if self._checked(element_id) != expected:
-                self._click(element_id)
-            self._wait_storage(storage_keys[element_id], expected)
+                status_id, expected_text = status_for[element_id]
+                self._click_and_wait(element_id, status_id, expected_text)
 
         self._click("export")
+        self.wait.until(
+            lambda d: "پشتیبان تغییرات شخصی"
+            in d.find_element(By.ID, "status").text
+        )
         deadline = time.time() + 15
         backups = []
         while time.time() < deadline:
@@ -178,11 +188,16 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self.assertEqual(backup.get("reviewShowSuggestions"), False)
         self.assertEqual(backup.get("reviewShowWarnings"), True)
 
-        self._click("official-rules-enabled")
-        self._click("preferred-words")
+        self._click_and_wait(
+            "official-rules-enabled", "status", "تنظیمات رسم‌الخط ذخیره شد"
+        )
+        self._click_and_wait(
+            "preferred-words", "preferred-words-status", "خاموش شد"
+        )
         self.driver.find_element(By.ID, "import-file").send_keys(str(backup_path))
         self.wait.until(
-            lambda d: "پشتیبان" in d.find_element(By.ID, "import-status").text
+            lambda d: "پشتیبان با موفقیت بازیابی شد"
+            in d.find_element(By.ID, "import-status").text
         )
         self.driver.refresh()
 
