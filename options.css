@@ -45,6 +45,7 @@ h1 { margin: 0; font-size: 27px; font-weight: 700; color: #203c38; }
 .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
 .setting-row { display: flex; min-width: 0; align-items: flex-start; gap: 9px; padding: 10px 0; border-top: 1px solid #edf0f0; cursor: pointer; }
 .setting-row input { flex: 0 0 auto; margin: 4px 0 0; accent-color: #287c70; }
+.setting-master { padding-inline: 16px; }
 .setting-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .setting-copy strong { color: #4d625e; font-size: 13px; font-weight: 600; }
 .setting-copy small { color: #758581; font-size: 12px; line-height: 1.6; }
