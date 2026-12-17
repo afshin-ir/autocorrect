@@ -2,6 +2,7 @@
   let rules = [];
   let rulesReady = false;
   const halfSpaceSettings = { enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
+  let compoundSuffixes = ["کننده", "دهنده"];
   const halfSpaceExceptions = new Set(["تنها", "رها", "بها", "آها", "مها"]);
   const biPrefixWords = ["تردید", "توجّه", "توجه", "حاصل", "حساب", "حوصله", "جهت", "قرار"];
   const biExceptionWords = ["جا", "چاره", "خود", "داد", "دل", "راه", "زار", "عار", "کار", "نوا", "هوش", "هوده", "گانه"];
@@ -29,6 +30,21 @@
     })
     .catch(() => {});
 
+  if (browser.storage?.local?.get) {
+    browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] }).then((settings) => {
+      if (Array.isArray(settings.compoundSuffixes)) compoundSuffixes = settings.compoundSuffixes;
+    }).catch(() => {});
+  }
+  if (browser.storage?.onChanged) {
+    browser.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes.compoundSuffixes) {
+        compoundSuffixes = Array.isArray(changes.compoundSuffixes.newValue)
+          ? changes.compoundSuffixes.newValue
+          : ["کننده", "دهنده"];
+      }
+    });
+  }
+
   function normalizeRules(value) {
     if (!Array.isArray(value)) return [];
     return value
@@ -54,6 +70,10 @@
   }
 
   function formatComparative(stem, suffix) {
+    const engine = globalThis.DasturkhatRuleEngine;
+    if (engine && typeof engine.joinWithSuffix === "function") {
+      return engine.joinWithSuffix(stem, suffix);
+    }
     const cleanStem = stem.replace(/\u200c+$/u, "");
     const finalLetter = [...cleanStem].pop() || "";
     const separator = nonJoiningFinalLetters.has(finalLetter) ? "" : "\u200c";
@@ -63,7 +83,7 @@
     if (!halfSpaceSettings.enabled) return null;
     const engine = globalThis.DasturkhatRuleEngine;
     if (!engine || typeof engine.analyzeRule !== "function") return null;
-    const result = engine.analyzeRule(text, ruleId, { mode: "typing" });
+    const result = engine.analyzeRule(text, ruleId, { mode: "typing", context: { compoundSuffixes } });
     const candidates = result.fixes.filter((fix) => fix.end === text.length);
     if (candidates.length !== 1) return null;
     const fix = candidates[0];
@@ -248,6 +268,8 @@
     }
 
     if (halfSpaceSettings.fixedCompounds) {
+      const productiveSuffixCorrection = findEngineRuleCorrection(text, "fa.compounds.productive-suffixes");
+      if (productiveSuffixCorrection) return productiveSuffixCorrection;
       const compoundCorrection = findEngineRuleCorrection(text, "fa.compounds.explicit-examples");
       if (compoundCorrection) return compoundCorrection;
       const connectiveCorrection = findEngineRuleCorrection(text, "fa.compounds.prepositions-conjunctions");
