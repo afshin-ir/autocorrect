@@ -546,9 +546,20 @@ async function updateCompoundSuffixes(next) {
 
 async function loadCompoundSuffixes() {
   const settings = await browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] });
-  compoundSuffixes = Array.isArray(settings.compoundSuffixes)
+  const storedSuffixes = Array.isArray(settings.compoundSuffixes);
+  const loadedSuffixes = storedSuffixes
     ? [...new Set(settings.compoundSuffixes.map(normalizeCompoundSuffix).filter(isValidCompoundSuffix))]
     : ["کننده", "دهنده"];
+  // Older versions appended new suffixes, so migrate their oldest-first list once.
+  compoundSuffixes = storedSuffixes && settings.compoundSuffixOrderVersion !== 1
+    ? loadedSuffixes.reverse()
+    : loadedSuffixes;
+  if (storedSuffixes && settings.compoundSuffixOrderVersion !== 1) {
+    await browser.storage.local.set({
+      compoundSuffixes,
+      compoundSuffixOrderVersion: 1
+    });
+  }
   renderCompoundSuffixes();
 }
 
@@ -566,7 +577,7 @@ $("compound-suffix-add").addEventListener("click", async () => {
     status.classList.add("error");
     return;
   }
-  await updateCompoundSuffixes([...compoundSuffixes, suffix]);
+  await updateCompoundSuffixes([suffix, ...compoundSuffixes]);
   if (!status.classList.contains("error")) {
     input.value = "";
     renderCompoundSuffixSuggestions();
