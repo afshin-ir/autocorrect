@@ -1,7 +1,7 @@
 "use strict";
 
 /*
- * Central policy adapter between legacy options storage and stable rule IDs.
+ * Central policy adapter between user settings and stable rule IDs.
  * This module is deliberately review-only: it does not authorize automatic fixes.
  */
 const OFFICIAL_RULE_IDS = Object.freeze([

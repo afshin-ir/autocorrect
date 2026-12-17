@@ -21,7 +21,6 @@ const bookPreferredSpellingsInput = $("book-preferred-spellings");
 const reviewShowWarningsInput = $("review-show-warnings");
 const rulesToggle = $("rules-toggle");
 const rulesContent = $("rules-content");
-const ruleInputs = [halfSpaceMiInput, halfSpaceHaInput, halfSpaceSuffixInput, halfSpaceBiInput, halfSpaceComparativeInput, halfSpaceHamInput, halfSpaceYaInput, halfSpaceFixedInput];
 const symbolTriggers = new Set([
   ":_-:", ":_(:", ":_):", ":---:", ":--:", ":-:", ":!:", ":!!:", ":!?:", ":?:",
   ":.:", ":':", ":/:", ":\\:", ":^-:", ":^(:", ":^):", ":<<:", ":>>:",
@@ -715,9 +714,6 @@ $("import-file").addEventListener("change", async (event) => {
         "preferredWordsEnabled"
       ]) {
         if (typeof data[key] === "boolean") legacyPreferredWordSettings[key] = data[key];
-      }
-      if (typeof data.preferredWordsEnabled === "boolean") {
-        legacyPreferredWordSettings.preferredWordsEnabled = data.preferredWordsEnabled;
       }
       if (data.preferredWordOverrides && typeof data.preferredWordOverrides === "object" && !Array.isArray(data.preferredWordOverrides)) {
         legacyPreferredWordSettings.preferredWordOverrides = Object.fromEntries(

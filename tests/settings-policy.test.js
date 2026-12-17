@@ -56,6 +56,13 @@ test("the master official-rules switch disables every book-based rule without di
   });
   for (const id of OFFICIAL_RULE_IDS) assert.equal(mapped[id], false, id);
   assert.equal(mapped["fa.spellings.culture-dictionary"], true);
+
+  const { analyzeExperimentalText } = require("../core/experimental-engine.js");
+  const result = analyzeExperimentalText("یک صد؛ طاوس؛ از جهت", {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ officialRulesEnabled: false })
+  });
+  assert.equal(result.diagnostics.filter((item) => OFFICIAL_RULE_IDS.includes(item.ruleId)).length, 0);
 });
 
 test("the master switch preserves granular preferences when enabled", () => {
