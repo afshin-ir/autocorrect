@@ -32,6 +32,12 @@ jobs:
             echo "Checking JavaScript: $file"
             node --check "$file"
           done
+      - name: راه‌اندازی Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: اجرای آزمون‌های واحد Node.js
+        run: node --test tests/*.test.js
       - name: بسته‌بندی افزونه
         shell: bash
         run: |
@@ -44,6 +50,7 @@ jobs:
           unzip -Z1 "dist/Dasturkhat-0.3.70pre10.xpi" | grep -Fxq "data/culture-spellings.json"
           unzip -Z1 "dist/Dasturkhat-0.3.70pre10.xpi" | grep -Fxq "data/book-approved-spellings.json"
       - name: انتشار در GitHub Releases
+        if: false
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
