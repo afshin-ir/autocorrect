@@ -279,9 +279,33 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         )
         self.driver.refresh()
         for element_id, expected in desired.items():
-            self.wait.until(
-                lambda d, key=element_id, value=expected: self._checked(key) == value
-            )
+            try:
+                self.wait.until(
+                    lambda d, key=element_id, value=expected: self._checked(key) == value
+                )
+            except Exception as error:
+                actual = self.driver.execute_script("""
+                    return Object.fromEntries(
+                      ["official-rules-enabled", "half-space-mi", "preferred-words",
+                       "book-preferred-spellings", "review-show-suggestions",
+                       "review-show-warnings"].map((id) => {
+                        const el = document.getElementById(id);
+                        return [id, el ? el.checked : null];
+                      })
+                    );
+                """)
+                storage = self.driver.execute_async_script("""
+                    const done = arguments[0];
+                    browser.storage.local.get([
+                      "officialRulesEnabled", "halfSpaceMiEnabled", "preferredWordsEnabled",
+                      "bookPreferredSpellingsEnabled", "reviewShowSuggestions",
+                      "reviewShowWarnings"
+                    ]).then(done).catch((error) => done({error: String(error)}));
+                """)
+                self.fail(
+                    f"Setting {element_id!r} did not restore after reload; expected={expected!r}, "
+                    f"controls={actual!r}, storage={storage!r}; wait error={error!r}"
+                )
 
         for element_id, expected in desired.items():
             self.assertEqual(
