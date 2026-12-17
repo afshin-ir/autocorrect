@@ -386,23 +386,23 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             return !highlights || ![...highlights].some((range) => range.toString() === "هم اتاق");
         """))
 
+        # Ask the real review controller to review the unchanged text again.
         self.driver.execute_script("""
-            const editor = document.getElementById("editable");
-            const result = DasturkhatRuleEngine.analyze(editor.textContent, { mode: "review" });
-            DasturkhatReviewUI.show(editor, result.diagnostics);
+            document.getElementById("editable").dispatchEvent(new Event("input", { bubbles: true }));
         """)
+        time.sleep(0.8)
         self.assertFalse(self.driver.execute_script("""
             const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
             return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
         """))
 
+        # A genuine text change resets the ignore choice and allows review again.
         self.driver.execute_script("""
             const editor = document.getElementById("editable");
             editor.textContent += " ";
-            const result = DasturkhatRuleEngine.analyze(editor.textContent, { mode: "review" });
-            DasturkhatReviewUI.show(editor, result.diagnostics);
+            editor.dispatchEvent(new Event("input", { bubbles: true }));
         """)
-        self.assertTrue(self.driver.execute_script("""
+        self.wait.until(lambda driver: driver.execute_script("""
             const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
             return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
         """))
