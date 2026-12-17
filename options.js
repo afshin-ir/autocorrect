@@ -25,6 +25,7 @@ let cultureAmbiguous = new Set();
 let cultureOverrides = {};
 let cultureDisabled = new Set();
 let editingCultureWord = null;
+let compoundSuffixes = ["کننده", "دهنده"];
 
 async function loadDefaultRules() {
   const response = await fetch(browser.runtime.getURL("dictionary.json"));
@@ -492,6 +493,83 @@ preferredWordsInput.addEventListener("change", async () => {
   }
 });
 
+function normalizeCompoundSuffix(value) {
+  return String(value || "").normalize("NFC").trim().replace(/^[\\s\\u200c]+|[\\s\\u200c]+$/gu, "");
+}
+
+function renderCompoundSuffixes() {
+  const list = $("compound-suffix-list");
+  list.replaceChildren();
+  for (const suffix of compoundSuffixes) {
+    const item = document.createElement("span");
+    item.className = "compound-suffix-item";
+    const label = document.createElement("strong");
+    label.textContent = suffix;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "compound-suffix-remove";
+    remove.textContent = "حذف";
+    remove.setAttribute("aria-label", `حذف پسوند ${suffix}`);
+    remove.addEventListener("click", () => updateCompoundSuffixes(compoundSuffixes.filter((item) => item !== suffix)));
+    item.append(label, remove);
+    list.append(item);
+  }
+  if (!compoundSuffixes.length) {
+    const empty = document.createElement("span");
+    empty.className = "empty";
+    empty.textContent = "هنوز پسوندی ثبت نشده است.";
+    list.append(empty);
+  }
+}
+
+async function updateCompoundSuffixes(next) {
+  const previous = compoundSuffixes;
+  compoundSuffixes = [...new Set(next.map(normalizeCompoundSuffix).filter(Boolean))];
+  try {
+    await browser.storage.local.set({ compoundSuffixes });
+    renderCompoundSuffixes();
+    const status = $("compound-suffix-status");
+    status.textContent = "فهرست پسوندها ذخیره شد.";
+    status.classList.remove("error");
+  } catch {
+    compoundSuffixes = previous;
+    const status = $("compound-suffix-status");
+    status.textContent = "ذخیرهٔ فهرست پسوندها ناموفق بود.";
+    status.classList.add("error");
+    renderCompoundSuffixes();
+  }
+}
+
+async function loadCompoundSuffixes() {
+  const settings = await browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] });
+  compoundSuffixes = Array.isArray(settings.compoundSuffixes)
+    ? [...new Set(settings.compoundSuffixes.map(normalizeCompoundSuffix).filter(Boolean))]
+    : ["کننده", "دهنده"];
+  renderCompoundSuffixes();
+}
+
+$("compound-suffix-add").addEventListener("click", async () => {
+  const input = $("compound-suffix-input");
+  const suffix = normalizeCompoundSuffix(input.value);
+  const status = $("compound-suffix-status");
+  if (!suffix || !/[\\p{L}]/u.test(suffix) || /[\\s\\u200c]/u.test(suffix)) {
+    status.textContent = "پسوند باید یک رشتهٔ پیوسته از حروف باشد.";
+    status.classList.add("error");
+    return;
+  }
+  if (compoundSuffixes.includes(suffix)) {
+    status.textContent = `«${suffix}» از قبل ثبت شده است.`;
+    status.classList.add("error");
+    return;
+  }
+  await updateCompoundSuffixes([...compoundSuffixes, suffix]);
+  input.value = "";
+  input.focus();
+});
+$("compound-suffix-input").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") $("compound-suffix-add").click();
+});
+
 function beginEdit(rule) {
   hideSuggestions();
   editingTrigger = rule.trigger;
@@ -616,10 +694,17 @@ $("import-file").addEventListener("change", async (event) => {
           entry.form.trim().length <= 128 && ["preferred", "accepted"].includes(entry.type)
         ).map((entry) => ({ form: entry.form.normalize("NFC").trim(), type: entry.type }));
       }
+      if (Array.isArray(data.compoundSuffixes)) {
+        legacyPreferredWordSettings.compoundSuffixes = [...new Set(data.compoundSuffixes
+          .filter((suffix) => typeof suffix === "string")
+          .map(normalizeCompoundSuffix)
+          .filter((suffix) => suffix && /[\\p{L}]/u.test(suffix) && !/[\\s\\u200c]/u.test(suffix)))];
+      }
       if (Object.keys(legacyPreferredWordSettings).length) {
         await browser.storage.local.set(legacyPreferredWordSettings);
         await loadReviewPreferences();
         await loadCultureSettings();
+        await loadCompoundSuffixes();
       }
     }
     render();
@@ -645,7 +730,8 @@ $("export").addEventListener("click", async () => {
         "preferredWordsEnabled",
         "preferredWordOverrides",
         "preferredWordDisabled",
-        "preferredWordCustomEntries"
+        "preferredWordCustomEntries",
+        "compoundSuffixes"
       ]))
     };
     const now = new Date();
@@ -674,6 +760,7 @@ $("reset").addEventListener("click", async () => {
     await loadCultureWords();
     await loadCultureSettings();
     await loadReviewPreferences();
+    await loadCompoundSuffixes();
     rules = await browser.runtime.sendMessage({ type: "autocorrect:get-rules" });
     await loadDefaultRules().catch(() => { defaultRules = []; });
     render();
