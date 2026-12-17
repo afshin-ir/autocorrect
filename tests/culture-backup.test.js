@@ -27,14 +27,19 @@ test("culture dictionary settings and personal overrides are retained", () => {
   assert.match(engine, /cultureSpellingsRule/);
 });
 
-test("culture dictionary control is optional and its manager is available", () => {
+test("culture dictionary search is always visible and uses concise wording", () => {
   assert.match(optionsHtml, /id="preferred-words" type="checkbox"/);
-  assert.match(optionsHtml, /به‌طور پیش‌فرض خاموش است/);
-  assert.match(optionsHtml, /id="culture-toggle"/);
   assert.match(optionsHtml, /id="culture-search"/);
+  assert.match(optionsHtml, /جست‌وجو در واژه‌های فرهنگ املایی خط فارسی/);
+  assert.doesNotMatch(optionsHtml, /به‌طور پیش‌فرض خاموش است/);
+  assert.doesNotMatch(optionsHtml, /تغییرها فقط در همین دستگاه ذخیره می‌شوند/);
+  assert.doesNotMatch(optionsHtml, /برای دیدن مدخل‌ها/);
+  assert.doesNotMatch(optionsHtml, /id="culture-toggle"/);
+  assert.doesNotMatch(optionsHtml, /مدخل/);
   assert.match(optionsSource, /loadCultureWords/);
   assert.match(optionsSource, /renderCultureManager/);
   assert.match(optionsSource, /preferredWordsEnabled: false/);
+  assert.doesNotMatch(optionsSource, /culturePanelExpanded|cultureToggle|مدخل/);
   assert.equal(data.words.length, 30867);
 });
 
