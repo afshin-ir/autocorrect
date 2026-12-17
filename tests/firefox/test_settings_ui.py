@@ -38,8 +38,9 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
 
         cls.options_url = f"moz-extension://{extension_uuid}/options.html"
         cls.driver.set_context("chrome")
-        cls.driver.get(cls.options_url)
+        cls.driver.execute_script("window.open(arguments[0], '_blank')", cls.options_url)
         cls.driver.set_context("content")
+        cls.driver.switch_to.window(cls.driver.window_handles[-1])
         cls.wait = WebDriverWait(cls.driver, 15)
         cls.wait.until(lambda d: d.find_element(By.ID, "official-rules-enabled"))
 
