@@ -252,6 +252,8 @@
       if (compoundCorrection) return compoundCorrection;
       const connectiveCorrection = findEngineRuleCorrection(text, "fa.compounds.prepositions-conjunctions");
       if (connectiveCorrection) return connectiveCorrection;
+      const compoundSyntaxCorrection = findEngineRuleCorrection(text, "fa.compounds.pages69-70-explicit-forms");
+      if (compoundSyntaxCorrection) return compoundSyntaxCorrection;
     }
 
     const numberCorrection = findEngineRuleCorrection(text, "fa.numbers.explicit-examples");
