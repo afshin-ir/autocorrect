@@ -205,6 +205,13 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             [row.find_element(By.TAG_NAME, "td").text for row in rows],
             ["آزمایشی", "کننده", "دهنده"],
         )
+        self.driver.refresh()
+        self.wait.until(lambda d: d.find_element(By.ID, "compound-suffix-list").text.startswith("آزمایشی"))
+        rows = self.driver.find_elements(By.CSS_SELECTOR, "#compound-suffix-list tr")
+        self.assertEqual(
+            [row.find_element(By.TAG_NAME, "td").text for row in rows],
+            ["آزمایشی", "کننده", "دهنده"],
+        )
 
     def test_culture_dictionary_setting_remains_independent(self):
         self.assertFalse(self._checked("preferred-words"))
