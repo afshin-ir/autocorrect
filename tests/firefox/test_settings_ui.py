@@ -55,7 +55,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         cls.driver.set_context("content")
         cls.driver.switch_to.window(cls.driver.window_handles[-1])
         cls.wait = WebDriverWait(cls.driver, 15)
-        cls.wait.until(lambda d: d.find_element(By.ID, "half-space-title"))
+        cls.wait.until(lambda d: d.find_element(By.ID, "culture-title"))
 
     @classmethod
     def tearDownClass(cls):
@@ -72,7 +72,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
               .catch((error) => done(String(error)));
         """)
         self.driver.refresh()
-        self.wait.until(lambda d: d.find_element(By.ID, "half-space-title"))
+        self.wait.until(lambda d: d.find_element(By.ID, "culture-title"))
 
     def _checked(self, element_id):
         return self.driver.find_element(By.ID, element_id).is_selected()
@@ -92,16 +92,11 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             lambda d: expected_text in d.find_element(By.ID, status_id).text
         )
 
-    def test_official_rules_section_has_no_checkboxes_and_states_always_on(self):
-        section = self.driver.find_element(By.CSS_SELECTOR, ".half-space-settings")
-        self.assertEqual(
-            section.find_elements(By.CSS_SELECTOR, 'input[type="checkbox"]'),
-            [],
-            "Official orthography settings must not contain toggle checkboxes",
-        )
-        self.assertIn("همیشه فعال‌اند", section.text)
+    def test_removed_official_rules_explanatory_card_stays_absent(self):
+        self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, ".half-space-settings"))
+        self.assertFalse(self.driver.find_elements(By.ID, "half-space-title"))
         self.assertFalse(self.driver.find_elements(By.ID, "official-rules-enabled"))
-        self.assertFalse(self.driver.find_elements(By.ID, "half-space-mi"))
+        self.assertTrue(self.driver.find_elements(By.ID, "culture-title"))
 
     def test_culture_dictionary_setting_remains_independent(self):
         self.assertFalse(self._checked("preferred-words"))
