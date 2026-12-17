@@ -2,6 +2,7 @@
 
 const { createRuleRegistry } = require("./rule-registry.js");
 const { analyzeText } = require("./engine.js");
+const { joinWithSuffix } = require("./persian-joining.js");
 const { applyFixes } = require("./diagnostics.js");
 const { experimentalLexicon } = require("./data/experimental-lexicon.js");
 const {
@@ -83,6 +84,7 @@ module.exports = {
   experimentalRegistry,
   analyzeExperimentalText,
   analyzeExperimentalRule,
+  joinWithSuffix,
   applyFixes,
   mapLegacyRuleSettings,
   readReviewPreferences,
