@@ -163,7 +163,7 @@ tbody tr:hover { background: #fbfcfc; }
 .compound-suffix-table th, .compound-suffix-table td { padding: 11px 20px; border-bottom: 1px solid #edf0f0; font-size: 13px; }
 .compound-suffix-table th { color: #fff; background: #287c70; font-size: 12px; font-weight: 700; letter-spacing: .02em; border-bottom: 3px solid #a3d4c9; }
 .compound-suffix-table th + th { border-inline-start: 1px solid #ffffff40; }
-.compound-suffix-table th.actions-heading { text-align: center; }
+.compound-suffix-table th.actions-heading { text-align: right; padding-inline-end: 27px; }
 .compound-suffix-table td { color: #2d3d3a; }
 .compound-suffix-table .row-actions { width: 120px; }
 @media (max-width: 760px) {
