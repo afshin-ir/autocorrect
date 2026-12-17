@@ -166,6 +166,46 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             lambda d: "آزمایشی" not in d.find_element(By.ID, "compound-suffix-list").text
         )
 
+    def test_compound_suffixes_are_migrated_to_newest_first_order(self):
+        self.driver.execute_async_script("""
+            const done = arguments[0];
+            browser.storage.local.set({
+              compoundSuffixes: ["کننده", "دهنده", "کنشگر"]
+            }).then(() => done(true)).catch((error) => done(String(error)));
+        """)
+        self.driver.refresh()
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "compound-suffix-list").text.startswith("کنشگر")
+        )
+        rows = self.driver.find_elements(By.CSS_SELECTOR, "#compound-suffix-list tr")
+        self.assertEqual(
+            [row.find_element(By.TAG_NAME, "td").text for row in rows],
+            ["کنشگر", "دهنده", "کننده"],
+        )
+        stored = self.driver.execute_async_script("""
+            const done = arguments[0];
+            browser.storage.local.get([
+              "compoundSuffixes",
+              "compoundSuffixOrderVersion"
+            ]).then(done).catch((error) => done({ error: String(error) }));
+        """)
+        self.assertEqual(stored["compoundSuffixes"], ["کنشگر", "دهنده", "کننده"])
+        self.assertEqual(stored["compoundSuffixOrderVersion"], 1)
+
+    def test_new_compound_suffix_is_inserted_at_the_top(self):
+        suffix_input = self.driver.find_element(By.ID, "compound-suffix-input")
+        suffix_input.send_keys("آزمایشی")
+        self._click("compound-suffix-add")
+        self.wait.until(
+            lambda d: d.find_element(By.CSS_SELECTOR, "#compound-suffix-list tr")
+            .find_element(By.TAG_NAME, "td").text == "آزمایشی"
+        )
+        rows = self.driver.find_elements(By.CSS_SELECTOR, "#compound-suffix-list tr")
+        self.assertEqual(
+            [row.find_element(By.TAG_NAME, "td").text for row in rows],
+            ["آزمایشی", "کننده", "دهنده"],
+        )
+
     def test_culture_dictionary_setting_remains_independent(self):
         self.assertFalse(self._checked("preferred-words"))
         self._click_and_wait(
