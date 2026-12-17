@@ -248,6 +248,8 @@
     }
 
     if (halfSpaceSettings.fixedCompounds) {
+      const productiveSuffixCorrection = findEngineRuleCorrection(text, "fa.compounds.productive-suffixes");
+      if (productiveSuffixCorrection) return productiveSuffixCorrection;
       const compoundCorrection = findEngineRuleCorrection(text, "fa.compounds.explicit-examples");
       if (compoundCorrection) return compoundCorrection;
       const connectiveCorrection = findEngineRuleCorrection(text, "fa.compounds.prepositions-conjunctions");
