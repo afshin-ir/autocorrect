@@ -18,7 +18,7 @@
   let activeDiagnostics = [];
   let activeRanges = [];
   let popup = null;
-  let ignored = new Set();
+  let ignored = [];
   let lastEditorText = null;
 
   function ensureStyle() {
@@ -97,6 +97,35 @@
     return [item.ruleId, item.start, item.end, item.text, (item.replacements || []).join("\u0001")].join("|");
   }
 
+  function updateIgnoredRanges(previousText, currentText) {
+    let prefix = 0;
+    while (prefix < previousText.length && prefix < currentText.length &&
+           previousText[prefix] === currentText[prefix]) prefix++;
+
+    let suffix = 0;
+    while (suffix < previousText.length - prefix &&
+           suffix < currentText.length - prefix &&
+           previousText[previousText.length - 1 - suffix] ===
+             currentText[currentText.length - 1 - suffix]) suffix++;
+
+    const oldChangeEnd = previousText.length - suffix;
+    const newChangeEnd = currentText.length - suffix;
+    const delta = newChangeEnd - oldChangeEnd;
+
+    ignored = ignored.flatMap((item) => {
+      if (item.end <= prefix) return [item];
+      if (item.start >= oldChangeEnd) {
+        return [{ ...item, start: item.start + delta, end: item.end + delta }];
+      }
+      return [];
+    });
+  }
+
+  function isIgnored(item) {
+    const key = diagnosticKey(item);
+    return ignored.some((entry) => diagnosticKey(entry) === key);
+  }
+
   function paint() {
     clearHighlights();
     activeRanges = [];
@@ -108,7 +137,7 @@
     for (const item of activeDiagnostics) {
       if (!Number.isInteger(item.start) || !Number.isInteger(item.end) ||
           item.start < 0 || item.end <= item.start || item.end > totalLength ||
-          ignored.has(diagnosticKey(item))) continue;
+          isIgnored(item)) continue;
       const range = rangeFor(nodes, item.start, item.end);
       if (!range) continue;
       const severity = HIGHLIGHT_NAMES[item.severity] ? item.severity : "suggestion";
@@ -161,7 +190,7 @@
       if (proposed) applyReplacement(item, proposed);
     }));
     actions.appendChild(makeButton("نادیده بگیر", "dru-muted", () => {
-      ignored.add(diagnosticKey(item));
+      if (!isIgnored(item)) ignored.push({ ...item, replacements: [...item.replacements] });
       clearPopup();
       paint();
     }));
@@ -252,7 +281,11 @@
     if (!globalThis.CSS?.highlights || !globalThis.Highlight) return false;
     ensureStyle();
     const currentText = editor.textContent || "";
-    if (activeEditor !== editor || currentText !== lastEditorText) ignored.clear();
+    if (activeEditor !== editor) {
+      ignored = [];
+    } else if (currentText !== lastEditorText && lastEditorText !== null) {
+      updateIgnoredRanges(lastEditorText, currentText);
+    }
     activeEditor = editor;
     lastEditorText = currentText;
     activeDiagnostics = diagnostics.filter((item) =>
@@ -269,7 +302,7 @@
     activeEditor = null;
     activeDiagnostics = [];
     activeRanges = [];
-    ignored.clear();
+    ignored = [];
     lastEditorText = null;
   }
 
