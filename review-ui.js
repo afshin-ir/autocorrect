@@ -259,7 +259,6 @@
       item && Number.isInteger(item.start) && Number.isInteger(item.end) &&
       typeof item.text === "string" && Array.isArray(item.replacements)
     );
-    ignored.clear();
     paint();
     return true;
   }
