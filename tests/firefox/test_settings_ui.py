@@ -95,6 +95,8 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self.assertTrue(self._checked("half-space-mi"))
         self.assertFalse(self._checked("preferred-words"))
 
+        self._click("rules-toggle")
+        self.wait.until(lambda d: not d.find_element(By.ID, "rules-content").get_attribute("hidden"))
         self._click("half-space-mi")
         self.wait.until(lambda d: "ذخیره شد" in d.find_element(By.ID, "status").text)
         self._click("official-rules-enabled")
@@ -125,6 +127,8 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self.assertTrue(self._checked("preferred-words"))
 
     def test_backup_exports_and_restores_all_settings(self):
+        self._click("rules-toggle")
+        self.wait.until(lambda d: not d.find_element(By.ID, "rules-content").get_attribute("hidden"))
         desired = {
             "official-rules-enabled": False,
             "half-space-mi": False,
