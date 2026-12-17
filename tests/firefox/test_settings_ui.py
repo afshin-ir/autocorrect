@@ -192,7 +192,13 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self._click_and_wait(
             "preferred-words", "preferred-words-status", "خاموش شد"
         )
-        self.driver.find_element(By.ID, "import-file").send_keys(str(backup_path))
+        import_input = self.driver.find_element(By.ID, "import-file")
+        # Firefox/Selenium does not reliably dispatch change for a hidden file input.
+        # Reveal the native input for automation, then exercise the real file selection.
+        self.driver.execute_script(
+            "arguments[0].removeAttribute('hidden')", import_input
+        )
+        import_input.send_keys(str(backup_path))
         self.wait.until(
             lambda d: d.find_element(By.ID, "import-status").text.strip() != ""
         )
