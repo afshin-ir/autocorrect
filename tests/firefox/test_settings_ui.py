@@ -18,13 +18,8 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.download_dir = tempfile.TemporaryDirectory(prefix="dasturkhat-downloads-")
-        extension_uuid = "12345678-1234-1234-1234-123456789abc"
         options = Options()
         options.add_argument("-headless")
-        options.set_preference(
-            "extensions.webextensions.uuids",
-            json.dumps({"autocorrect-fa@afshin-ir.github.io": extension_uuid}),
-        )
         options.set_preference("browser.download.folderList", 2)
         options.set_preference("browser.download.dir", cls.download_dir.name)
         options.set_preference(
@@ -36,9 +31,27 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         if cls.addon_id != "autocorrect-fa@afshin-ir.github.io":
             raise RuntimeError(f"Unexpected extension ID: {cls.addon_id!r}")
 
-        cls.options_url = f"moz-extension://{extension_uuid}/options.html"
         cls.driver.set_context("chrome")
-        cls.driver.execute_script("window.open(arguments[0], '_blank')", cls.options_url)
+        cls.options_url = cls.driver.execute_async_script("""
+            const done = arguments[0];
+            const { AddonManager } = ChromeUtils.importESModule(
+              "resource://gre/modules/AddonManager.sys.mjs"
+            );
+            const { Services } = ChromeUtils.importESModule(
+              "resource://gre/modules/Services.sys.mjs"
+            );
+            AddonManager.getAddonByID("autocorrect-fa@afshin-ir.github.io").then((addon) => {
+              if (!addon) throw new Error("Installed Dasturkhat add-on was not found");
+              const url = addon.getResourceURI("options.html").spec;
+              const tab = gBrowser.addTab(url, {
+                triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()
+              });
+              gBrowser.selectedTab = tab;
+              done(url);
+            }).catch((error) => done({ error: String(error) }));
+        """)
+        if isinstance(cls.options_url, dict):
+            raise RuntimeError(cls.options_url.get("error", "Could not open options page"))
         cls.driver.set_context("content")
         cls.driver.switch_to.window(cls.driver.window_handles[-1])
         cls.wait = WebDriverWait(cls.driver, 15)
