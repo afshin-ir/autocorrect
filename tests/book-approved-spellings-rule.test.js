@@ -69,7 +69,7 @@ test("runs only in review mode", () => {
   assert.equal(byRule(run("اطاق", "typing")).length, 0);
 });
 
-test("honors the independent book-spelling preference", () => {
+test("legacy preference cannot reactivate optional book spellings", () => {
   const input = "اطاق";
   const enabled = analyzeExperimentalText(input, {
     mode: "review",
