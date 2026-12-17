@@ -176,63 +176,28 @@ tbody tr:hover { background: #fbfcfc; }
 }
 
 
-/* Colored labels for table columns, matching the culture-dictionary heading. */
+/* Distinguish table column headings with blue text only. */
 .bank-table thead,
-.compound-suffix-table thead { background: transparent; }
+.compound-suffix-table thead {
+  background: transparent;
+}
 
 .bank-table th,
 .compound-suffix-table th {
-  color: #294540;
+  color: #2563a6;
   background: transparent;
   border-bottom: 0;
 }
 
 .bank-table th > span,
 .compound-suffix-table th > span {
-  display: inline-block;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: #287c70;
-  color: #fff;
-}
-
-.compound-suffix-table th + th { border-inline-start: 0; }
-
-
-/* One continuous orange divider, aligned with the outer edges of the header text. */
-.bank-table thead tr,
-.compound-suffix-table thead tr {
-  position: relative;
-}
-
-.bank-table thead tr::after,
-.compound-suffix-table thead tr::after {
-  position: absolute;
-  inset-inline: 20px;
-  bottom: 0;
-  height: 2px;
-  background: #e58a32;
-  content: "";
-  pointer-events: none;
-}
-
-.bank-table th,
-.compound-suffix-table th {
-  border-bottom: 0;
-}
-
-.bank-table th > span,
-.compound-suffix-table th > span {
+  display: inline;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #294540;
+  color: #2563a6;
+  font-weight: 700;
 }
 
-@media (max-width: 760px) {
-  .bank-table thead tr::after,
-  .compound-suffix-table thead tr::after {
-    inset-inline: 12px;
-  }
-}
+.compound-suffix-table th + th { border-inline-start: 0; }
