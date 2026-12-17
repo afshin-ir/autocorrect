@@ -86,6 +86,13 @@ test("normalizes, validates, and deduplicates configured suffixes", () => {
   assert.deepEqual(normalizeSuffixes([]), []);
 });
 
+
+test("supports a stem that already contains an internal half-space", () => {
+  const input = "دست‌نویس کننده";
+  const result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "دست‌نویس‌کننده");
+});
+
 test("supports a custom suffix after a non-joining final letter", () => {
   const input = "دریا ساز";
   const result = run(input, "review", ["ساز"]);
