@@ -32,12 +32,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-0.3.70pre5.xpi" \
+          zip -qr "dist/Dasturkhat-0.3.70pre6.xpi" \
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
-          unzip -t "dist/Dasturkhat-0.3.70pre5.xpi"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre5.xpi" | grep -Fxq "data/culture-spellings.json"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre5.xpi" | grep -Fxq "data/book-approved-spellings.json"
+          unzip -t "dist/Dasturkhat-0.3.70pre6.xpi"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre6.xpi" | grep -Fxq "data/culture-spellings.json"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre6.xpi" | grep -Fxq "data/book-approved-spellings.json"
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۵
+          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۶
 
           این بسته اصلاحات رابط کاربری پیش‌انتشار قبلی را دربر دارد. شمارهٔ نسخهٔ داخلی افزونه به قالب عددی معتبر Firefox تغییر یافته است؛ پیش‌انتشار بودن فقط در GitHub Release مشخص می‌شود.
 
@@ -55,12 +55,13 @@ jobs:
           - صورت‌های مجاز و ترجیحی به یکدیگر نرمال نمی‌شوند و موارد وابسته به بافت محافظه‌کارانه بررسی می‌شوند.
           - عنوان کارت فرهنگ به «واژه‌های کتاب فرهنگ املایی خط فارسی» تغییر کرده است.
           - فاصلهٔ داخلی ردیف چک‌باکس نمایش پیشنهادها اصلاح شده است.
+          - صورت پیشنهادی در پنجرهٔ بازبینی بدون گیومه و با رنگ سبز نمایش داده می‌شود.
           - هر دو فایل دادهٔ فرهنگ املایی و پیوست چنداملایی در بسته موجودند.
 
           آزمون‌های Node.js و Firefox واقعی روی تغییرات PR78 پیش از ادغام موفق بوده‌اند.
           EOF
-          gh release create "V.0.3.70pre5" "dist/Dasturkhat-0.3.70pre5.xpi" \
+          gh release create "V.0.3.70pre6" "dist/Dasturkhat-0.3.70pre6.xpi" \
             --target "$GITHUB_SHA" \
-            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۵" \
+            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۶" \
             --notes-file "$NOTES" \
             --prerelease
