@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "دستورخط",
   "description": "تصحیح خودکار فارسی در فایرفاکس بر پایهٔ دستور خطّ فارسی (ویراست دوم، ۱۴۰۴)",
-  "version": "0.3.71",
+  "version": "0.3.72",
   "browser_specific_settings": {
     "gecko": {
       "id": "autocorrect-fa@afshin-ir.github.io",
