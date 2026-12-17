@@ -127,8 +127,8 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "official-rules-enabled", "status", "تنظیمات رسم‌الخط ذخیره شد"
         )
         self.driver.refresh()
-        self.assertTrue(self._checked("official-rules-enabled"))
-        self.assertFalse(self._checked("half-space-mi"))
+        self.wait.until(lambda d: self._checked("official-rules-enabled"))
+        self.wait.until(lambda d: not self._checked("half-space-mi"))
 
     def test_culture_dictionary_setting_is_independent_from_master_switch(self):
         self._click_and_wait(
@@ -138,9 +138,8 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "official-rules-enabled", "status", "تنظیمات رسم‌الخط ذخیره شد"
         )
         self.driver.refresh()
-
-        self.assertFalse(self._checked("official-rules-enabled"))
-        self.assertTrue(self._checked("preferred-words"))
+        self.wait.until(lambda d: not self._checked("official-rules-enabled"))
+        self.wait.until(lambda d: self._checked("preferred-words"))
 
     def test_backup_exports_and_restores_all_settings(self):
         self._open_advanced_rules()
