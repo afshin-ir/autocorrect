@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import tempfile
 import time
 import unittest
@@ -19,8 +18,13 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.download_dir = tempfile.TemporaryDirectory(prefix="dasturkhat-downloads-")
+        extension_uuid = "12345678-1234-1234-1234-123456789abc"
         options = Options()
         options.add_argument("-headless")
+        options.set_preference(
+            "extensions.webextensions.uuids",
+            json.dumps({"autocorrect-fa@afshin-ir.github.io": extension_uuid}),
+        )
         options.set_preference("browser.download.folderList", 2)
         options.set_preference("browser.download.dir", cls.download_dir.name)
         options.set_preference(
@@ -29,43 +33,12 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         )
         cls.driver = webdriver.Firefox(options=options)
         cls.addon_id = cls.driver.install_addon(str(EXTENSION), temporary=True)
+        if cls.addon_id != "autocorrect-fa@afshin-ir.github.io":
+            raise RuntimeError(f"Unexpected extension ID: {cls.addon_id!r}")
 
-        cls.wait = WebDriverWait(cls.driver, 15)
-        cls.driver.get("about:debugging#/runtime/this-firefox")
-        cls.wait.until(lambda d: d.execute_script("""
-            const roots = [document];
-            const seen = new Set();
-            while (roots.length) {
-              const root = roots.pop();
-              if (seen.has(root)) continue;
-              seen.add(root);
-              for (const element of root.querySelectorAll("*")) {
-                if (element.shadowRoot) roots.push(element.shadowRoot);
-              }
-            }
-            return [...seen].some((root) => root.querySelector("addon-card"));
-        """))
-        manifest_urls = cls.driver.execute_script("""
-            const roots = [document];
-            const seen = new Set();
-            const urls = [];
-            while (roots.length) {
-              const root = roots.pop();
-              if (seen.has(root)) continue;
-              seen.add(root);
-              for (const anchor of root.querySelectorAll('a[href^="moz-extension://"]')) {
-                if (anchor.href.endsWith("/manifest.json")) urls.push(anchor.href);
-              }
-              for (const element of root.querySelectorAll("*")) {
-                if (element.shadowRoot) roots.push(element.shadowRoot);
-              }
-            }
-            return urls;
-        """)
-        if not manifest_urls:
-            raise RuntimeError("Could not locate the installed extension's manifest URL in about:debugging")
-        cls.options_url = manifest_urls[0].removesuffix("manifest.json") + "options.html"
+        cls.options_url = f"moz-extension://{extension_uuid}/options.html"
         cls.driver.get(cls.options_url)
+        cls.wait = WebDriverWait(cls.driver, 15)
         cls.wait.until(lambda d: d.find_element(By.ID, "official-rules-enabled"))
 
     @classmethod
