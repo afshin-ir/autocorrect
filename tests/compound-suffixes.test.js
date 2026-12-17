@@ -14,7 +14,7 @@ function run(text, mode = "review", compoundSuffixes) {
   return analyzeText(text, {
     registry: createRuleRegistry([compoundSuffixesRule]),
     mode,
-    context: compoundSuffixes ? { compoundSuffixes } : {}
+    context: arguments.length >= 3 ? { compoundSuffixes } : {}
   });
 }
 
