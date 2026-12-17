@@ -138,7 +138,6 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "official-rules-enabled": False,
             "half-space-mi": False,
             "preferred-words": True,
-            "book-preferred-spellings": False,
             "review-show-suggestions": False,
             "review-show-warnings": True,
         }
@@ -146,7 +145,6 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "official-rules-enabled": ("status", "تنظیمات رسم‌الخط ذخیره شد"),
             "half-space-mi": ("status", "تنظیمات رسم‌الخط ذخیره شد"),
             "preferred-words": ("preferred-words-status", "روشن شد"),
-            "book-preferred-spellings": ("review-preferences-status", "تنظیمات بازبینی ذخیره شد"),
             "review-show-suggestions": ("review-preferences-status", "تنظیمات بازبینی ذخیره شد"),
             "review-show-warnings": ("review-preferences-status", "تنظیمات بازبینی ذخیره شد"),
         }
@@ -173,7 +171,6 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self.assertEqual(backup.get("officialRulesEnabled"), False)
         self.assertEqual(backup.get("halfSpaceMiEnabled"), False)
         self.assertEqual(backup.get("preferredWordsEnabled"), True)
-        self.assertEqual(backup.get("bookPreferredSpellingsEnabled"), False)
         self.assertEqual(backup.get("reviewShowSuggestions"), False)
         self.assertEqual(backup.get("reviewShowWarnings"), True)
 
@@ -278,7 +275,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
                 actual = self.driver.execute_script("""
                     return Object.fromEntries(
                       ["official-rules-enabled", "half-space-mi", "preferred-words",
-                       "book-preferred-spellings", "review-show-suggestions",
+                       "review-show-suggestions",
                        "review-show-warnings"].map((id) => {
                         const el = document.getElementById(id);
                         return [id, el ? el.checked : null];
@@ -289,7 +286,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
                     const done = arguments[0];
                     browser.storage.local.get([
                       "officialRulesEnabled", "halfSpaceMiEnabled", "preferredWordsEnabled",
-                      "bookPreferredSpellingsEnabled", "reviewShowSuggestions",
+                      "reviewShowSuggestions",
                       "reviewShowWarnings"
                     ]).then(done).catch((error) => done({error: String(error)}));
                 """)
