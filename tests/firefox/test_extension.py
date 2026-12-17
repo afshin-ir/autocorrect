@@ -355,6 +355,58 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             []
         )
 
+    def test_ignored_review_suggestion_stays_hidden_until_editor_text_changes(self):
+        editor = self.driver.find_element(By.ID, "editable")
+        editor.click()
+        editor.send_keys("هم اتاق")
+
+        self.wait.until(lambda driver: driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
+        """))
+        self.driver.execute_script("""
+            const editor = document.getElementById("editable");
+            const highlights = CSS.highlights.get("dasturkhat-review-suggestion");
+            const range = [...highlights].find((item) => item.toString() === "هم اتاق");
+            const rect = range.getBoundingClientRect();
+            editor.dispatchEvent(new MouseEvent("click", {
+              bubbles: true,
+              clientX: rect.left + rect.width / 2,
+              clientY: rect.top + rect.height / 2
+            }));
+        """)
+        ignore = self.wait.until(lambda driver: next(
+            (item for item in driver.find_elements(By.CSS_SELECTOR, "#dasturkhat-review-ui-popup button")
+             if item.text == "نادیده بگیر"),
+            False
+        ))
+        ignore.click()
+        self.wait.until(lambda driver: driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return !highlights || ![...highlights].some((range) => range.toString() === "هم اتاق");
+        """))
+
+        # Ask the real review controller to review the unchanged text again.
+        self.driver.execute_script("""
+            document.getElementById("editable").dispatchEvent(new Event("input", { bubbles: true }));
+        """)
+        time.sleep(0.8)
+        self.assertFalse(self.driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
+        """))
+
+        # A genuine text change resets the ignore choice and allows review again.
+        self.driver.execute_script("""
+            const editor = document.getElementById("editable");
+            editor.textContent += " ";
+            editor.dispatchEvent(new Event("input", { bubbles: true }));
+        """)
+        self.wait.until(lambda driver: driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
+        """))
+
     def _experimental_engine_result(self, text, mode="review"):
         self.wait.until(
             lambda driver: driver.execute_script(
