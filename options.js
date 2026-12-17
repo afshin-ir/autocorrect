@@ -700,6 +700,12 @@ $("import-file").addEventListener("change", async (event) => {
           .map(normalizeCompoundSuffix)
           .filter((suffix) => suffix && /[\\p{L}]/u.test(suffix) && !/[\\s\\u200c]/u.test(suffix)))];
       }
+      if (Array.isArray(data.compoundSuffixes)) {
+        legacyPreferredWordSettings.compoundSuffixes = [...new Set(data.compoundSuffixes
+          .filter((suffix) => typeof suffix === "string")
+          .map(normalizeCompoundSuffix)
+          .filter((suffix) => suffix && /[\p{L}]/u.test(suffix) && !/[\s\u200c]/u.test(suffix)))];
+      }
       if (Object.keys(legacyPreferredWordSettings).length) {
         await browser.storage.local.set(legacyPreferredWordSettings);
         await loadReviewPreferences();
