@@ -29,8 +29,8 @@ test("all exact page-69 and page-70 examples are represented", () => {
   for (const entry of SUGGESTIONS) {
     const reports = byRule(run(entry.trigger));
     assert.equal(reports.length, 1, entry.trigger);
-    assert.equal(reports[0].severity, "suggestion", entry.trigger);
-    assert.equal(reports[0].autoFix, null, entry.trigger);
+    assert.equal(reports[0].severity, entry.group === "compound-verb" ? "error" : "suggestion", entry.trigger);
+    assert.equal(Boolean(reports[0].autoFix), entry.group === "compound-verb", entry.trigger);
     assert.deepEqual(reports[0].replacements, entry.replacements, entry.trigger);
     assert.ok(reports[0].source.locator.includes("۶۹–۷۰"), entry.trigger);
   }
@@ -48,7 +48,7 @@ test("full-space ezafe compounds offer both permitted written forms", () => {
   }
 });
 
-test("compound and group verbs are suggestions and retain full spaces", () => {
+test("compound and group verbs are automatically restored to the required full spaces", () => {
   const input = "اختصاص‌دادن، به‌دست‌آوردن، جابه‌جاکردن، سخن‌گفتن";
   const reports = byRule(run(input));
   assert.equal(reports.length, 4);
@@ -56,7 +56,7 @@ test("compound and group verbs are suggestions and retain full spaces", () => {
     reports.map((item) => item.replacements[0]),
     ["اختصاص دادن", "به دست آوردن", "جابه‌جا کردن", "سخن گفتن"]
   );
-  assert.ok(reports.every((item) => item.autoFix === null));
+  assert.ok(reports.every((item) => item.severity === "error" && item.autoFix));
 });
 
 test("derivatives of compound verbs are suggestions, not forced normalization", () => {
@@ -109,13 +109,14 @@ test("uses UTF-16 offsets after supplementary characters", () => {
   assert.equal(input.slice(reports[0].start, reports[0].end), "آب لیمو");
 });
 
-test("registers the page-69–70 rule for review only", () => {
+test("registers the page-69–70 rule for typing and review", () => {
   assert.ok(experimentalRules.some((rule) => rule.id === compoundSyntaxRule.id));
   const review = analyzeExperimentalRule("آب لیمو", compoundSyntaxRule.id, { mode: "review" });
   assert.equal(review.diagnostics.length, 1);
   assert.equal(review.fixes.length, 0);
   const typing = analyzeExperimentalRule("آب لیمو", compoundSyntaxRule.id, { mode: "typing" });
-  assert.equal(typing.diagnostics.length, 0);
+  assert.equal(typing.diagnostics.length, 1);
+  assert.equal(typing.fixes[0].replacement, "آب‌لیمو");
 });
 
 test("attributes every report to the second edition and the correct printed pages", () => {
