@@ -447,15 +447,21 @@ class DasturkhatFirefoxTests(unittest.TestCase):
                 autoFix: item.autoFix
               })),
               ruleIds: api.ruleIds,
-              lexicon: api.lexicon
+              lexicon: api.lexicon,
+              joiningExamples: [
+                api.joinWithSuffix("مهمان", "کننده"),
+                api.joinWithSuffix("دلسرد", "کننده")
+              ]
             };
         """, text, mode)
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 21)
+        self.assertEqual(len(result["ruleIds"]), 22)
+        self.assertEqual(result["joiningExamples"], ["مهمان‌کننده", "دلسردکننده"])
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page68-explicit-forms", result["ruleIds"])
+        self.assertIn("fa.compounds.productive-suffixes", result["ruleIds"])
         self.assertIn("fa.compounds.pages69-70-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
         self.assertIn("fa.spellings.culture-dictionary", result["ruleIds"])
@@ -595,6 +601,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("ابو القاسم", "ابوالقاسم"),
             ("کم کم", "کم‌کم"),
             ("بزرگ تر", "بزرگ‌تر"),
+            ("مهمان کننده", "مهمان‌کننده"),
+            ("دلسرد کننده", "دلسردکننده"),
             ("به ترین", "به‌ترین"),
             ("بهترین", "به‌ترین"),
             ("بیشترین", "بیش‌ترین"),
