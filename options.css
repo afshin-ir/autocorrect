@@ -233,3 +233,33 @@ tbody tr:hover { background: #fbfcfc; }
   font-size: 13px;
 }
 
+
+
+/* Give import and backup actions distinct, coordinated accent colors. */
+.toolbar .button-import {
+  color: #fff;
+  background: #326da8;
+  border-color: #326da8;
+  box-shadow: 0 2px 5px #326da822;
+}
+.toolbar .button-import:hover {
+  background: #285d93;
+  border-color: #285d93;
+  filter: none;
+}
+.toolbar .button-export {
+  color: #fff;
+  background: #287c70;
+  border-color: #287c70;
+  box-shadow: 0 2px 5px #287c7022;
+}
+.toolbar .button-export:hover {
+  background: #21695f;
+  border-color: #21695f;
+  filter: none;
+}
+.toolbar .button-import:focus-visible,
+.toolbar .button-export:focus-visible {
+  outline: 3px solid #a3d4c9;
+  outline-offset: 2px;
+}
