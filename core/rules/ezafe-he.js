@@ -18,7 +18,7 @@ const ZWNJ = "\u200c";
 const LETTER = "[\\p{L}\\p{M}]";
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const EXPLICIT_MARK = new RegExp(
-  BOUNDARY + "(" + LETTER + "+)(?:ۀ|ه(?:ٔ|[ \\u00a0" + ZWNJ + "]*ء|ِ))(?=$|[^\\p{L}\\p{M}\\p{N}_])",
+  BOUNDARY + "(" + LETTER + "+)(?:ۀ|ه(?:[ \\u00a0" + ZWNJ + "]*ء|ِ))(?=$|[^\\p{L}\\p{M}\\p{N}_])",
   "gu"
 );
 const SPACED_YEH = new RegExp(
@@ -64,7 +64,7 @@ const ezafeHeRule = Object.freeze({
       if (finalHeClass(word, context) !== "silent") continue;
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
-      const replacement = match[2] + "ۀ";
+      const replacement = match[2] + "هٔ";
       const source = sourceForFinalHe(word, context, SOURCE) || SOURCE;
       const item = makeReport(
         inputText, start, end, replacement,
@@ -81,7 +81,7 @@ const ezafeHeRule = Object.freeze({
         if (finalHeClass(word, context) !== "silent") continue;
         const start = match.index + match[1].length;
         const end = start + match[0].length - match[1].length;
-        const replacement = word.slice(0, -1) + "ۀ";
+        const replacement = word + "ٔ";
         const item = makeReport(
           inputText, start, end, replacement,
           "یای اضافه پس از «ه»ی غیرملفوظ به نشانۀ «ۀ» تبدیل می‌شود.",
