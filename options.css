@@ -143,10 +143,13 @@ tbody tr:hover { background: #fbfcfc; }
 .compound-suffix-manager { overflow: hidden; margin-bottom: 18px; }
 .compound-suffix-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 20px; border-bottom: 1px solid #e8eeee; }
 .compound-suffix-heading h2 { display: inline; margin: 0 9px 0 0; color: #294540; font-size: 17px; }
-.compound-suffix-search-wrap { width: min(300px, 40%); }
 .compound-suffix-description { margin: 0; padding: 12px 20px 0; color: #758581; font-size: 12px; line-height: 1.8; }
 .compound-suffix-editor { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 14px 20px; border-bottom: 1px solid #e8eeee; }
-.compound-suffix-editor .field { max-width: 520px; }
+.compound-suffix-editor .field { position: relative; max-width: 520px; }
+.compound-suffix-suggestions { position: absolute; inset: calc(100% + 4px) 0 auto; z-index: 5; display: flex; max-height: 180px; flex-direction: column; overflow-y: auto; border: 1px solid #cfd9d8; border-radius: 7px; background: #fff; box-shadow: 0 8px 22px #203c3824; }
+.compound-suffix-suggestions[hidden] { display: none; }
+.compound-suffix-suggestion { padding: 8px 11px; border-bottom: 1px solid #edf0f0; color: #294540; font-size: 13px; }
+.compound-suffix-suggestion:last-child { border-bottom: 0; }
 .compound-suffix-editor .status, .compound-suffix-status { grid-column: 1 / -1; min-height: 18px; margin: 0; color: #287c70; font-size: 12px; }
 .compound-suffix-status.error { color: #b54c4c; }
 .compound-suffix-table-wrap { max-height: 360px; overflow: auto; }
@@ -158,7 +161,6 @@ tbody tr:hover { background: #fbfcfc; }
 .compound-suffix-table .row-actions { width: 120px; }
 @media (max-width: 760px) {
   .compound-suffix-heading { align-items: flex-start; flex-direction: column; }
-  .compound-suffix-search-wrap { width: 100%; }
   .compound-suffix-editor { grid-template-columns: 1fr; padding: 12px; }
   .compound-suffix-description { padding-inline: 12px; }
   .compound-suffix-table th, .compound-suffix-table td { padding-inline: 12px; }
