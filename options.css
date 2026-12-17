@@ -211,7 +211,19 @@ tbody tr:hover { background: #fbfcfc; }
 
 /* Keep the new-suffix field compact and match the word-bank add button. */
 .compound-suffix-editor .field {
-  max-width: 230px;
+  max-width: 280px;
+}
+
+/* Tighten the suffix and management columns. */
+.compound-suffix-table .row-actions {
+  width: 80px;
+}
+.compound-suffix-table th.actions-heading {
+  padding-inline-end: 8px;
+}
+.compound-suffix-table th,
+.compound-suffix-table td {
+  padding-inline: 6px;
 }
 
 #compound-suffix-add,
