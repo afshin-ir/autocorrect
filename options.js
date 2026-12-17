@@ -530,7 +530,7 @@ async function updateCompoundSuffixes(next) {
   try {
     await browser.storage.local.set({
       compoundSuffixes,
-      compoundSuffixOrderVersion: 1
+      compoundSuffixOrderVersion: 2
     });
     renderCompoundSuffixes();
     renderCompoundSuffixSuggestions();
@@ -557,13 +557,13 @@ async function loadCompoundSuffixes() {
     ? [...new Set(settings.compoundSuffixes.map(normalizeCompoundSuffix).filter(isValidCompoundSuffix))]
     : ["کننده", "دهنده"];
   // Older versions appended new suffixes, so migrate their oldest-first list once.
-  compoundSuffixes = storedSuffixes && settings.compoundSuffixOrderVersion !== 1
+  compoundSuffixes = storedSuffixes && settings.compoundSuffixOrderVersion !== 2
     ? loadedSuffixes.reverse()
     : loadedSuffixes;
-  if (storedSuffixes && settings.compoundSuffixOrderVersion !== 1) {
+  if (storedSuffixes && settings.compoundSuffixOrderVersion !== 2) {
     await browser.storage.local.set({
       compoundSuffixes,
-      compoundSuffixOrderVersion: 1
+      compoundSuffixOrderVersion: 2
     });
   }
   renderCompoundSuffixes();
