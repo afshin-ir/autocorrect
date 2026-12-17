@@ -396,10 +396,29 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
         """))
 
-        # A genuine text change resets the ignore choice and allows review again.
+        # Typing elsewhere in the editor must not revive an ignored suggestion.
         self.driver.execute_script("""
             const editor = document.getElementById("editable");
-            editor.textContent += " ";
+            editor.textContent += " و ادامه";
+            editor.dispatchEvent(new Event("input", { bubbles: true }));
+        """)
+        time.sleep(0.8)
+        self.assertFalse(self.driver.execute_script("""
+            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
+            return Boolean(highlights && [...highlights].some((range) => range.toString() === "هم اتاق"));
+        """))
+
+        # Editing the ignored phrase releases that occurrence; restoring it
+        # makes it eligible for review again.
+        self.driver.execute_script("""
+            const editor = document.getElementById("editable");
+            editor.textContent = "هم‌اتاق و ادامه";
+            editor.dispatchEvent(new Event("input", { bubbles: true }));
+        """)
+        time.sleep(0.8)
+        self.driver.execute_script("""
+            const editor = document.getElementById("editable");
+            editor.textContent = "هم اتاق و ادامه";
             editor.dispatchEvent(new Event("input", { bubbles: true }));
         """)
         self.wait.until(lambda driver: driver.execute_script("""
