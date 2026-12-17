@@ -10,7 +10,6 @@ const SOURCE = Object.freeze({
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
-const REVIEW_ONLY_STEMS = new Set(["اخلال", "یاری"]);
 const DEFAULT_SUFFIXES = Object.freeze(["کننده", "دهنده"]);
 
 function normalizeSuffixes(value) {
@@ -47,7 +46,6 @@ function analyzeProductiveCompoundSuffixes(inputText, context = {}) {
     const start = match.index + match[1].length;
     const end = start + match[0].length - match[1].length;
     const text = inputText.slice(start, end);
-    if (REVIEW_ONLY_STEMS.has(stem)) continue;
     const replacement = joinWithSuffix(stem, match[4]);
     if (text === replacement) continue;
 
