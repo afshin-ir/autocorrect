@@ -5,7 +5,7 @@ const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const { pluralHaLexicon } = require("../core/data/plural-ha-lexicon.js");
 const { createLexicon } = require("../core/lexicon.js");
-const { pluralHaRules, spacedPluralHaRule, requiredPluralHaRule, recommendedPluralHaRule } = require("../core/rules/plural-ha.js");
+const { pluralHaRules, spacedPluralHaRule, requiredPluralHaRule } = require("../core/rules/plural-ha.js");
 
 function run(text, mode = "review", enabled = true, lexicon = pluralHaLexicon) {
   const registry = createRuleRegistry(pluralHaRules);
@@ -16,7 +16,7 @@ function run(text, mode = "review", enabled = true, lexicon = pluralHaLexicon) {
 }
 function byRule(result, id) { return result.diagnostics.filter((item) => item.ruleId === id); }
 
-test("attributes all plural-ha diagnostics to the second edition without an unverified PDF URL", () => {
+test("attributes plural-ha diagnostics to the second edition without an unverified PDF URL", () => {
   for (const rule of pluralHaRules) {
     assert.equal(rule.source.title, "دستور خطّ فارسی (ویراست دوم)");
     assert.equal(rule.source.locator, "ص ۴۱–۴۲، بخش «ها (نشانهٔ جمع)»");
@@ -29,14 +29,12 @@ test("corrects a full space before the plural suffix", () => {
   assert.equal(byRule(result, spacedPluralHaRule.id).length, 2);
   assert.equal(applyFixes(input, result.fixes), "کتاب‌ها و خانه‌هایمان");
 });
-test("uses a suggestion, not an error or automatic fix, for optional attached forms", () => {
-  const input = "کتابها و دفترها", result = run(input);
-  const suggestions = byRule(result, recommendedPluralHaRule.id);
-  assert.equal(suggestions.length, 1);
-  assert.ok(suggestions.every((item) => item.severity === "suggestion"));
-  assert.ok(suggestions.every((item) => item.autoFix === null));
-  assert.equal(result.fixes.length, 0);
-  assert.equal(result.conflicts.length, 0);
+test("does not flag valid attached plural forms, including بارها", () => {
+  for (const word of ["بارها", "کتابها", "دفترها", "درختها"]) {
+    const result = run(word);
+    assert.equal(result.diagnostics.length, 0, word);
+    assert.equal(result.fixes.length, 0, word);
+  }
 });
 test("uses lexicon metadata for explicit mandatory examples", () => {
   const input = "خانهها، میوهها، بمبها، پلهها، سفینهها و فقیهها", result = run(input);
@@ -57,7 +55,7 @@ test("lexicon classifies explicit examples by documented reason", () => {
 test("does not guess lexicon-dependent mandatory cases when no lexicon is supplied", () => {
   const result = run("آنزیمها، خانهها، کتابها", "review", true, null);
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 0);
-  assert.equal(byRule(result, recommendedPluralHaRule.id).length, 3);
+  assert.equal(result.diagnostics.length, 0);
 });
 test("supports an injected lexicon without depending on the bundled seed", () => {
   const custom = createLexicon({
@@ -68,23 +66,20 @@ test("supports an injected lexicon without depending on the bundled seed", () =>
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 1);
   assert.equal(applyFixes("واژهها", result.fixes), "واژه‌ها");
 });
-test("requires separation after final y but only recommends it after ط and ظ", () => {
-  const input = "نیها، خط‌مشیها، استنباطها و تلفظها", result = run(input);
+test("requires separation after final y but leaves optional attached forms untouched", () => {
+  const input = "نیها، خط‌مشیها، استنباطها، تلفظها و بارها", result = run(input);
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 2);
-  assert.equal(byRule(result, recommendedPluralHaRule.id).length, 2);
-  assert.ok(byRule(result, recommendedPluralHaRule.id).every((item) => item.autoFix === null));
-  assert.equal(applyFixes(input, result.fixes), "نی‌ها، خط‌مشی‌ها، استنباطها و تلفظها");
+  assert.equal(result.diagnostics.length, 2);
+  assert.equal(applyFixes(input, result.fixes), "نی‌ها، خط‌مشی‌ها، استنباطها، تلفظها و بارها");
 });
 test("recognizes the exact foreign-word examples on printed page 41", () => {
   const result = run("آنزیمها، پوزیسیونها، فرمالیستها، مارکسیستها و ویتامینها");
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 5);
 });
-
 test("recognizes the exact pronounced-final-he examples on printed page 41", () => {
   const result = run("بمبها، پلهها، سفینهها و فقیهها");
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 4);
 });
-
 test("recognizes the explicit toothy and proper-name examples", () => {
   const result = run("پیش‌بینیها، حساسیتها، دانستنیها، نشستها، سعدیها، فردوسیها، مولویها و هدایتها");
   assert.equal(byRule(result, requiredPluralHaRule.id).length, 8);
@@ -92,17 +87,16 @@ test("recognizes the explicit toothy and proper-name examples", () => {
 test("does not mistake listed non-plural words for the plural suffix", () => {
   for (const word of ["تنها", "تنهایی", "رها", "بها", "آها", "مها", "سها", "فقها", "سفها", "انتها", "اشتها", "منتها", "منها", "منهای", "گرانبها", "خونبها", "کمبها", "پربها"]) {
     const result = run(word);
-    assert.equal(byRule(result, requiredPluralHaRule.id).length, 0, word);
-    assert.equal(byRule(result, recommendedPluralHaRule.id).length, 0, word);
+    assert.equal(result.diagnostics.length, 0, word);
   }
 });
 test("does not report already separated forms", () => {
   assert.equal(run("کتاب‌ها، خانه‌ها، نی‌ها، داناها").diagnostics.length, 0);
 });
 test("preserves punctuation and multiple occurrences in a full text", () => {
-  const input = "(کتاب ها)، خانهها؛ و کتابها!", result = run(input);
-  assert.equal(applyFixes(input, result.fixes), "(کتاب‌ها)، خانه‌ها؛ و کتابها!");
-  assert.equal(byRule(result, recommendedPluralHaRule.id).length, 1);
+  const input = "(کتاب ها)، خانهها؛ و بارها!", result = run(input);
+  assert.equal(applyFixes(input, result.fixes), "(کتاب‌ها)، خانه‌ها؛ و بارها!");
+  assert.equal(result.diagnostics.length, 2);
 });
 test("uses UTF-16 offsets after supplementary characters", () => {
   const input = "😀 خانهها و کتابها", result = run(input);
@@ -110,15 +104,17 @@ test("uses UTF-16 offsets after supplementary characters", () => {
 });
 test("supports both typing and review modes without mutating input", () => {
   const input = "کتاب ها و خانهها";
-  assert.equal(run(input, "typing").diagnostics.length, 2);
-  assert.equal(run(input, "review").diagnostics.length, 2);
+  assert.equal(run(input, "typing").diagnostics.length, 1);
+  assert.equal(run(input, "review").diagnostics.length, 1);
   assert.equal(input, "کتاب ها و خانهها");
 });
 test("honors the registry settings when disabled", () => {
-  assert.equal(run("کتاب ها و کتابها", "review", false).diagnostics.length, 0);
+  assert.equal(run("کتاب ها و خانهها", "review", false).diagnostics.length, 0);
 });
-test("separates the three policy classes in registry metadata", () => {
-  assert.equal(spacedPluralHaRule.autoFixPolicy, "safe-only");
-  assert.equal(requiredPluralHaRule.autoFixPolicy, "safe-only");
-  assert.equal(recommendedPluralHaRule.autoFixPolicy, "never");
+test("keeps only spacing errors and mandatory-separation rules active", () => {
+  assert.deepEqual(pluralHaRules.map((rule) => rule.id), [
+    "fa.halfspace.plural-ha-spacing",
+    "fa.halfspace.plural-ha-required"
+  ]);
+  assert.ok(pluralHaRules.every((rule) => rule.autoFixPolicy === "safe-only"));
 });
