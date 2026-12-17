@@ -30,23 +30,42 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         cls.driver = webdriver.Firefox(options=options)
         cls.addon_id = cls.driver.install_addon(str(EXTENSION), temporary=True)
 
-        profile = Path(cls.driver.capabilities["moz:profile"])
-        prefs_path = profile / "prefs.js"
-        prefs_text = prefs_path.read_text(encoding="utf-8")
-        match = re.search(
-            r'user_pref\("extensions\.webextensions\.uuids",\s*("(?:\\.|[^"\\])*")\);',
-            prefs_text,
-        )
-        if not match:
-            raise RuntimeError("Could not locate Firefox's WebExtension UUID mapping")
-        uuid_map = json.loads(json.loads(match.group(1)))
-        extension_uuid = uuid_map.get(cls.addon_id)
-        if not extension_uuid:
-            raise RuntimeError(f"No moz-extension UUID found for {cls.addon_id!r}")
-
-        cls.options_url = f"moz-extension://{extension_uuid}/options.html"
-        cls.driver.get(cls.options_url)
         cls.wait = WebDriverWait(cls.driver, 15)
+        cls.driver.get("about:debugging#/runtime/this-firefox")
+        cls.wait.until(lambda d: d.execute_script("""
+            const roots = [document];
+            const seen = new Set();
+            while (roots.length) {
+              const root = roots.pop();
+              if (seen.has(root)) continue;
+              seen.add(root);
+              for (const element of root.querySelectorAll("*")) {
+                if (element.shadowRoot) roots.push(element.shadowRoot);
+              }
+            }
+            return [...seen].some((root) => root.querySelector("addon-card"));
+        """))
+        manifest_urls = cls.driver.execute_script("""
+            const roots = [document];
+            const seen = new Set();
+            const urls = [];
+            while (roots.length) {
+              const root = roots.pop();
+              if (seen.has(root)) continue;
+              seen.add(root);
+              for (const anchor of root.querySelectorAll('a[href^="moz-extension://"]')) {
+                if (anchor.href.endsWith("/manifest.json")) urls.push(anchor.href);
+              }
+              for (const element of root.querySelectorAll("*")) {
+                if (element.shadowRoot) roots.push(element.shadowRoot);
+              }
+            }
+            return urls;
+        """)
+        if not manifest_urls:
+            raise RuntimeError("Could not locate the installed extension's manifest URL in about:debugging")
+        cls.options_url = manifest_urls[0].removesuffix("manifest.json") + "options.html"
+        cls.driver.get(cls.options_url)
         cls.wait.until(lambda d: d.find_element(By.ID, "official-rules-enabled"))
 
     @classmethod
@@ -64,6 +83,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self.driver.refresh()
         self.wait.until(lambda d: d.find_element(By.ID, "official-rules-enabled"))
         self.wait.until(lambda d: d.find_element(By.ID, "preferred-words"))
+        self.wait.until(lambda d: d.find_element(By.ID, "count").text != "در حال بارگذاری…")
 
     def _checked(self, element_id):
         return self.driver.find_element(By.ID, element_id).is_selected()
@@ -77,7 +97,9 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self.assertFalse(self._checked("preferred-words"))
 
         self._click("half-space-mi")
+        self.wait.until(lambda d: "ذخیره شد" in d.find_element(By.ID, "status").text)
         self._click("official-rules-enabled")
+        self.wait.until(lambda d: "ذخیره شد" in d.find_element(By.ID, "status").text)
         self.wait.until(
             lambda d: d.find_element(By.ID, "rules-summary").text == "غیرفعال"
         )
@@ -97,6 +119,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             lambda d: "روشن شد" in d.find_element(By.ID, "preferred-words-status").text
         )
         self._click("official-rules-enabled")
+        self.wait.until(lambda d: "ذخیره شد" in d.find_element(By.ID, "status").text)
         self.driver.refresh()
 
         self.assertFalse(self._checked("official-rules-enabled"))
