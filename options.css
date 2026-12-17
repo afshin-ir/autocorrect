@@ -199,11 +199,16 @@ tbody tr:hover { background: #fbfcfc; }
 .compound-suffix-table th + th { border-inline-start: 0; }
 
 
-/* Minimal orange underline for table column labels. */
+/* One continuous orange divider beneath each table's complete header row. */
+.bank-table th,
+.compound-suffix-table th {
+  border-bottom: 2px solid #e58a32;
+}
+
 .bank-table th > span,
 .compound-suffix-table th > span {
-  padding: 0 0 6px;
-  border-bottom: 2px solid #e58a32;
+  padding: 0;
+  border: 0;
   border-radius: 0;
   background: transparent;
   color: #294540;
