@@ -39,7 +39,10 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             );
             AddonManager.getAddonByID("autocorrect-fa@afshin-ir.github.io").then((addon) => {
               if (!addon) throw new Error("Installed Dasturkhat add-on was not found");
-              const url = addon.getResourceURI("options.html").spec;
+              const url = addon.optionsURL;
+              if (!url || !url.startsWith("moz-extension://")) {
+                throw new Error("AddonManager did not expose a WebExtension options URL");
+              }
               const tab = gBrowser.addTab(url, {
                 triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()
               });
