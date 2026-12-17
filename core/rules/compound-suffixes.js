@@ -17,7 +17,7 @@ function normalizeSuffixes(value) {
   const normalized = source
     .filter((suffix) => typeof suffix === "string")
     .map((suffix) => suffix.normalize("NFC").trim().replace(/^[\s\u200c]+|[\s\u200c]+$/gu, ""))
-    .filter((suffix) => suffix && /[\p{L}]/u.test(suffix) && !/[\s\u200c]/u.test(suffix));
+    .filter((suffix) => /^(?:\p{L}\p{M}*)+$/u.test(suffix));
   return [...new Set(normalized)].sort((a, b) => b.length - a.length);
 }
 
