@@ -15,15 +15,15 @@ const DEFAULT_SUFFIXES = Object.freeze(["کننده", "دهنده"]);
 
 function normalizeSuffixes(value) {
   const source = Array.isArray(value) ? value : DEFAULT_SUFFIXES;
-  return [...new Set(source
+  const normalized = source
     .filter((suffix) => typeof suffix === "string")
     .map((suffix) => suffix.normalize("NFC").trim().replace(/^[\s\u200c]+|[\s\u200c]+$/gu, ""))
-    .filter((suffix) => suffix && /[\p{L}]/u.test(suffix) && !/[\s\u200c]/u.test(suffix))
-    .sort((a, b) => b.length - a.length);
+    .filter((suffix) => suffix && /[\p{L}]/u.test(suffix) && !/[\s\u200c]/u.test(suffix));
+  return [...new Set(normalized)].sort((a, b) => b.length - a.length);
 }
 
 function escapeRegExp(value) {
-  return value.replace(/[|\\{}()[\]^$+*?.]/gu, "\\$&");
+  return value.replace(/[.*+?^\${}()|[\]\\]/gu, "\\$&");
 }
 
 function createSuffixPattern(suffixes) {
