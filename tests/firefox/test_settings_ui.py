@@ -194,8 +194,13 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         )
         self.driver.find_element(By.ID, "import-file").send_keys(str(backup_path))
         self.wait.until(
-            lambda d: "پشتیبان با موفقیت بازیابی شد"
-            in d.find_element(By.ID, "import-status").text
+            lambda d: d.find_element(By.ID, "import-status").text.strip() != ""
+        )
+        import_status = self.driver.find_element(By.ID, "import-status").text
+        self.assertIn(
+            "پشتیبان با موفقیت بازیابی شد",
+            import_status,
+            f"Backup import did not succeed; status was: {import_status!r}",
         )
         self.assertFalse(
             self._checked("official-rules-enabled"),
