@@ -11,6 +11,17 @@ assert.notEqual(start, -1, "findHalfSpaceMatch must exist in content.js");
 assert.notEqual(end, -1, "findHalfSpaceMatch must have a clear end boundary");
 
 // Exercise the actual production function with unrelated correction rules disabled.
+const halfSpaceSettings = {
+  enabled: true,
+  mi: false,
+  ha: false,
+  suffix: false,
+  bi: false,
+  comparative: false,
+  ham: false,
+  indefiniteYa: true,
+  fixedCompounds: false
+};
 const findHalfSpaceMatch = new Function(
   "halfSpaceSettings",
   "yayeSpokenHehWords",
@@ -19,16 +30,7 @@ const findHalfSpaceMatch = new Function(
   "findEngineRuleCorrection",
   `${source.slice(start, end)}; return findHalfSpaceMatch;`
 )(
-  {
-    mi: false,
-    ha: false,
-    suffix: false,
-    bi: false,
-    comparative: false,
-    ham: false,
-    indefiniteYa: true,
-    fixedCompounds: false
-  },
+  halfSpaceSettings,
   new Set(["گره"]),
   new Map(),
   (char) => Boolean(char && /[\p{L}\p{N}_]/u.test(char)),
@@ -51,3 +53,11 @@ for (const typed of ["ویتامین ای", "مرد ای", "کتاب ای", "خ�
     assert.equal(findHalfSpaceMatch(typed), null);
   });
 }
+
+
+test("the master official-rules switch disables legacy half-space corrections", () => {
+  halfSpaceSettings.enabled = false;
+  assert.equal(findHalfSpaceMatch("می روم"), null);
+  halfSpaceSettings.enabled = true;
+  assert.equal(findHalfSpaceMatch("خانه ای")?.replace, "خانه‌ای");
+});
