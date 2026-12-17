@@ -34,33 +34,7 @@
       </div>
     </header>
 
-    <section class="culture-manager card" aria-labelledby="culture-title">
-      <div class="culture-heading">
-        <div class="rules-title-group">
-          <span id="culture-title" class="rules-title" role="heading" aria-level="2">واژه‌های کتاب فرهنگ املایی خط فارسی</span>
-          <span id="culture-summary" class="rules-summary" aria-live="polite">۰ ویرایش · ۰ خاموش</span>
-        </div>
-      </div>
-      <label class="setting-row setting-master" for="preferred-words">
-        <input id="preferred-words" type="checkbox">
-        <span class="setting-copy">
-          <strong>نمایش پیشنهادهای فرهنگ املایی</strong>
-          <small>پیشنهادها فقط برای بازبینی نمایش داده می‌شوند و هیچ واژه‌ای خودکار تغییر نمی‌کند.</small>
-        </span>
-      </label>
-      <p id="preferred-words-status" class="culture-status" role="status" aria-live="polite"></p>
-      <div class="culture-content">
-        <div class="culture-search-field">
-          <label for="culture-search">جست‌وجو در واژه‌های فرهنگ املایی خط فارسی</label>
-          <input id="culture-search" class="search" type="search" autocomplete="off" placeholder="مثلاً: باغبان یا با شکوه">
-          <p class="culture-search-help">اگر مایل نیستید واژه‌ای براساس واژه‌هایی که در این فرهنگ هستند، اصلاح بشود، کافی است آن واژه را <strong class="culture-disable-word">خاموش</strong> کنید</p>
-        </div>
-        <p id="culture-results-summary" class="culture-results-summary" hidden></p>
-        <div id="culture-results" class="culture-results"></div>
-        <p id="culture-empty" class="empty" hidden>واژه‌ای پیدا نشد.</p>
-        <p id="culture-status" class="culture-status" role="status" aria-live="polite"></p>
-      </div>
-    </section>
+
 
     <section class="review-preferences card" aria-labelledby="review-preferences-title">
       <div class="review-preferences-heading">
@@ -161,6 +135,34 @@
       <div class="list-footer">
         <span>برای اصلاح هر مورد، «ویرایش» را بزن.</span>
         <button id="reset" class="text-button" type="button">بازگردانی بانک آغازین</button>
+      </div>
+    </section>
+
+    <section class="culture-manager card" aria-labelledby="culture-title">
+      <div class="culture-heading">
+        <div class="rules-title-group">
+          <span id="culture-title" class="rules-title" role="heading" aria-level="2">واژه‌های کتاب فرهنگ املایی خط فارسی</span>
+          <span id="culture-summary" class="rules-summary" aria-live="polite">۰ ویرایش · ۰ خاموش</span>
+        </div>
+      </div>
+      <label class="setting-row setting-master" for="preferred-words">
+        <input id="preferred-words" type="checkbox">
+        <span class="setting-copy">
+          <strong>نمایش پیشنهادهای فرهنگ املایی</strong>
+          <small>پیشنهادها فقط برای بازبینی نمایش داده می‌شوند و هیچ واژه‌ای خودکار تغییر نمی‌کند.</small>
+        </span>
+      </label>
+      <p id="preferred-words-status" class="culture-status" role="status" aria-live="polite"></p>
+      <div class="culture-content">
+        <div class="culture-search-field">
+          <label for="culture-search">جست‌وجو در واژه‌های فرهنگ املایی خط فارسی</label>
+          <input id="culture-search" class="search" type="search" autocomplete="off" placeholder="مثلاً: باغبان یا با شکوه">
+          <p class="culture-search-help">اگر مایل نیستید واژه‌ای براساس واژه‌هایی که در این فرهنگ هستند، اصلاح بشود، کافی است آن واژه را <strong class="culture-disable-word">خاموش</strong> کنید</p>
+        </div>
+        <p id="culture-results-summary" class="culture-results-summary" hidden></p>
+        <div id="culture-results" class="culture-results"></div>
+        <p id="culture-empty" class="empty" hidden>واژه‌ای پیدا نشد.</p>
+        <p id="culture-status" class="culture-status" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>
