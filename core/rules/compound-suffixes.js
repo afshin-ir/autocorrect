@@ -10,7 +10,8 @@ const SOURCE = Object.freeze({
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
-const DEFAULT_SUFFIXES = Object.freeze(["کننده", "دهنده"]);\nconst LEXICALIZED_WORDS = new Set(["منتها", "منها", "منهای", "انتها", "اشتها", "تنها", "تنهایی", "رها", "بها", "گرانبها", "خونبها", "کمبها", "پربها"]);
+const DEFAULT_SUFFIXES = Object.freeze(["کننده", "دهنده"]);
+const LEXICALIZED_WORDS = new Set(["منتها", "منها", "منهای", "انتها", "اشتها", "تنها", "تنهایی", "رها", "بها", "گرانبها", "خونبها", "کمبها", "پربها"]);\nconst LEXICALIZED_WORDS = new Set(["منتها", "منها", "منهای", "انتها", "اشتها", "تنها", "تنهایی", "رها", "بها", "گرانبها", "خونبها", "کمبها", "پربها"]);
 
 function normalizeSuffixes(value) {
   const source = Array.isArray(value) ? value : DEFAULT_SUFFIXES;
@@ -42,6 +43,8 @@ function analyzeProductiveCompoundSuffixes(inputText, context = {}) {
 
   for (const match of inputText.matchAll(pattern)) {
     const stem = match[2].normalize("NFC");
+    const completeWord = (stem + match[4]).normalize("NFC");
+    if (LEXICALIZED_WORDS.has(completeWord)) continue;
 
     const start = match.index + match[1].length;
     const end = start + match[0].length - match[1].length;
