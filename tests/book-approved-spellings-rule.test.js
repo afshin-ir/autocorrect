@@ -86,9 +86,9 @@ test("honors the independent book-spelling preference", () => {
 test("retains the appendix data but does not diagnose optional spelling preferences", () => {
   const result = analyzeBookApprovedSpellings("اطاق");
   assert.equal(result.length, 0);
-  assert.equal(result[0].source.title, "دستور خطّ فارسی (ویراست دوم)");
-  assert.equal(result[0].source.locator, "ص ۷۵–۸۳، فهرست واژه‌های عامّ دو یا چنداملایی");
-  assert.equal(result[0].source.url, undefined);
+  assert.equal(bookApprovedSpellingsRule.source.title, "دستور خطّ فارسی (ویراست دوم)");
+  assert.equal(bookApprovedSpellingsRule.source.locator, "ص ۷۵–۸۳، فهرست واژه‌های عامّ دو یا چنداملایی");
+  assert.equal(bookApprovedSpellingsRule.source.url, undefined);
 });
 
 test("keeps optional appendix data outside the active rule registry", () => {
