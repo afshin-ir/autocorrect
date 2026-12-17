@@ -125,7 +125,7 @@ const CORRECTIONS = Object.freeze([
     ["مولتی میلیونر", "مولتی‌میلیونر"], ["مولتی ویتامین", "مولتی‌ویتامین"],
     ["میکرو فیلم", "میکروفیلم"], ["نقش گرا", "نقش‌گرا"], ["نقش گرایی", "نقش‌گرایی"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P37_38
+    trigger, replacement, source: SOURCE_P37_38, severity: "suggestion", autoFix: false
   })),
 
   // Printed page 39: fixed Arabic prepositional forms and the fruit-name compound.
@@ -186,15 +186,19 @@ const CORRECTIONS = Object.freeze([
   ...[
     ["بزرگ‌وار", "بزرگوار"], ["سوگ‌وار", "سوگوار"],
     ["عیال‌وار", "عیالوار"], ["ماه‌وار", "ماهوار"],
-    ["راه‌وار", "راهوار"], ["شاه‌وار", "شاهوار"], ["آب‌رو", "آبرو"], ["آب‌شار", "آبشار"], ["الف‌با", "الفبا"],
+    ["راه‌وار", "راهوار"], ["شاه‌وار", "شاهوار"]
+  ].map(([trigger, replacement]) => ({
+    trigger, replacement, source: SOURCE_P61_66
+  })),
+  ...[
+    ["آب‌رو", "آبرو"], ["آب‌شار", "آبشار"], ["الف‌با", "الفبا"],
     ["تخت‌خواب", "تختخواب"], ["رخت‌خواب", "رختخواب"], ["گل‌آب", "گلاب"], ["گل‌برگ", "گلبرگ"],
     ["دست‌آس", "دستاس"], ["پس آب", "پساب"], ["خوش آب", "خوشاب"], ["زه آب", "زهاب"], ["مه آب", "مهاب"], ["شب نم", "شبنم"], ["کوه پایه", "کوهپایه"],
     ["اخم آلو", "اخمالو"], ["خواب آلو", "خوابالو"],
     ["نما وا", "نماوا"], ["نما هنگ", "نماهنگ"],
-    ["بی فام", "بی‌فام"], ["تک فام", "تک‌فام"], ["فام تن", "فام‌تن"],
-    
+    ["بی فام", "بی‌فام"], ["تک فام", "تک‌فام"], ["فام تن", "فام‌تن"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66
+    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
   })),
 
   // Printed page 63: lexicalized compounds and «به» compounds.
@@ -216,7 +220,7 @@ const CORRECTIONS = Object.freeze([
     ["به نام", "بهنام"], ["به آذین", "به‌آذین"], ["به آفرید", "به‌آفرید"],
     ["به آوا", "به‌آوا"], ["به آیین", "به‌آیین"], ["به افزار", "به‌افزار"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66
+    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
   })),
 
   // Printed page 64: lexicalized exceptions to ordinary compound spacing.
@@ -229,7 +233,7 @@ const CORRECTIONS = Object.freeze([
     ["سال نما", "سالنما"], ["فرمان دار", "فرماندار"], ["که ربا", "کهربا"],
     ["مه تاب", "مهتاب"], ["ول گرد", "ولگرد"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66
+    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
   })),
 
   // Printed page 64: exact اتباع compounds.
