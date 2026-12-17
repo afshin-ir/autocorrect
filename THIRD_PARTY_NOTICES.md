@@ -48,3 +48,11 @@ The word list is used only as a conservative known-word gate for the Vajban-deri
 - مبنای استفاده: طبق اعلام نگه‌دارندهٔ پروژه، فرهنگستان زبان و ادب فارسی اجازهٔ استفاده از این فرهنگ را در برنامه‌های غیرتجاری داده است. افزونهٔ دستورخط رایگان و غیرتجاری توزیع خواهد شد و استفاده از داده در همین چارچوب محدود می‌ماند.
 - تفکیک مجوز: این اجازهٔ استفاده، مجوز MPL-2.0 مخزن نیست و به داده تعمیم داده نمی‌شود؛ داده همچنان با انتساب مستقل به صاحبان اثر نگهداری می‌شود.
 - مستندسازی: در زمان ثبت این اعلان، متن مکتوب اجازه و جزئیات دقیق شروط آن در مخزن بایگانی نشده است؛ بنابراین این توضیح گزارش مبنای اعلام‌شدهٔ پروژه است، نه ادعای داشتن مجوز آزاد یا اجازهٔ استفادهٔ تجاری.
+
+## Vajban-derived final-heh and explicit ezafe rules
+
+- Project: Vajban 1.24.0; upstream commit: `9c40ace8a4a21fbabf018c7bb49790b491c9ccba`.
+- Adapted rule files: `core/rules/final-he.js` and `core/rules/ezafe-he.js`; shared classifier: `core/final-he.js`.
+- Copyright: Copyright (c) 2026 Navid Berahmand (https://berahmand.com).
+- License: PolyForm Noncommercial 1.0.0; full license and required notice are preserved in `licenses/vajban/LICENSE`.
+- The adapters are limited to deterministic, explicitly marked forms and conservative lexical classifications. The statistical missing-ezafe model is not used by these rules and is not connected to live correction.

@@ -25,6 +25,8 @@ const { compoundConnectivesRule } = require("./rules/compound-connectives.js");
 const { bookApprovedSpellingsRule } = require("./rules/book-approved-spellings.js");
 const { cultureSpellingsRule } = require("./rules/culture-spellings.js");
 const { doubleWawRule } = require("./rules/double-waw.js");
+const { finalHeRule } = require("./rules/final-he.js");
+const { ezafeHeRule } = require("./rules/ezafe-he.js");
 
 const experimentalRules = Object.freeze([
   miHalfSpaceRule,
@@ -42,7 +44,9 @@ const experimentalRules = Object.freeze([
   compoundConnectivesRule,
   bookApprovedSpellingsRule,
   cultureSpellingsRule,
-  doubleWawRule
+  doubleWawRule,
+  finalHeRule,
+  ezafeHeRule
 ]);
 const experimentalRegistry = createRuleRegistry(experimentalRules);
 
