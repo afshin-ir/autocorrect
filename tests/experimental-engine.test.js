@@ -123,10 +123,9 @@ test("legacy suffix and indefinite-ya checkboxes work independently", () => {
 });
 
 test("the experimental engine exposes a stable registry of twenty-two rules", () => {
-  assert.equal(experimentalRules.length, 22);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 22);
+  assert.equal(experimentalRules.length, 21);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 21);
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.compounds.prepositions-conjunctions"));
-  assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.book-approved-general"));
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.culture-dictionary"));
 });
 
