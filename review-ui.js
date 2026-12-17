@@ -190,7 +190,7 @@
       if (proposed) applyReplacement(item, proposed);
     }));
     actions.appendChild(makeButton("نادیده بگیر", "dru-muted", () => {
-      if (!isIgnored(item)) ignored.push({ ...item, replacements: [...item.replacements] });
+      if (!isIgnored(item)) ignored.push({ ...item, replacements: [...(item.replacements || [])] });
       clearPopup();
       paint();
     }));
