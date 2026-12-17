@@ -195,7 +195,7 @@ test("covers the explicit prefixoids ending in kasra and silent heh on printed p
   assert.ok(byRule(result).every((item) => item.source.locator.includes("۳۷–۳۸")));
 });
 
-test("automatically corrects mandatory forms for the listed lexicalized پیش-/پس- compounds", () => {
+test("keeps the listed پیش-/پس- lexicalized examples as context-sensitive suggestions", () => {
   const examples = [
     ["پیش اب", "پیشاب"], ["پیش آهنگ", "پیشاهنگ"], ["پیش تاز", "پیشتاز"],
     ["پیش خدمت", "پیشخدمت"], ["پیش داد", "پیشداد"], ["پیش دار", "پیشدار"],
@@ -214,10 +214,10 @@ test("automatically corrects mandatory forms for the listed lexicalized پیش-/
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "error", input);
-    assert.ok(byRule(result)[0].autoFix, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 1, input);
+    assert.equal(result.fixes.length, 0, input);
   }
 });
 
@@ -333,15 +333,7 @@ test("automatically corrects mandatory forms for page-62 lexicalized exceptions"
   const examples = [
     ["بزرگ‌وار", "بزرگوار"], ["سوگ‌وار", "سوگوار"],
     ["عیال‌وار", "عیالوار"], ["ماه‌وار", "ماهوار"],
-    ["راه‌وار", "راهوار"], ["شاه‌وار", "شاهوار"], ["آب‌رو", "آبرو"], ["آب‌شار", "آبشار"], ["الف‌با", "الفبا"],
-    ["تخت‌خواب", "تختخواب"], ["رخت‌خواب", "رختخواب"], ["گل‌آب", "گلاب"], ["گل‌برگ", "گلبرگ"],
-    ["دست‌آس", "دستاس"], ["پس آب", "پساب"], ["خوش آب", "خوشاب"],
-    ["زه آب", "زهاب"], ["مه آب", "مهاب"],
-    ["شب نم", "شبنم"], ["کوه پایه", "کوهپایه"],
-    ["اخم آلو", "اخمالو"], ["خواب آلو", "خوابالو"],
-    ["نما وا", "نماوا"], ["نما هنگ", "نماهنگ"],
-    ["بی فام", "بی‌فام"], ["تک فام", "تک‌فام"], ["فام تن", "فام‌تن"],
-    
+    ["راه‌وار", "راهوار"], ["شاه‌وار", "شاهوار"]
   ];
   for (const [input, expected] of examples) {
     const result = run(input);
@@ -353,7 +345,25 @@ test("automatically corrects mandatory forms for page-62 lexicalized exceptions"
   }
 });
 
-test("automatically corrects mandatory forms for page-63 lexicalized and به compounds", () => {
+test("keeps context-dependent page-62 lexicalized exceptions as suggestions", () => {
+  const examples = [
+    ["آب‌رو", "آبرو"], ["آب‌شار", "آبشار"], ["الف‌با", "الفبا"],
+    ["تخت‌خواب", "تختخواب"], ["رخت‌خواب", "رختخواب"], ["گل‌آب", "گلاب"], ["گل‌برگ", "گلبرگ"],
+    ["دست‌آس", "دستاس"], ["پس آب", "پساب"], ["خوش آب", "خوشاب"], ["زه آب", "زهاب"], ["مه آب", "مهاب"], ["شب نم", "شبنم"], ["کوه پایه", "کوهپایه"],
+    ["اخم آلو", "اخمالو"], ["خواب آلو", "خوابالو"], ["نما وا", "نماوا"], ["نما هنگ", "نماهنگ"],
+    ["بی فام", "بی‌فام"], ["تک فام", "تک‌فام"], ["فام تن", "فام‌تن"]
+  ];
+  for (const [input, expected] of examples) {
+    const result = run(input);
+    assert.equal(byRule(result).length, 1, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
+    assert.deepEqual(byRule(result)[0].replacements, [expected], input);
+    assert.equal(result.fixes.length, 0, input);
+  }
+});
+
+test("keeps page-63 lexicalized compounds as context-sensitive suggestions", () => {
   const examples = [
     ["بس آمد", "بسامد"], ["پی آمد", "پیامد"], ["تک آور", "تکاور"],
     ["خوش آمد", "خوشامد"], ["خوش آیند", "خوشایند"],
@@ -375,14 +385,14 @@ test("automatically corrects mandatory forms for page-63 lexicalized and به co
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "error", input);
-    assert.ok(byRule(result)[0].autoFix, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 1, input);
+    assert.equal(result.fixes.length, 0, input);
   }
 });
 
-test("automatically corrects mandatory forms for the page-64 lexicalized exceptions", () => {
+test("keeps page-64 lexicalized exceptions as context-sensitive suggestions", () => {
   const examples = [
     ["آب خیز", "آبخیز"], ["آب دار", "آبدار"], ["آتش بار", "آتشبار"],
     ["آش پز", "آشپز"], ["استان دار", "استاندار"], ["بخش دار", "بخشدار"],
@@ -395,10 +405,10 @@ test("automatically corrects mandatory forms for the page-64 lexicalized excepti
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "error", input);
-    assert.ok(byRule(result)[0].autoFix, input);
+    assert.equal(byRule(result)[0].severity, "suggestion", input);
+    assert.equal(byRule(result)[0].autoFix, null, input);
     assert.deepEqual(byRule(result)[0].replacements, [expected], input);
-    assert.equal(result.fixes.length, 1, input);
+    assert.equal(result.fixes.length, 0, input);
   }
 });
 
