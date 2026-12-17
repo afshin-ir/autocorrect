@@ -119,6 +119,14 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         )
         self.assertIn("fa.vajban.copula-attachment", result["ruleIds"])
 
+    def test_mandatory_second_edition_compounds_are_corrected_in_real_firefox(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.click()
+        editor.send_keys("ابن سینا؛ پول مول؛ اختصاص‌دادن؛ ۴۷ سالگی", Keys.SPACE)
+        expected = "ابن‌سینا؛ پول‌مول؛ اختصاص دادن؛ ۴۷سالگی "
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == expected)
+        self.assertEqual(editor.get_attribute("value"), expected)
+
     def test_text_input_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("plain")
         self.assertEqual(self.driver.find_element(By.ID, "plain").get_attribute("value"), "این‌طور ")
