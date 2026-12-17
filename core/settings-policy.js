@@ -24,8 +24,7 @@ const OFFICIAL_RULE_IDS = Object.freeze([
   "fa.compounds.pages69-70-explicit-forms",
   "fa.compounds.prepositions-conjunctions",
   "fa.numbers.explicit-examples",
-  "fa.orthography.double-waw-explicit-examples",
-  "fa.spellings.book-approved-general"
+  "fa.orthography.double-waw-explicit-examples"
 ]);
 
 const SPELLING_RULE_SETTINGS = Object.freeze({
