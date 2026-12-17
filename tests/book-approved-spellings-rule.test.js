@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const data = require("../data/book-approved-spellings.json");
 const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
-const { analyzeExperimentalText, analyzeExperimentalRule, experimentalRules } = require("../core/experimental-engine.js");
+const { analyzeExperimentalText, experimentalRules } = require("../core/experimental-engine.js");
 const { mapLegacyRuleSettings } = require("../core/settings-policy.js");
 const {
   bookApprovedSpellingsRule,
@@ -91,9 +91,9 @@ test("retains the appendix data but does not diagnose optional spelling preferen
   assert.equal(result[0].source.url, undefined);
 });
 
-test("registers the rule in the experimental engine", () => {
-  assert.ok(experimentalRules.some((rule) => rule.id === bookApprovedSpellingsRule.id));
-  const result = analyzeExperimentalRule("اطاق", bookApprovedSpellingsRule.id, { mode: "review" });
-  assert.equal(result.diagnostics.length, 0);
+test("keeps optional appendix data outside the active rule registry", () => {
+  assert.equal(experimentalRules.some((rule) => rule.id === bookApprovedSpellingsRule.id), false);
+  const result = analyzeExperimentalText("اطاق", { mode: "review" });
+  assert.equal(result.diagnostics.some((item) => item.ruleId === bookApprovedSpellingsRule.id), false);
   assert.equal(result.fixes.length, 0);
 });
