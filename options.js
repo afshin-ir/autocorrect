@@ -569,6 +569,7 @@ $("compound-suffix-add").addEventListener("click", async () => {
   await updateCompoundSuffixes([...compoundSuffixes, suffix]);
   if (!status.classList.contains("error")) {
     input.value = "";
+    renderCompoundSuffixSuggestions();
     input.focus();
   }
 });
