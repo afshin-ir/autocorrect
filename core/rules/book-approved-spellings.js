@@ -50,45 +50,16 @@ const safeEntries = Object.freeze(candidateEntries.filter((entry) =>
   entry.forms.every((form) => variantFrequency.get(form) === 1)
 ));
 
-function analyzeBookApprovedSpellings(inputText) {
-  if (typeof inputText !== "string" || !inputText) return [];
-  const diagnostics = [];
-
-  for (const entry of safeEntries) {
-    for (const variant of entry.forms) {
-      if (variant === entry.preferred) continue;
-      const pattern = new RegExp(BOUNDARY + "(" + escapeRegExp(variant) + ")" + END, "gu");
-      for (const match of inputText.matchAll(pattern)) {
-        const start = match.index + match[1].length;
-        const end = start + match[2].length;
-        diagnostics.push({
-          start,
-          end,
-          text: match[2],
-          message: "در جدول واژه‌های عمومیِ چنداملاییِ کتاب، صورت «" + entry.preferred + "» مرجّح است؛ این پیشنهاد خودکار اعمال نمی‌شود.",
-          replacements: [entry.preferred],
-          severity: "suggestion",
-          autoFix: null,
-          source: SOURCE
-        });
-      }
-    }
-  }
-
-  const accepted = [];
-  for (const item of diagnostics.sort((a, b) => a.start - b.start || b.end - a.end)) {
-    if (accepted.some((previous) =>
-      Math.max(previous.start, item.start) < Math.min(previous.end, item.end)
-    )) continue;
-    accepted.push(item);
-  }
-  return accepted;
+function analyzeBookApprovedSpellings() {
+  // The appendix lists permitted spellings and identifies a preferred form;
+  // preference alone is not a mandatory orthographic error.
+  return [];
 }
 
 const bookApprovedSpellingsRule = Object.freeze({
   id: "fa.spellings.book-approved-general",
   category: "orthography",
-  defaultEnabled: true,
+  defaultEnabled: false,
   defaultSeverity: "suggestion",
   source: SOURCE,
   autoFixPolicy: "never",
