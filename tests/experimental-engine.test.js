@@ -67,6 +67,7 @@ test("runs all experimental rule adapters together using one composed lexicon", 
       "fa.halfspace.prefix-ham",
       "fa.halfspace.prefix-ham-ambiguous",
       "fa.vajban.copula-attachment",
+      "fa.orthography.final-he",
       "fa.halfspace.indefinite-ya-ambiguous",
       "fa.suffix.giy-lexicalized"
     ])
