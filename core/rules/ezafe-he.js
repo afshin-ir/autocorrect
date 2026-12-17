@@ -68,7 +68,7 @@ const ezafeHeRule = Object.freeze({
       const source = sourceForFinalHe(word, context, SOURCE) || SOURCE;
       const item = makeReport(
         inputText, start, end, replacement,
-        "پس از «ه»ی غیرملفوظ، نشانۀ اضافه به صورت «ۀ» نوشته می‌شود.",
+        "پس از «ه»ی غیرملفوظ، نشانۀ اضافه به صورت «هٔ» نوشته می‌شود.",
         source
       );
       if (item) diagnostics.push(item);
@@ -84,7 +84,7 @@ const ezafeHeRule = Object.freeze({
         const replacement = word + "ٔ";
         const item = makeReport(
           inputText, start, end, replacement,
-          "یای اضافه پس از «ه»ی غیرملفوظ به نشانۀ «ۀ» تبدیل می‌شود.",
+          "یای اضافه پس از «ه»ی غیرملفوظ به نشانۀ «هٔ» تبدیل می‌شود.",
           sourceForFinalHe(word, context, SOURCE) || SOURCE
         );
         if (item) diagnostics.push(item);
