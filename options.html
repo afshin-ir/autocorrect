@@ -91,32 +91,19 @@
         <h2 id="compound-suffix-title">پسوندهای ترکیب‌ساز</h2>
         <p>پسوندهایی را وارد کن که باید به جزء پیش از خود متصل شوند. افزونه با توجه به حرف پایانی جزء نخست، اتصال مستقیم یا نیم‌فاصله را انتخاب می‌کند.</p>
       </div>
-      <div class="compound-suffix-form">
-        <label for="compound-suffix-input">پسوند تازه</label>
-        <input id="compound-suffix-input" type="text" autocomplete="off" placeholder="مثلاً: کننده">
-        <button id="compound-suffix-add" class="button primary" type="button">افزودن پسوند</button>
-      </div>
-      <div id="compound-suffix-list" class="compound-suffix-list" aria-live="polite"></div>
-      <p id="compound-suffix-status" class="compound-suffix-status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="editor card" aria-label="افزودن یا ویرایش واژه">
-      <div class="field">
-        <label for="trigger">اگر این را تایپ کردم</label>
-        <div class="suggestion-wrap">
-          <input id="trigger" type="text" autocomplete="off" placeholder="مثلاً: انظباط"
-            aria-autocomplete="list" aria-controls="trigger-suggestions" aria-expanded="false">
-          <div id="trigger-suggestions" class="word-suggestions" role="listbox" aria-label="واژه‌های هم‌آغاز در بانک پیش‌فرض" hidden></div>
+      <div id="compound-suffix-preview" class="compound-suffix-preview" aria-live="polite"></div>
+      <details class="compound-suffix-details">
+        <summary>مدیریت پسوندها <span id="compound-suffix-count" class="count"></span></summary>
+        <div class="compound-suffix-management">
+          <div class="compound-suffix-form">
+            <label for="compound-suffix-input">پسوند تازه</label>
+            <input id="compound-suffix-input" type="text" autocomplete="off" placeholder="مثلاً: کننده">
+            <button id="compound-suffix-add" class="button primary" type="button">اضافه کن</button>
+          </div>
+          <div id="compound-suffix-list" class="compound-suffix-list" aria-live="polite"></div>
+          <p id="compound-suffix-status" class="compound-suffix-status" role="status" aria-live="polite"></p>
         </div>
-      </div>
-      <div class="arrow" aria-hidden="true">←</div>
-      <div class="field">
-        <label for="replacement">تصحیحش کن به</label>
-        <input id="replacement" type="text" autocomplete="off" placeholder="مثلاً: انضباط">
-      </div>
-      <button id="save" class="button primary" type="button">اضافه کن</button>
-      <button id="cancel-edit" class="button secondary" type="button" hidden>لغو ویرایش</button>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
+      </details>
     </section>
 
     <section class="list card">
@@ -133,6 +120,24 @@
           <input id="search" class="search" type="search" placeholder="جست‌وجو در واژه‌ها" aria-label="جست‌وجو در واژه‌ها">
         </div>
       </div>
+    <div class="editor bank-editor" aria-label="افزودن یا ویرایش واژه">
+      <div class="field">
+        <label for="trigger">اگر این را تایپ کردم</label>
+        <div class="suggestion-wrap">
+          <input id="trigger" type="text" autocomplete="off" placeholder="مثلاً: انظباط"
+            aria-autocomplete="list" aria-controls="trigger-suggestions" aria-expanded="false">
+          <div id="trigger-suggestions" class="word-suggestions" role="listbox" aria-label="واژه‌های هم‌آغاز در بانک پیش‌فرض" hidden></div>
+        </div>
+      </div>
+      <div class="arrow" aria-hidden="true">←</div>
+      <div class="field">
+        <label for="replacement">تصحیحش کن به</label>
+        <input id="replacement" type="text" autocomplete="off" placeholder="مثلاً: انضباط">
+      </div>
+      <button id="save" class="button primary" type="button">اضافه کن</button>
+      <button id="cancel-edit" class="button secondary" type="button" hidden>لغو ویرایش</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
       <div class="table-wrap">
         <table>
           <thead>
