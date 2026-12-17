@@ -3,14 +3,18 @@
   let rulesReady = false;
   const halfSpaceSettings = { enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
   let compoundSuffixes = ["کننده", "دهنده"];
-  browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] }).then((settings) => {
-    if (Array.isArray(settings.compoundSuffixes)) compoundSuffixes = settings.compoundSuffixes;
-  }).catch(() => {});
-  browser.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.compoundSuffixes && Array.isArray(changes.compoundSuffixes.newValue)) {
-      compoundSuffixes = changes.compoundSuffixes.newValue;
-    }
-  });
+  if (browser.storage?.local?.get) {
+    browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] }).then((settings) => {
+      if (Array.isArray(settings.compoundSuffixes)) compoundSuffixes = settings.compoundSuffixes;
+    }).catch(() => {});
+  }
+  if (browser.storage?.onChanged) {
+    browser.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes.compoundSuffixes && Array.isArray(changes.compoundSuffixes.newValue)) {
+        compoundSuffixes = changes.compoundSuffixes.newValue;
+      }
+    });
+  }
   const halfSpaceExceptions = new Set(["تنها", "رها", "بها", "آها", "مها"]);
   const biPrefixWords = ["تردید", "توجّه", "توجه", "حاصل", "حساب", "حوصله", "جهت", "قرار"];
   const biExceptionWords = ["جا", "چاره", "خود", "داد", "دل", "راه", "زار", "عار", "کار", "نوا", "هوش", "هوده", "گانه"];
