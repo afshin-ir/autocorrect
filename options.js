@@ -497,6 +497,10 @@ function normalizeCompoundSuffix(value) {
   return String(value || "").normalize("NFC").trim().replace(/^[\s\u200c]+|[\s\u200c]+$/gu, "");
 }
 
+function isValidCompoundSuffix(value) {
+  return /^(?:\p{L}\p{M}*)+$/u.test(value);
+}
+
 function renderCompoundSuffixes() {
   const list = $("compound-suffix-list");
   list.replaceChildren();
@@ -524,7 +528,7 @@ function renderCompoundSuffixes() {
 
 async function updateCompoundSuffixes(next) {
   const previous = compoundSuffixes;
-  compoundSuffixes = [...new Set(next.map(normalizeCompoundSuffix).filter(Boolean))];
+  compoundSuffixes = [...new Set(next.map(normalizeCompoundSuffix).filter(isValidCompoundSuffix))];
   try {
     await browser.storage.local.set({ compoundSuffixes });
     renderCompoundSuffixes();
@@ -543,7 +547,7 @@ async function updateCompoundSuffixes(next) {
 async function loadCompoundSuffixes() {
   const settings = await browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] });
   compoundSuffixes = Array.isArray(settings.compoundSuffixes)
-    ? [...new Set(settings.compoundSuffixes.map(normalizeCompoundSuffix).filter(Boolean))]
+    ? [...new Set(settings.compoundSuffixes.map(normalizeCompoundSuffix).filter(isValidCompoundSuffix))]
     : ["کننده", "دهنده"];
   renderCompoundSuffixes();
 }
@@ -552,7 +556,7 @@ $("compound-suffix-add").addEventListener("click", async () => {
   const input = $("compound-suffix-input");
   const suffix = normalizeCompoundSuffix(input.value);
   const status = $("compound-suffix-status");
-  if (!suffix || !/[\p{L}]/u.test(suffix) || /[\s\u200c]/u.test(suffix)) {
+  if (!isValidCompoundSuffix(suffix)) {
     status.textContent = "پسوند باید یک رشتهٔ پیوسته از حروف باشد.";
     status.classList.add("error");
     return;
@@ -698,7 +702,7 @@ $("import-file").addEventListener("change", async (event) => {
         legacyPreferredWordSettings.compoundSuffixes = [...new Set(data.compoundSuffixes
           .filter((suffix) => typeof suffix === "string")
           .map(normalizeCompoundSuffix)
-          .filter((suffix) => suffix && /[\p{L}]/u.test(suffix) && !/[\s\u200c]/u.test(suffix)))];
+          .filter(isValidCompoundSuffix))];
       }
       if (Object.keys(legacyPreferredWordSettings).length) {
         await browser.storage.local.set(legacyPreferredWordSettings);
