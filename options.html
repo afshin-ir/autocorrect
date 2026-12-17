@@ -92,15 +92,14 @@
           <h2 id="compound-suffix-title">پسوندهای ترکیب‌ساز</h2>
           <span id="compound-suffix-count" class="count">۰ پسوند</span>
         </div>
-        <div class="compound-suffix-search-wrap">
-          <input id="compound-suffix-search" class="search" type="search" autocomplete="off" placeholder="جست‌وجو در پسوندها" aria-label="جست‌وجو در پسوندها">
-        </div>
+
       </div>
       <p class="compound-suffix-description">پسوندهایی را وارد کن که باید به جزء پیش از خود متصل شوند. افزونه با توجه به حرف پایانی جزء نخست، اتصال مستقیم یا نیم‌فاصله را انتخاب می‌کند.</p>
       <div class="compound-suffix-editor">
         <div class="field">
           <label for="compound-suffix-input">پسوند تازه</label>
           <input id="compound-suffix-input" type="text" autocomplete="off" placeholder="مثلاً: کننده">
+          <div id="compound-suffix-suggestions" class="compound-suffix-suggestions" role="list" aria-label="پسوندهای هم‌آغاز" hidden></div>
         </div>
         <button id="compound-suffix-add" class="button primary" type="button">اضافه کن</button>
         <p id="compound-suffix-status" class="compound-suffix-status" role="status" aria-live="polite"></p>
