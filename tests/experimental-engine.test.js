@@ -122,7 +122,7 @@ test("legacy suffix and indefinite-ya checkboxes work independently", () => {
   assert.equal(bothOff.diagnostics.length, 0);
 });
 
-test("the experimental engine exposes a stable registry of twenty-two rules", () => {
+test("the experimental engine exposes a stable registry of twenty-one rules", () => {
   assert.equal(experimentalRules.length, 21);
   assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 21);
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.compounds.prepositions-conjunctions"));
