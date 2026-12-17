@@ -92,35 +92,19 @@ test("runs all experimental rule adapters together using one composed lexicon", 
   );
 });
 
-test("legacy suffix and indefinite-ya checkboxes work independently", () => {
+test("legacy orthography preferences cannot disable official rules", () => {
   const input = "خسته ام؛ خانه ای";
-  const suffixOnly = analyzeExperimentalText(input, {
+  const result = analyzeExperimentalText(input, {
     mode: "review",
     settings: mapLegacyRuleSettings({
-      halfSpaceSuffixEnabled: true,
-      yayeNakerahEnabled: false
-    })
-  });
-  assert.equal(applyFixes(input, suffixOnly.fixes), "خسته‌ام؛ خانه ای");
-
-  const yaOnly = analyzeExperimentalText(input, {
-    mode: "review",
-    settings: mapLegacyRuleSettings({
-      halfSpaceSuffixEnabled: false,
-      yayeNakerahEnabled: true
-    })
-  });
-  assert.equal(applyFixes(input, yaOnly.fixes), "خسته ام؛ خانه‌ای");
-
-  const bothOff = analyzeExperimentalText(input, {
-    mode: "review",
-    settings: mapLegacyRuleSettings({
+      officialRulesEnabled: false,
       halfSpaceSuffixEnabled: false,
       yayeNakerahEnabled: false
     })
   });
-  assert.equal(bothOff.diagnostics.length, 0);
+  assert.equal(applyFixes(input, result.fixes), "خسته‌ام؛ خانه‌ای");
 });
+
 
 test("the experimental engine exposes a stable registry of twenty-one rules", () => {
   assert.equal(experimentalRules.length, 21);
