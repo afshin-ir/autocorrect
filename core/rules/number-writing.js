@@ -14,10 +14,10 @@ function escapeRegExp(value) {
 }
 const ENTRIES = Object.freeze([
   // Printed pages 67–68: number compounds. Keep these suggestions context-sensitive.
-  { parts: ["۴۷", "سالگی"], separators: [""], kind: "compound", autoFix: false },
+  { parts: ["۴۷", "سالگی"], separators: [""], kind: "compound", autoFix: true },
   { parts: ["پنج", "تن"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["پنج", "لایه"], separators: ["‌"], kind: "compound", autoFix: false },
-  { parts: ["سی", "سالگی"], separators: ["‌"], kind: "compound", autoFix: false },
+  { parts: ["سی", "سالگی"], separators: ["‌"], kind: "compound", autoFix: true },
   { parts: ["هشت", "بهشت"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["هفت", "گنبد"], separators: ["‌"], kind: "compound", autoFix: false },
   { parts: ["یک", "خوابه"], separators: ["‌"], kind: "compound", autoFix: false },
