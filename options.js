@@ -501,28 +501,47 @@ function isValidCompoundSuffix(value) {
   return /^(?:\p{L}\p{M}*)+$/u.test(value);
 }
 
-function renderCompoundSuffixes() {
-  const list = $("compound-suffix-list");
-  list.replaceChildren();
-  for (const suffix of compoundSuffixes) {
-    const item = document.createElement("span");
-    item.className = "compound-suffix-item";
-    const label = document.createElement("strong");
-    label.textContent = suffix;
+function createCompoundSuffixChip(suffix, removable = false) {
+  const item = document.createElement("span");
+  item.className = "compound-suffix-item";
+  const label = document.createElement("strong");
+  label.textContent = suffix;
+  item.append(label);
+  if (removable) {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "compound-suffix-remove";
     remove.textContent = "حذف";
     remove.setAttribute("aria-label", `حذف پسوند ${suffix}`);
-    remove.addEventListener("click", () => updateCompoundSuffixes(compoundSuffixes.filter((item) => item !== suffix)));
-    item.append(label, remove);
-    list.append(item);
+    remove.addEventListener("click", () => updateCompoundSuffixes(compoundSuffixes.filter((value) => value !== suffix)));
+    item.append(remove);
+  }
+  return item;
+}
+
+function renderCompoundSuffixes() {
+  const list = $("compound-suffix-list");
+  const preview = $("compound-suffix-preview");
+  list.replaceChildren();
+  preview.replaceChildren();
+  $("compound-suffix-count").textContent = `· ${compoundSuffixes.length.toLocaleString("fa-IR")} پسوند`;
+  for (const suffix of compoundSuffixes) {
+    list.append(createCompoundSuffixChip(suffix, true));
+  }
+  const previewItems = compoundSuffixes.slice(0, 6);
+  for (const suffix of previewItems) preview.append(createCompoundSuffixChip(suffix));
+  if (compoundSuffixes.length > previewItems.length) {
+    const more = document.createElement("span");
+    more.className = "compound-suffix-more";
+    more.textContent = `+ ${(compoundSuffixes.length - previewItems.length).toLocaleString("fa-IR")} مورد دیگر`;
+    preview.append(more);
   }
   if (!compoundSuffixes.length) {
     const empty = document.createElement("span");
     empty.className = "empty";
     empty.textContent = "هنوز پسوندی ثبت نشده است.";
     list.append(empty);
+    preview.append(empty.cloneNode(true));
   }
 }
 
