@@ -4,7 +4,6 @@ const replacementInput = $("replacement");
 const rowsElement = $("rows");
 const searchInput = $("search");
 const preferredWordsInput = $("preferred-words");
-const cultureToggle = $("culture-toggle");
 const cultureSearchInput = $("culture-search");
 const cultureResultsElement = $("culture-results");
 const reviewShowSuggestionsInput = $("review-show-suggestions");
@@ -63,8 +62,7 @@ async function loadCultureSettings() {
   const settings = await browser.storage.local.get({
     preferredWordsEnabled: false,
     preferredWordOverrides: {},
-    preferredWordDisabled: [],
-    culturePanelExpanded: false
+    preferredWordDisabled: []
   });
   preferredWordsInput.checked = settings.preferredWordsEnabled === true;
   cultureOverrides = settings.preferredWordOverrides && typeof settings.preferredWordOverrides === "object"
@@ -74,7 +72,6 @@ async function loadCultureSettings() {
     ? settings.preferredWordDisabled.filter((word) => cultureWordSet.has(word))
     : []);
   rebuildCultureAmbiguity();
-  setCulturePanelExpanded(settings.culturePanelExpanded === true);
   renderCultureManager();
 }
 
@@ -101,12 +98,6 @@ function rebuildCultureAmbiguity() {
   }
 }
 
-function setCulturePanelExpanded(expanded) {
-  cultureToggle.setAttribute("aria-expanded", String(expanded));
-  $("culture-content").hidden = !expanded;
-  $("culture-action-label").textContent = expanded ? "بستن فهرست" : "مدیریت مدخل‌ها";
-}
-
 function updateCultureSummary() {
   $("culture-summary").textContent = `${Object.keys(cultureOverrides).length.toLocaleString("fa-IR")} ویرایش · ${cultureDisabled.size.toLocaleString("fa-IR")} خاموش`;
 }
@@ -124,11 +115,13 @@ function renderCultureManager() {
   const empty = $("culture-empty");
   const summary = $("culture-results-summary");
   if (!query) {
-    summary.textContent = "برای دیدن مدخل‌ها، بخشی از واژه را جست‌وجو کن.";
+    summary.textContent = "";
+    summary.hidden = true;
     empty.hidden = true;
     return;
   }
 
+  summary.hidden = false;
   const foldedQuery = query.toLocaleLowerCase("fa");
   const normalizedQuery = normalizeCultureKey(query);
   const matches = cultureWords.filter((word) => {
@@ -141,8 +134,8 @@ function renderCultureManager() {
   });
   const shown = matches.slice(0, 50);
   summary.textContent = matches.length > shown.length
-    ? `${matches.length.toLocaleString("fa-IR")} مدخل پیدا شد؛ ۵۰ مورد نخست نمایش داده می‌شود.`
-    : `${matches.length.toLocaleString("fa-IR")} مدخل پیدا شد.`;
+    ? `${matches.length.toLocaleString("fa-IR")} واژه پیدا شد؛ ۵۰ مورد نخست نمایش داده می‌شود.`
+    : `${matches.length.toLocaleString("fa-IR")} واژه پیدا شد.`;
   empty.hidden = matches.length !== 0;
 
   for (const word of shown) {
@@ -204,13 +197,13 @@ function renderCultureManager() {
     if (cultureDisabled.has(word)) {
       const disabled = document.createElement("small");
       disabled.className = "culture-disabled-label";
-      disabled.textContent = "پیشنهاد این مدخل خاموش است";
+      disabled.textContent = "پیشنهاد این واژه خاموش است";
       copy.append(disabled);
     }
     if (cultureAmbiguous.has(word)) {
       const ambiguous = document.createElement("small");
       ambiguous.className = "culture-ambiguous-label";
-      ambiguous.textContent = "این مدخل با مدخل دیگری هم‌کلید است؛ تا رفع ابهام پیشنهادی داده نمی‌شود.";
+      ambiguous.textContent = "این واژه با واژهٔ دیگری هم‌کلید است؛ تا رفع ابهام پیشنهادی داده نمی‌شود.";
       copy.append(ambiguous);
     }
 
@@ -259,11 +252,11 @@ async function toggleCultureWord(word) {
     await browser.storage.local.set({ preferredWordDisabled: [...cultureDisabled] });
     rebuildCultureAmbiguity();
     renderCultureManager();
-    setCultureStatus(cultureDisabled.has(word) ? "پیشنهاد این مدخل خاموش شد." : "پیشنهاد این مدخل روشن شد.");
+    setCultureStatus(cultureDisabled.has(word) ? "پیشنهاد این واژه خاموش شد." : "پیشنهاد این واژه روشن شد.");
   } catch {
     if (wasDisabled) cultureDisabled.add(word);
     else cultureDisabled.delete(word);
-    setCultureStatus("ذخیرهٔ وضعیت مدخل ناموفق بود.", true);
+    setCultureStatus("ذخیرهٔ وضعیت واژه ناموفق بود.", true);
   }
 }
 
@@ -483,15 +476,6 @@ async function saveReviewPreferences() {
 reviewShowSuggestionsInput.addEventListener("change", saveReviewPreferences);
 reviewShowWarningsInput.addEventListener("change", saveReviewPreferences);
 
-cultureToggle.addEventListener("click", async () => {
-  const expanded = cultureToggle.getAttribute("aria-expanded") !== "true";
-  setCulturePanelExpanded(expanded);
-  try {
-    await browser.storage.local.set({ culturePanelExpanded: expanded });
-  } catch {
-    setCultureStatus("ذخیرهٔ حالت نمایش فهرست ناموفق بود.", true);
-  }
-});
 cultureSearchInput.addEventListener("input", renderCultureManager);
 preferredWordsInput.addEventListener("change", async () => {
   try {
