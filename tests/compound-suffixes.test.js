@@ -7,14 +7,16 @@ const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
 const { applyFixes } = require("../core/diagnostics.js");
 const {
-  compoundSuffixesRule
+  compoundSuffixesRule,
+  DEFAULT_SUFFIXES,
+  normalizeSuffixes
 } = require("../core/rules/compound-suffixes.js");
 
-function run(text, mode = "review", compoundSuffixes) {
+function run(text, mode = "review", compoundSuffixes = DEFAULT_SUFFIXES) {
   return analyzeText(text, {
     registry: createRuleRegistry([compoundSuffixesRule]),
     mode,
-    context: arguments.length >= 3 ? { compoundSuffixes } : {}
+    context: { compoundSuffixes }
   });
 }
 
@@ -77,4 +79,15 @@ test("preserves punctuation and UTF-16 offsets", () => {
   for (const item of byRule(result)) {
     assert.equal(input.slice(item.start, item.end), item.text);
   }
+});
+
+test("normalizes, validates, and deduplicates configured suffixes", () => {
+  assert.deepEqual(normalizeSuffixes([" ساز ", "ساز", "پسوند-نامعتبر", "دو واژه", ""]), ["ساز"]);
+  assert.deepEqual(normalizeSuffixes([]), []);
+});
+
+test("supports a custom suffix after a non-joining final letter", () => {
+  const input = "دریا ساز";
+  const result = run(input, "review", ["ساز"]);
+  assert.equal(applyFixes(input, result.fixes), "دریاساز");
 });
