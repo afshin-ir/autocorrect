@@ -28,7 +28,7 @@ function escapeRegExp(value) {
 function createSuffixPattern(suffixes) {
   if (!suffixes.length) return null;
   const alternatives = suffixes.map(escapeRegExp).join("|");
-  return new RegExp(BOUNDARY + "([\\p{L}\\p{M}]+)([ \\u200c]*)(" + alternatives + ")" + END, "gu");
+  return new RegExp(BOUNDARY + "([\\p{L}\\p{M}]+(?:\\u200c[\\p{L}\\p{M}]+)*) ([ \\u200c]*)(" + alternatives + ")" + END, "gu");
 }
 
 function analyzeProductiveCompoundSuffixes(inputText, context = {}) {
