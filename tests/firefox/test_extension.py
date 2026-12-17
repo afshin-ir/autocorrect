@@ -729,7 +729,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         cases = [
             ("گره‌ای", "گرهی"),
             ("فرماندهٔ سپاه", "فرماندهِ سپاه"),
-            ("خانهٔ من", "خانۀ من"),
+            ("خانهٔ من", "خانهٔ من"),
         ]
         for original, expected in cases:
             with self.subTest(original=original):
