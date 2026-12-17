@@ -4,6 +4,31 @@
  * Central policy adapter between legacy options storage and stable rule IDs.
  * This module is deliberately review-only: it does not authorize automatic fixes.
  */
+const OFFICIAL_RULE_IDS = Object.freeze([
+  "fa.halfspace.mi",
+  "fa.halfspace.plural-ha-spacing",
+  "fa.halfspace.plural-ha-required",
+  "fa.halfspace.plural-ha-recommended",
+  "fa.halfspace.prefix-bi",
+  "fa.halfspace.prefix-bi-ambiguous",
+  "fa.halfspace.suffix-comparative",
+  "fa.halfspace.suffix-comparative-ambiguous",
+  "fa.halfspace.prefix-ham",
+  "fa.halfspace.prefix-ham-ambiguous",
+  "fa.halfspace.indefinite-ya-after-heh",
+  "fa.halfspace.indefinite-ya-ambiguous",
+  "fa.vajban.copula-attachment",
+  "fa.halfspace.verbal-suffix",
+  "fa.suffix.giy-lexicalized",
+  "fa.compounds.explicit-examples",
+  "fa.compounds.page68-explicit-forms",
+  "fa.compounds.pages69-70-explicit-forms",
+  "fa.compounds.prepositions-conjunctions",
+  "fa.numbers.explicit-examples",
+  "fa.orthography.double-waw-explicit-examples",
+  "fa.spellings.book-approved-general"
+]);
+
 const SPELLING_RULE_SETTINGS = Object.freeze({
   preferredWordsEnabled: Object.freeze(["fa.spellings.culture-dictionary"]),
   bookPreferredSpellingsEnabled: Object.freeze(["fa.spellings.book-approved-general"])
@@ -63,6 +88,9 @@ function mapLegacyRuleSettings(storage = {}) {
     ruleSettings["legacy.halfSpaceSuffixEnabled"] = suffixEnabled;
     ruleSettings["legacy.yayeNakerahEnabled"] = yaEnabled;
   }
+  if (storage.officialRulesEnabled === false) {
+    for (const ruleId of OFFICIAL_RULE_IDS) ruleSettings[ruleId] = false;
+  }
   return ruleSettings;
 }
 
@@ -89,6 +117,7 @@ function filterReviewDiagnostics(diagnostics, preferences = {}) {
 }
 
 module.exports = {
+  OFFICIAL_RULE_IDS,
   LEGACY_RULE_SETTINGS,
   SPELLING_RULE_SETTINGS,
   UNMAPPED_LEGACY_SETTINGS,

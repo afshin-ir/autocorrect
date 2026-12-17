@@ -37,8 +37,8 @@
     <section class="half-space-settings card" aria-labelledby="half-space-title">
       <button id="rules-toggle" class="rules-toggle" type="button" aria-expanded="false" aria-controls="rules-content">
         <span class="rules-title-group">
-          <span id="half-space-title" class="rules-title" role="heading" aria-level="2">قواعد رسم‌الخط (فاصله‌گذاری) بر اساس ویراست دوم از کتاب <em>دستور خطِ فارسی</em></span>
-          <span id="rules-summary" class="rules-summary" aria-live="polite">۹ قاعده روشن · ۰ خاموش</span>
+          <span id="half-space-title" class="rules-title" role="heading" aria-level="2">قواعد رسمی دستور خط فارسی</span>
+          <span id="rules-summary" class="rules-summary" aria-live="polite">فعال</span>
         </span>
         <span class="rules-open-action">
           <span id="rules-action-label">نمایش قواعد</span>
@@ -47,8 +47,15 @@
           </svg>
         </span>
       </button>
+      <label class="setting-row setting-master" for="official-rules-enabled">
+        <input id="official-rules-enabled" type="checkbox" checked>
+        <span class="setting-copy">
+          <strong>اجرای قواعد و پیشنهادهای مستند به ویراست دوم کتاب</strong>
+          <small>این گزینه همهٔ قواعد رسمی دستور خط را یکجا فعال یا غیرفعال می‌کند. تنظیمات جزئی هر خانواده در بخش پیشرفته باقی می‌مانند.</small>
+        </span>
+      </label>
       <div id="rules-content" class="rules-content" hidden>
-        <p class="rules-help">هر قاعده را می‌توانی جداگانه روشن یا خاموش کنی.</p>
+        <p class="rules-help">این تنظیمات برای کنترل جداگانهٔ خانواده‌های قاعده‌اند و فقط هنگامی اثر دارند که قواعد رسمی روشن باشند.</p>
         <div class="rules-grid">
       <label class="setting-row" for="half-space-mi">
         <input id="half-space-mi" type="checkbox" checked>
@@ -105,14 +112,6 @@
           <small>عبارت‌هایی را که معنی جمله در آن‌ها تعیین‌کننده است، خودکار حدس نمی‌زند.</small>
         </span>
       </label>
-      <label class="setting-row" for="preferred-words">
-        <input id="preferred-words" type="checkbox">
-        <span class="setting-copy">
-          <strong>پیشنهاد اصلاح فاصله‌گذاری و اعراب بر اساس فرهنگ املایی</strong>
-          <small>این گزینه به‌طور پیش‌فرض خاموش است. با روشن‌کردن آن، صورت‌های قابل‌تشخیص در فرهنگ املایی به‌صورت پیشنهاد بازبینی نمایش داده می‌شوند؛ هیچ واژه‌ای خودکار تغییر نمی‌کند.</small>
-          <small>اگر چند صورت متفاوت برای یک مدخل ممکن باشد، افزونه از پیشنهاد آن صرف‌نظر می‌کند.</small>
-        </span>
-      </label>
       <label class="setting-row" for="half-space-ya">
         <input id="half-space-ya" type="checkbox" checked>
         <span class="setting-copy">
@@ -129,16 +128,23 @@
     <section class="culture-manager card" aria-labelledby="culture-title">
       <button id="culture-toggle" class="rules-toggle" type="button" aria-expanded="false" aria-controls="culture-content">
         <span class="rules-title-group">
-          <span id="culture-title" class="rules-title" role="heading" aria-level="2">مدیریت مدخل‌های فرهنگ املایی</span>
-          <span id="culture-summary" class="rules-summary" aria-live="polite">۰ ویرایش · ۰ خاموش</span>
+          <span id="culture-title" class="rules-title" role="heading" aria-level="2">پیشنهادهای فرهنگ املایی</span>
+          <span id="culture-summary" class="rules-summary" aria-live="polite">اختیاری</span>
         </span>
         <span class="rules-open-action">
-          <span id="culture-action-label">جست‌وجو و مدیریت</span>
+          <span id="culture-action-label">مدیریت مدخل‌ها</span>
           <svg class="rules-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="m6 9 6 6 6-6"></path>
           </svg>
         </span>
       </button>
+      <label class="setting-row setting-master" for="preferred-words">
+        <input id="preferred-words" type="checkbox">
+        <span class="setting-copy">
+          <strong>نمایش پیشنهادهای فرهنگ املایی</strong>
+          <small>این گزینه به‌طور پیش‌فرض خاموش است. پیشنهادها فقط برای بازبینی نمایش داده می‌شوند و هیچ واژه‌ای خودکار تغییر نمی‌کند.</small>
+        </span>
+      </label>
       <div id="culture-content" class="rules-content culture-content" hidden>
         <p class="rules-help">برای تغییر صورت پیشنهادی یا خاموش‌کردن پیشنهاد یک مدخل، آن را جست‌وجو کن. تغییرها فقط در همین دستگاه ذخیره می‌شوند؛ خاموش‌کردن یک مدخل فقط پیشنهاد همان مدخل را کنار می‌گذارد.</p>
         <div class="culture-search-field">
