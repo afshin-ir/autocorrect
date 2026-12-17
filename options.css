@@ -160,19 +160,19 @@ tbody tr:hover { background: #fbfcfc; }
 .compound-suffix-table-wrap { max-height: 360px; overflow: auto; }
 .compound-suffix-table { width: 100%; border-collapse: collapse; text-align: right; }
 .compound-suffix-table thead { position: sticky; top: 0; z-index: 1; background: #287c70; }
-.compound-suffix-table th, .compound-suffix-table td { padding: 11px 20px; border-bottom: 1px solid #edf0f0; font-size: 13px; }
+.compound-suffix-table th, .compound-suffix-table td { padding: 11px 10px; border-bottom: 1px solid #edf0f0; font-size: 13px; }
 .compound-suffix-table th { color: #fff; background: #287c70; font-size: 12px; font-weight: 700; letter-spacing: .02em; border-bottom: 3px solid #a3d4c9; }
 .compound-suffix-table th + th { border-inline-start: 1px solid #ffffff40; }
-.compound-suffix-table th.actions-heading { text-align: right; padding-inline-end: 27px; }
+.compound-suffix-table th.actions-heading { text-align: right; padding-inline-end: 14px; }
 .compound-suffix-table td { color: #2d3d3a; }
-.compound-suffix-table .row-actions { width: 120px; }
+.compound-suffix-table .row-actions { width: 100px; }
 @media (max-width: 760px) {
   .compound-suffix-heading { align-items: flex-start; flex-direction: column; }
   .compound-suffix-editor { padding: 12px; }
   .compound-suffix-input-row { gap: 7px; }
   .compound-suffix-input-row .button { min-width: 92px; padding-inline: 11px; }
   .compound-suffix-description { padding-inline: 12px; }
-  .compound-suffix-table th, .compound-suffix-table td { padding-inline: 12px; }
+  .compound-suffix-table th, .compound-suffix-table td { padding-inline: 8px; }
 }
 
 
@@ -203,9 +203,9 @@ tbody tr:hover { background: #fbfcfc; }
 .compound-suffix-table th + th { border-inline-start: 0; }
 
 
-/* Make the new-suffix field more compact and reduce the add buttons. */
+/* Keep the new-suffix field compact and match the word-bank add button. */
 .compound-suffix-editor .field {
-  max-width: 460px;
+  max-width: 230px;
 }
 
 #compound-suffix-add,
@@ -215,13 +215,3 @@ tbody tr:hover { background: #fbfcfc; }
   font-size: 13px;
 }
 
-.compound-suffix-input-row #compound-suffix-add {
-  min-width: 84px;
-}
-
-@media (max-width: 760px) {
-  .compound-suffix-input-row #compound-suffix-add {
-    min-width: 78px;
-    padding-inline: 9px;
-  }
-}
