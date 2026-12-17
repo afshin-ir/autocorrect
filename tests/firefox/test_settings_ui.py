@@ -193,6 +193,49 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "preferred-words", "preferred-words-status", "خاموش شد"
         )
         import_input = self.driver.find_element(By.ID, "import-file")
+        self.driver.execute_script("""
+            window.__importTrace = [];
+            const trace = window.__importTrace;
+            const input = document.getElementById("import-file");
+            input.addEventListener("change", (event) => {
+              trace.push("change event; files=" + (event.target.files?.length ?? -1));
+            }, true);
+            const originalText = File.prototype.text;
+            File.prototype.text = function () {
+              trace.push("File.text called");
+              return originalText.call(this).then((value) => {
+                trace.push("File.text resolved; length=" + value.length);
+                return value;
+              }, (error) => {
+                trace.push("File.text rejected: " + String(error));
+                throw error;
+              });
+            };
+            const originalSend = browser.runtime.sendMessage.bind(browser.runtime);
+            browser.runtime.sendMessage = async (...args) => {
+              trace.push("sendMessage start: " + (args[0]?.type ?? "unknown"));
+              try {
+                const result = await originalSend(...args);
+                trace.push("sendMessage resolved");
+                return result;
+              } catch (error) {
+                trace.push("sendMessage rejected: " + String(error));
+                throw error;
+              }
+            };
+            const originalSet = browser.storage.local.set.bind(browser.storage.local);
+            browser.storage.local.set = async (...args) => {
+              trace.push("storage.set start: " + Object.keys(args[0] || {}).join(","));
+              try {
+                const result = await originalSet(...args);
+                trace.push("storage.set resolved");
+                return result;
+              } catch (error) {
+                trace.push("storage.set rejected: " + String(error));
+                throw error;
+              }
+            };
+        """)
         # Firefox/Selenium does not reliably dispatch change for a hidden file input.
         # Reveal the native input for automation, then exercise the real file selection.
         self.driver.execute_script(
@@ -211,9 +254,19 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
                 "arguments[0].dispatchEvent(new Event('change', { bubbles: true }))",
                 import_input,
             )
-        self.wait.until(
-            lambda d: d.find_element(By.ID, "import-status").text.strip() != ""
-        )
+        try:
+            self.wait.until(
+                lambda d: d.find_element(By.ID, "import-status").text.strip() != ""
+            )
+        except Exception as error:
+            diagnostic = self.driver.execute_script("""
+                return {
+                  status: document.getElementById("import-status")?.textContent ?? null,
+                  files: document.getElementById("import-file")?.files?.length ?? -1,
+                  trace: window.__importTrace || []
+                };
+            """)
+            self.fail(f"Import status did not appear: {diagnostic!r}; wait error: {error!r}")
         import_status = self.driver.find_element(By.ID, "import-status").text
         self.assertIn(
             "پشتیبان با موفقیت بازیابی شد",
