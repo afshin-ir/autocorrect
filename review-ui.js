@@ -19,6 +19,7 @@
   let activeRanges = [];
   let popup = null;
   let ignored = new Set();
+  let lastEditorText = null;
 
   function ensureStyle() {
     if (document.getElementById(STYLE_ID)) return;
@@ -250,8 +251,10 @@
     if (!isEditor(editor) || !Array.isArray(diagnostics)) return false;
     if (!globalThis.CSS?.highlights || !globalThis.Highlight) return false;
     ensureStyle();
-    if (activeEditor !== editor) ignored.clear();
+    const currentText = editor.textContent || "";
+    if (activeEditor !== editor || currentText !== lastEditorText) ignored.clear();
     activeEditor = editor;
+    lastEditorText = currentText;
     activeDiagnostics = diagnostics.filter((item) =>
       item && Number.isInteger(item.start) && Number.isInteger(item.end) &&
       typeof item.text === "string" && Array.isArray(item.replacements)
@@ -268,6 +271,7 @@
     activeDiagnostics = [];
     activeRanges = [];
     ignored.clear();
+    lastEditorText = null;
   }
 
   document.addEventListener("click", onClick, true);
