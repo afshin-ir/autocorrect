@@ -667,7 +667,7 @@ test("does not match fixed examples inside a ZWNJ-connected word", () => {
 });
 
 test("preserves explicitly accepted multiple forms and does not normalize between them", () => {
-  const input = "بزرگوار، خانوار، راهوار، رهوار، سوگوار، شاهوار، شهوار، عیالوار، ماهوار، آیینمند، آیین‌مند، پرستشگر، پرستش‌گر، پیشباز، پیشواز";
+  const input = "بزرگوار، خانوار، راهوار، رهوار، سوگوار، شاهوار، شهوار، عیالوار، ماهوار، پریوش، مهوش، آیینمند، آیین‌مند، پرستشگر، پرستش‌گر، پیشباز، پیشواز";
   assert.equal(byRule(run(input)).length, 0);
 });
 
