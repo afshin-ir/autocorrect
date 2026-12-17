@@ -54,6 +54,10 @@
   }
 
   function formatComparative(stem, suffix) {
+    const engine = globalThis.DasturkhatRuleEngine;
+    if (engine && typeof engine.joinWithSuffix === "function") {
+      return engine.joinWithSuffix(stem, suffix);
+    }
     const cleanStem = stem.replace(/\u200c+$/u, "");
     const finalLetter = [...cleanStem].pop() || "";
     const separator = nonJoiningFinalLetters.has(finalLetter) ? "" : "\u200c";
