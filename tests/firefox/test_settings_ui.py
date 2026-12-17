@@ -200,6 +200,18 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         )
         import_input.send_keys(str(backup_path))
         self.wait.until(
+            lambda d: d.execute_script(
+                "return arguments[0].files.length", import_input
+            ) == 1
+        )
+        # Explicitly dispatch change after Selenium has populated the real FileList.
+        # This avoids relying on driver-specific event dispatch for file inputs.
+        if not self.driver.find_element(By.ID, "import-status").text.strip():
+            self.driver.execute_script(
+                "arguments[0].dispatchEvent(new Event('change', { bubbles: true }))",
+                import_input,
+            )
+        self.wait.until(
             lambda d: d.find_element(By.ID, "import-status").text.strip() != ""
         )
         import_status = self.driver.find_element(By.ID, "import-status").text
