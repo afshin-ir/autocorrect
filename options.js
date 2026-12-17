@@ -494,7 +494,7 @@ preferredWordsInput.addEventListener("change", async () => {
 });
 
 function normalizeCompoundSuffix(value) {
-  return String(value || "").normalize("NFC").trim().replace(/^[\\s\\u200c]+|[\\s\\u200c]+$/gu, "");
+  return String(value || "").normalize("NFC").trim().replace(/^[\s\u200c]+|[\s\u200c]+$/gu, "");
 }
 
 function renderCompoundSuffixes() {
@@ -552,7 +552,7 @@ $("compound-suffix-add").addEventListener("click", async () => {
   const input = $("compound-suffix-input");
   const suffix = normalizeCompoundSuffix(input.value);
   const status = $("compound-suffix-status");
-  if (!suffix || !/[\\p{L}]/u.test(suffix) || /[\\s\\u200c]/u.test(suffix)) {
+  if (!suffix || !/[\p{L}]/u.test(suffix) || /[\s\u200c]/u.test(suffix)) {
     status.textContent = "پسوند باید یک رشتهٔ پیوسته از حروف باشد.";
     status.classList.add("error");
     return;
@@ -693,12 +693,6 @@ $("import-file").addEventListener("change", async (event) => {
           typeof entry.form === "string" && entry.form.trim().length > 0 &&
           entry.form.trim().length <= 128 && ["preferred", "accepted"].includes(entry.type)
         ).map((entry) => ({ form: entry.form.normalize("NFC").trim(), type: entry.type }));
-      }
-      if (Array.isArray(data.compoundSuffixes)) {
-        legacyPreferredWordSettings.compoundSuffixes = [...new Set(data.compoundSuffixes
-          .filter((suffix) => typeof suffix === "string")
-          .map(normalizeCompoundSuffix)
-          .filter((suffix) => suffix && /[\\p{L}]/u.test(suffix) && !/[\\s\\u200c]/u.test(suffix)))];
       }
       if (Array.isArray(data.compoundSuffixes)) {
         legacyPreferredWordSettings.compoundSuffixes = [...new Set(data.compoundSuffixes
