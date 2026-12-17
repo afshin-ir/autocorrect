@@ -1,6 +1,5 @@
 "use strict";
 
-const { knownWords } = require("../data/known-words.js");
 const { joinWithSuffix } = require("../persian-joining.js");
 
 const SOURCE = Object.freeze({
@@ -12,20 +11,42 @@ const SOURCE = Object.freeze({
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const REVIEW_ONLY_STEMS = new Set(["اخلال", "یاری"]);
+const DEFAULT_SUFFIXES = Object.freeze(["کننده", "دهنده"]);
+
+function normalizeSuffixes(value) {
+  const source = Array.isArray(value) ? value : DEFAULT_SUFFIXES;
+  return [...new Set(source
+    .filter((suffix) => typeof suffix === "string")
+    .map((suffix) => suffix.normalize("NFC").trim().replace(/^[\\s\\u200c]+|[\\s\\u200c]+$/gu, ""))
+    .filter((suffix) => suffix && /[\\p{L}]/u.test(suffix) && !/[\\s\\u200c]/u.test(suffix)))]
+    .sort((a, b) => b.length - a.length);
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\\]\\\\]/gu, "\\\\const REVIEW_ONLY_STEMS = new Set(["اخلال", "یاری"]);
 const SUFFIX_PATTERN = new RegExp(
   BOUNDARY + "([\\p{L}\\p{M}]+)([ \\u200c]*)(کننده|دهنده)" + END,
   "gu"
-);
+);");
+}
 
-function analyzeProductiveCompoundSuffixes(inputText) {
+function createSuffixPattern(suffixes) {
+  if (!suffixes.length) return null;
+  const alternatives = suffixes.map(escapeRegExp).join("|");
+  return new RegExp(BOUNDARY + "([\\p{L}\\p{M}]+)([ \\u200c]*)(" + alternatives + ")" + END, "gu");
+}
+
+function analyzeProductiveCompoundSuffixes(inputText, context = {}) {
   if (typeof inputText !== "string" || !inputText) return [];
 
+  const suffixes = normalizeSuffixes(context.compoundSuffixes);
+  const pattern = createSuffixPattern(suffixes);
+  if (!pattern) return [];
   const diagnostics = [];
-  SUFFIX_PATTERN.lastIndex = 0;
+  pattern.lastIndex = 0;
 
-  for (const match of inputText.matchAll(SUFFIX_PATTERN)) {
+  for (const match of inputText.matchAll(pattern)) {
     const stem = match[2].normalize("NFC");
-    if (!knownWords.has(stem)) continue;
 
     const start = match.index + match[1].length;
     const end = start + match[0].length - match[1].length;
@@ -62,5 +83,7 @@ const compoundSuffixesRule = Object.freeze({
 
 module.exports = {
   compoundSuffixesRule,
-  analyzeProductiveCompoundSuffixes
+  analyzeProductiveCompoundSuffixes,
+  DEFAULT_SUFFIXES,
+  normalizeSuffixes
 };
