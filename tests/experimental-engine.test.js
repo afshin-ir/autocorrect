@@ -149,3 +149,30 @@ test("does not warn about optional attached plural forms ending in ط and ظ", (
   assert.equal(result.diagnostics.length, 0);
   assert.equal(result.fixes.length, 0);
 });
+
+
+test("keeps plural demonstratives with the required half-space and auto-fixes spaced forms", () => {
+  for (const canonical of ["این‌ها", "آن‌ها", "این‌هایشان", "آن‌هایشان"]) {
+    const result = analyzeExperimentalText(canonical, { mode: "review" });
+    assert.equal(
+      result.diagnostics.some((item) => item.ruleId === "fa.compounds.explicit-examples"),
+      false,
+      canonical + " must not be flagged as a spaced demonstrative compound"
+    );
+    assert.equal(result.diagnostics.length, 0, canonical + " must be accepted without diagnostics");
+  }
+
+  const input = "این ها";
+  const result = analyzeExperimentalText(input, { mode: "review" });
+  const spacing = result.diagnostics.filter((item) =>
+    item.ruleId === "fa.halfspace.plural-ha-spacing"
+  );
+  assert.equal(spacing.length, 1);
+  assert.deepEqual(spacing[0].replacements, ["این‌ها"]);
+  assert.equal(result.fixes.length, 1);
+  assert.equal(applyFixes(input, result.fixes), "این‌ها");
+
+  const corrected = analyzeExperimentalText("این‌ها", { mode: "review" });
+  assert.equal(corrected.diagnostics.length, 0);
+  assert.equal(corrected.fixes.length, 0);
+});

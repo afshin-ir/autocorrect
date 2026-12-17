@@ -37,6 +37,10 @@ const FIXED_ZWNJ_WORDS = new Set([
   "هیچ‌کدام", "هیچ‌کس", "هیچ‌گاه", "هیچ‌گونه", "هیچ‌یک"
 ]);
 
+// «این‌ها» و «آن‌ها» ضمیرهای جمع‌اند؛ نیم‌فاصلهٔ نشانۀ جمع نباید
+// با قاعدۀ جدانویسی ترکیب‌های اشاره‌ای اشتباه گرفته شود.
+const DEMONSTRATIVE_PLURAL = /^(?:این|آن)‌ها(?:یشان|یمان|یتان|یش|یم|یت|ی)?$/u;
+
 const CORRECTIONS = Object.freeze([
   // Printed pages 35–36. The rule for «را» is intentionally not generalized:
   // «مرا» and «چرا» are lexical/semantic exceptions, so suffix guessing is unsafe.
@@ -377,7 +381,7 @@ function collectPrefixSpacingCorrections(inputText) {
   );
   for (const match of inputText.matchAll(demonstrativePattern)) {
     const joined = match[2] + "\u200c" + match[3];
-    if (FIXED_ZWNJ_WORDS.has(joined) || ["این‌که", "آن‌که", "آن‌چه", "این‌جا", "آن‌جا"].includes(joined)) continue;
+    if (FIXED_ZWNJ_WORDS.has(joined) || DEMONSTRATIVE_PLURAL.test(joined) || ["این‌که", "آن‌که", "آن‌چه", "این‌جا", "آن‌جا"].includes(joined)) continue;
     const start = match.index + match[1].length;
     const end = start + match[2].length + 1 + match[3].length;
     const report = makeDiagnostic(inputText, start, end, match[2] + " " + match[3], SOURCE_P35_36);
