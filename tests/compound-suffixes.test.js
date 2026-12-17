@@ -45,9 +45,9 @@ test("preserves already canonical forms", () => {
   assert.equal(run("مهمان‌کننده و دلسردکننده").diagnostics.length, 0);
 });
 
-test("leaves explicitly review-only book examples to their existing rules", () => {
-  assert.equal(run("اخلال کننده").diagnostics.length, 0);
-  assert.equal(run("یاری دهنده").diagnostics.length, 0);
+test("applies the configured suffix rule to previously exceptional stems", () => {
+  assert.equal(applyFixes("اخلال کننده", run("اخلال کننده").fixes), "اخلال‌کننده");
+  assert.equal(applyFixes("یاری دهنده", run("یاری دهنده").fixes), "یاری‌دهنده");
 });
 
 test("applies the rule to stems absent from the lexicon", () => {
