@@ -115,7 +115,7 @@ function rebuildCultureAmbiguity() {
 function setCulturePanelExpanded(expanded) {
   cultureToggle.setAttribute("aria-expanded", String(expanded));
   $("culture-content").hidden = !expanded;
-  $("culture-action-label").textContent = expanded ? "بستن فهرست" : "جست‌وجو و مدیریت";
+  $("culture-action-label").textContent = expanded ? "بستن فهرست" : "مدیریت مدخل‌ها";
 }
 
 function updateCultureSummary() {
@@ -473,7 +473,7 @@ function updateRulesSummary() {
 function setRulesExpanded(expanded) {
   rulesToggle.setAttribute("aria-expanded", String(expanded));
   rulesContent.hidden = !expanded;
-  $("rules-action-label").textContent = expanded ? "بستن قواعد" : "نمایش قواعد";
+  $("rules-action-label").textContent = expanded ? "بستن تنظیمات" : "تنظیمات پیشرفته";
 }
 
 async function loadRulesPanelState() {
@@ -568,11 +568,15 @@ cultureSearchInput.addEventListener("input", renderCultureManager);
 preferredWordsInput.addEventListener("change", async () => {
   try {
     await browser.storage.local.set({ preferredWordsEnabled: preferredWordsInput.checked });
-    setCultureStatus(preferredWordsInput.checked
+    const status = $("preferred-words-status");
+    status.textContent = preferredWordsInput.checked
       ? "پیشنهادهای فرهنگ املایی روشن شد؛ هیچ واژه‌ای خودکار تغییر نمی‌کند."
-      : "پیشنهادهای فرهنگ املایی خاموش شد.");
+      : "پیشنهادهای فرهنگ املایی خاموش شد.";
+    status.classList.remove("error");
   } catch {
-    setCultureStatus("ذخیرهٔ تنظیمات فرهنگ املایی ناموفق بود.", true);
+    const status = $("preferred-words-status");
+    status.textContent = "ذخیرهٔ تنظیمات فرهنگ املایی ناموفق بود.";
+    status.classList.add("error");
   }
 });
 

@@ -18,7 +18,6 @@ const OFFICIAL_RULE_IDS = Object.freeze([
   "fa.halfspace.indefinite-ya-after-heh",
   "fa.halfspace.indefinite-ya-ambiguous",
   "fa.vajban.copula-attachment",
-  "fa.halfspace.verbal-suffix",
   "fa.suffix.giy-lexicalized",
   "fa.compounds.explicit-examples",
   "fa.compounds.page68-explicit-forms",
