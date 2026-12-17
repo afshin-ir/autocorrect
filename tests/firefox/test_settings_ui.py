@@ -112,21 +112,39 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             and "آزمایش واژه" in d.find_element(By.ID, "rows").text
         )
 
-    def test_compound_suffixes_have_compact_preview_and_add_action(self):
+    def test_compound_suffixes_use_searchable_dictionary_style_list(self):
         manager = self.driver.find_element(By.CSS_SELECTOR, ".compound-suffix-manager")
-        self.assertTrue(manager.find_element(By.ID, "compound-suffix-preview").is_displayed())
-        details = manager.find_element(By.CSS_SELECTOR, "details.compound-suffix-details")
-        self.assertFalse(details.get_attribute("open"))
-        add = manager.find_element(By.ID, "compound-suffix-add")
-        self.assertEqual(add.text, "اضافه کن")
+        self.assertTrue(manager.find_element(By.ID, "compound-suffix-search").is_displayed())
+        self.assertEqual(
+            manager.find_element(By.ID, "compound-suffix-count").text, "۲ پسوند"
+        )
+        self.assertEqual(
+            manager.find_element(By.ID, "compound-suffix-add").text, "اضافه کن"
+        )
         self.driver.find_element(By.ID, "compound-suffix-input").send_keys("آزمایشی")
-        add.click()
+        self._click("compound-suffix-add")
         self.wait.until(
             lambda d: "فهرست پسوندها ذخیره شد"
             in d.find_element(By.ID, "compound-suffix-status").text
         )
         self.wait.until(
-            lambda d: "آزمایشی" in d.find_element(By.ID, "compound-suffix-preview").text
+            lambda d: "آزمایشی" in d.find_element(By.ID, "compound-suffix-list").text
+        )
+        self.assertEqual(
+            self.driver.find_element(By.ID, "compound-suffix-count").text, "۳ پسوند"
+        )
+
+        search = self.driver.find_element(By.ID, "compound-suffix-search")
+        search.send_keys("آزمایشی")
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "compound-suffix-list").text.strip() == "آزمایشیحذف"
+        )
+        self.driver.find_element(By.ID, "compound-suffix-search").clear()
+        self.driver.find_element(
+            By.CSS_SELECTOR, '#compound-suffix-list button[aria-label="حذف پسوند آزمایشی"]'
+        ).click()
+        self.wait.until(
+            lambda d: "آزمایشی" not in d.find_element(By.ID, "compound-suffix-list").text
         )
 
     def test_culture_dictionary_setting_remains_independent(self):
