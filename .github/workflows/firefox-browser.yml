@@ -54,4 +54,5 @@ jobs:
       - name: اجرای آزمون‌ها در Firefox واقعی
         env:
           DASTURKHAT_XPI: ${{ github.workspace }}/dist/dasturkhat-test.xpi
+          MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1"
         run: python -m unittest discover -s tests/firefox -v
