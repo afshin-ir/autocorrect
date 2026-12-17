@@ -86,7 +86,7 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function analyzeCompoundSyntax(inputText) {
+function analyzeCompoundSyntax(inputText, context = {}) {
   if (typeof inputText !== "string" || !inputText) return [];
   const diagnostics = [];
 
