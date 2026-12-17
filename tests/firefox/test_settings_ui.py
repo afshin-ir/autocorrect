@@ -120,9 +120,8 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "official-rules-enabled", "status", "تنظیمات رسم‌الخط ذخیره شد"
         )
         self.driver.refresh()
-
-        self.assertFalse(self._checked("official-rules-enabled"))
-        self.assertFalse(self._checked("half-space-mi"))
+        self.wait.until(lambda d: not self._checked("official-rules-enabled"))
+        self.wait.until(lambda d: not self._checked("half-space-mi"))
 
         self._click_and_wait(
             "official-rules-enabled", "status", "تنظیمات رسم‌الخط ذخیره شد"
@@ -204,6 +203,10 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "Master switch was not restored before page reload",
         )
         self.driver.refresh()
+        for element_id, expected in desired.items():
+            self.wait.until(
+                lambda d, key=element_id, value=expected: self._checked(key) == value
+            )
 
         for element_id, expected in desired.items():
             self.assertEqual(
