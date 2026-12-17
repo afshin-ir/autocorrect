@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.70"
+          test "$VERSION" = "0.3.71"
           for file in *.json data/*.json; do
             echo "Checking JSON: $file"
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
@@ -37,12 +37,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-0.3.70pre11.xpi" \
+          zip -qr "dist/Dasturkhat-0.3.71pre1.xpi" \
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
-          unzip -t "dist/Dasturkhat-0.3.70pre11.xpi"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre11.xpi" | grep -Fxq "data/culture-spellings.json"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre11.xpi" | grep -Fxq "data/book-approved-spellings.json"
+          unzip -t "dist/Dasturkhat-0.3.71pre1.xpi"
+          unzip -Z1 "dist/Dasturkhat-0.3.71pre1.xpi" | grep -Fxq "data/culture-spellings.json"
+          unzip -Z1 "dist/Dasturkhat-0.3.71pre1.xpi" | grep -Fxq "data/book-approved-spellings.json"
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,21 +51,20 @@ jobs:
           set -euo pipefail
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۱۱
+          ## دستورخط ۰٫۳٫۷۱ پیش‌انتشار ۱
 
-          این پیش‌انتشار شامل اصلاحات تکمیلی رابط کاربری بخش فرهنگ املایی است.
+          این پیش‌انتشار شامل رفع خطای تداخل قاعدهٔ جمع «ها» با قاعدهٔ ترکیب‌های اشاره‌ای است.
 
-          - به عبارت وضعیت «پیشنهادهای فرهنگ املایی روشن شد؛ هیچ واژه‌ای خودکار تغییر نمی‌کند.» فاصلهٔ داخلی افقی افزوده شد تا به لبهٔ کارت نچسبد.
-          - عنوان «جست‌وجو در واژه‌های فرهنگ املایی خط فارسی» و کادر جست‌وجو از لبه‌های کارت فاصلهٔ داخلی گرفتند.
-          - توضیح زیر کادر جست‌وجو افزوده شد: «اگر مایل نیستید واژه‌ای براساس واژه‌هایی که در این فرهنگ هستند، اصلاح بشود، کافی است آن واژه را خاموش کنید».
-          - واژهٔ «خاموش» در این توضیح با رنگ قرمز و قلم ضخیم نمایش داده می‌شود.
-          - آزمون‌های واحد، وجود توضیح و استایل‌های فاصله‌گذاری و رنگ را بررسی می‌کنند.
+          - «این ها» اکنون به «این‌ها» اصلاح می‌شود.
+          - صورت درست «این‌ها» و «آن‌ها» پس از اصلاح دیگر به‌اشتباه خطا تشخیص داده نمی‌شود.
+          - صورت‌های دارای پسوند ضمیری مانند «این‌هایشان» نیز از تشخیص نادرست مستثنا شده‌اند.
+          - آزمون بازگشت برای اصلاح خودکار و نبودن خطا پس از اصلاح افزوده شده است.
 
-          نسخهٔ manifest همچنان 0.3.70 است؛ پیش‌انتشار بودن فقط در GitHub Release مشخص می‌شود.
+          نسخهٔ manifest برابر 0.3.71 است؛ پیش‌انتشار بودن فقط در GitHub Release مشخص می‌شود.
           آزمون‌های Firefox واقعی را کاربر روی سیستم خود انجام می‌دهد؛ این workflow فقط ساخت bundle، بررسی نسخه و نحو، اعتبارسنجی داده‌ها و سلامت بستهٔ XPI را انجام می‌دهد.
           EOF
-          gh release create "V.0.3.70pre11" "dist/Dasturkhat-0.3.70pre11.xpi" \
+          gh release create "V.0.3.71pre1" "dist/Dasturkhat-0.3.71pre1.xpi" \
             --target "$GITHUB_SHA" \
-            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۱۱" \
+            --title "دستورخط ۰٫۳٫۷۱ پیش‌انتشار ۱" \
             --notes-file "$NOTES" \
             --prerelease

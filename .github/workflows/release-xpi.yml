@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "publish/*"
+      - "main"
     tags:
       - "V.*"
 
@@ -27,6 +28,8 @@ jobs:
           VERSION="$(node -p "require('./manifest.json').version")"
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             EXPECTED_REF="V.${VERSION}"
+          elif [[ "${GITHUB_REF_TYPE}" == "branch" && "${GITHUB_REF_NAME}" == "main" ]]; then
+            EXPECTED_REF="main"
           elif [[ "${GITHUB_REF_TYPE}" == "branch" ]]; then
             EXPECTED_REF="publish/${VERSION}"
           else
