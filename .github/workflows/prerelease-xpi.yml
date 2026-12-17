@@ -1,0 +1,98 @@
+name: Build and publish Dasturkhat prerelease
+
+on:
+  push:
+    branches:
+      - "release/*"
+
+permissions:
+  contents: write
+
+jobs:
+  browser-undo:
+    name: آزمون Undo در ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, chromium, webkit]
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+      - name: راه‌اندازی Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: نصب Playwright
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: بررسی نحو کدها
+        run: |
+          node --check content.js
+          node --check tests/undo-history.playwright.cjs
+      - name: آزمون Undo و Redo
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node --test tests/undo-history.playwright.cjs
+
+  build-and-release:
+    name: بسته‌بندی و انتشار پیش‌انتشار
+    needs: browser-undo
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+      - name: بررسی نسخه و ساختار فایل‌ها
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./manifest.json').version")"
+          test "$VERSION" = "0.3.63pre1"
+          for file in *.json; do
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
+          done
+          for file in *.js; do
+            node --check "$file"
+          done
+      - name: بسته‌بندی افزونه
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -r "dist/Dasturkhat-0.3.63pre1.xpi" \
+            manifest.json background.js content.js dictionary.json \
+            book-variants.json preferred-words.json \
+            options.js options.html options.css popup.js popup.html popup.css icons
+      - name: انتشار در GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          NOTES="$(mktemp)"
+          cat > "$NOTES" <<'EOF'
+          ## دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۱
+
+          این نسخه برای آزمایش قابلیت Undo و Redo تصحیح خودکار منتشر شده است.
+
+          - تصحیح خودکار پس از درج طبیعی فاصله یا نشانهٔ سجاوندی در تاریخچهٔ Undo مرورگر ثبت می‌شود.
+          - با Undo، فقط تصحیح افزونه برمی‌گردد و فاصله یا نشانهٔ سجاوندیِ محرک حفظ می‌شود.
+          - با Redo، تصحیح دوباره اعمال می‌شود.
+          - موقعیت مکان‌نما پس از Undo و Redo بازیابی می‌شود.
+          - پشتیبانی آزمایش‌شده برای فیلدهای input، textarea و contenteditable.
+
+          ### آزمون‌ها
+          پیش از بسته‌بندی، ۱۸ آزمون یکپارچه در Firefox، Chromium و WebKit اجرا می‌شوند؛ انتشار فقط در صورت موفقیت همهٔ آن‌ها انجام می‌شود.
+
+          ### محدودیت
+          برای حفظ تاریخچهٔ Undo بومی از document.execCommand("insertText") استفاده شده است. این API قدیمی و deprecated است. بعضی ویرایشگرهای غنی با تاریخچهٔ اختصاصی ممکن است پشتیبانی نشوند. در صورت ناموفق‌بودن فرمان، افزونه از تغییر متن صرف‌نظر می‌کند تا تاریخچهٔ ویرایشگر آسیب نبیند.
+
+          این نسخه آزمایشی است و جایگزین نسخهٔ پایدار ۰٫۳٫۶۲ نیست.
+          EOF
+          gh release create "$TAG" "dist/Dasturkhat-0.3.63pre1.xpi" \
+            --target "$GITHUB_SHA" \
+            --title "دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۱" \
+            --notes-file "$NOTES" \
+            --prerelease
