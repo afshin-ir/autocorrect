@@ -17,17 +17,13 @@ function normalizeSuffixes(value) {
   const source = Array.isArray(value) ? value : DEFAULT_SUFFIXES;
   return [...new Set(source
     .filter((suffix) => typeof suffix === "string")
-    .map((suffix) => suffix.normalize("NFC").trim().replace(/^[\\s\\u200c]+|[\\s\\u200c]+$/gu, ""))
+    .map((suffix) => suffix.normalize("NFC").trim().replace(/^[\s\u200c]+|[\s\u200c]+$/gu, ""))
     .filter((suffix) => suffix && /[\\p{L}]/u.test(suffix) && !/[\\s\\u200c]/u.test(suffix)))]
     .sort((a, b) => b.length - a.length);
 }
 
 function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\\]\\\\]/gu, "\\\\const REVIEW_ONLY_STEMS = new Set(["اخلال", "یاری"]);
-const SUFFIX_PATTERN = new RegExp(
-  BOUNDARY + "([\\p{L}\\p{M}]+)([ \\u200c]*)(کننده|دهنده)" + END,
-  "gu"
-);");
+  return value.replace(/[.*+?^${}()|[\\]\\\\]/gu, "\\$&");
 }
 
 function createSuffixPattern(suffixes) {
