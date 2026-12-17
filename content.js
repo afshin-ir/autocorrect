@@ -1,7 +1,7 @@
 (() => {
   let rules = [];
   let rulesReady = false;
-  const halfSpaceSettings = Object.freeze({ enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true });
+  const halfSpaceSettings = { enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
   const halfSpaceExceptions = new Set(["تنها", "رها", "بها", "آها", "مها"]);
   const biPrefixWords = ["تردید", "توجّه", "توجه", "حاصل", "حساب", "حوصله", "جهت", "قرار"];
   const biExceptionWords = ["جا", "چاره", "خود", "داد", "دل", "راه", "زار", "عار", "کار", "نوا", "هوش", "هوده", "گانه"];
