@@ -22,7 +22,6 @@ const { numberWritingRule } = require("./rules/number-writing.js");
 const { compoundFormsRule } = require("./rules/compound-forms.js");
 const { compoundSyntaxRule } = require("./rules/compound-syntax.js");
 const { compoundConnectivesRule } = require("./rules/compound-connectives.js");
-const { bookApprovedSpellingsRule } = require("./rules/book-approved-spellings.js");
 const { cultureSpellingsRule } = require("./rules/culture-spellings.js");
 const { doubleWawRule } = require("./rules/double-waw.js");
 const { finalHeRule } = require("./rules/final-he.js");
@@ -42,7 +41,6 @@ const experimentalRules = Object.freeze([
   compoundFormsRule,
   compoundSyntaxRule,
   compoundConnectivesRule,
-  bookApprovedSpellingsRule,
   cultureSpellingsRule,
   doubleWawRule,
   finalHeRule,
