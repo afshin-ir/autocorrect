@@ -3,7 +3,7 @@
   let rulesReady = false;
   const halfSpaceSettings = { enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
   let compoundSuffixes = ["کننده", "دهنده"];
-  const halfSpaceExceptions = new Set(["تنها", "رها", "بها", "آها", "مها"]);
+  const halfSpaceExceptions = new Set(["تنها", "تنهایی", "رها", "بها", "آها", "مها", "منتها", "منها", "منهای", "انتها", "اشتها", "فقها", "سفها", "گرانبها", "خونبها", "کمبها", "پربها"]);
   const biPrefixWords = ["تردید", "توجّه", "توجه", "حاصل", "حساب", "حوصله", "جهت", "قرار"];
   const biExceptionWords = ["جا", "چاره", "خود", "داد", "دل", "راه", "زار", "عار", "کار", "نوا", "هوش", "هوده", "گانه"];
   const biPrepositionWords = ["هیچ"];
