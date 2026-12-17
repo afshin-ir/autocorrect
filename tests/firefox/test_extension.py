@@ -119,6 +119,23 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         )
         self.assertIn("fa.vajban.copula-attachment", result["ruleIds"])
 
+    def test_mandatory_second_edition_compounds_are_corrected_in_real_firefox(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        cases = [
+            ("ابن سینا", "ابن‌سینا"),
+            ("پول مول", "پول‌مول"),
+            ("اختصاص‌دادن", "اختصاص دادن"),
+            ("۴۷ سالگی", "۴۷سالگی"),
+        ]
+        for original, expected in cases:
+            editor.clear()
+            editor.send_keys(original, Keys.SPACE)
+            self.wait.until(
+                lambda d, value=expected:
+                    d.find_element(By.ID, "plain").get_attribute("value") == value + " "
+            )
+            self.assertEqual(editor.get_attribute("value"), expected + " ")
+
     def test_text_input_is_corrected_in_real_firefox(self):
         self._type_and_wait_for_correction("plain")
         self.assertEqual(self.driver.find_element(By.ID, "plain").get_attribute("value"), "این‌طور ")
@@ -365,12 +382,11 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 22)
+        self.assertEqual(len(result["ruleIds"]), 21)
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page68-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.pages69-70-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
-        self.assertIn("fa.spellings.book-approved-general", result["ruleIds"])
         self.assertIn("fa.spellings.culture-dictionary", result["ruleIds"])
         number_result = self._experimental_engine_result("بیست‌وسوم")
         self.assertEqual(number_result["fixed"], "بیست و سوم")
@@ -417,71 +433,29 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         self.assertIsNone(result["enabledMatches"][0]["autoFix"])
         self.assertEqual(result["enabledMatches"][0]["severity"], "suggestion")
 
-    def test_legacy_suffix_and_indefinite_ya_controls_are_independent_in_firefox(self):
+    def test_legacy_orthography_preferences_cannot_disable_official_rules_in_firefox(self):
         result = self.driver.execute_script("""
             const api = window.DasturkhatRuleEngine;
             const input = "خسته ام؛ خانه ای";
-            const suffixOnly = api.analyze(input, {
-              mode: "review",
-              settings: api.mapLegacyRuleSettings({
-                halfSpaceSuffixEnabled: true,
-                yayeNakerahEnabled: false
-              })
-            });
-            const yaOnly = api.analyze(input, {
+            const legacyOff = api.analyze(input, {
               mode: "review",
               settings: api.mapLegacyRuleSettings({
                 halfSpaceSuffixEnabled: false,
-                yayeNakerahEnabled: true
+                yayeNakerahEnabled: false,
+                officialRulesEnabled: false
               })
             });
-            const bothOff = api.analyze(input, {
-              mode: "review",
-              settings: api.mapLegacyRuleSettings({
-                halfSpaceSuffixEnabled: false,
-                yayeNakerahEnabled: false
-              })
-            });
-            return {
-              suffixOnly: api.applyFixes(input, suffixOnly.fixes),
-              yaOnly: api.applyFixes(input, yaOnly.fixes),
-              bothOffCount: bothOff.diagnostics.length
-            };
+            return api.applyFixes(input, legacyOff.fixes);
         """)
-        self.assertEqual(result["suffixOnly"], "خسته‌ام؛ خانه ای")
-        self.assertEqual(result["yaOnly"], "خسته ام؛ خانه‌ای")
-        self.assertEqual(result["bothOffCount"], 0)
+        self.assertEqual(result, "خسته‌ام؛ خانه‌ای")
 
-    def test_book_approved_spelling_is_highlighted_as_review_suggestion(self):
-        editor = self.driver.find_element(By.ID, "editable")
-        editor.click()
-        editor.send_keys("اطاق")
-
-        self.wait.until(lambda driver: driver.execute_script("""
-            const highlights = CSS.highlights?.get("dasturkhat-review-suggestion");
-            return Boolean(highlights && [...highlights].some((range) => range.toString() === "اطاق"));
-        """))
-        self.assertEqual(self._text("editable", self.driver), "اطاق")
-
-        self.driver.execute_script("""
-            const highlights = CSS.highlights.get("dasturkhat-review-suggestion");
-            const range = [...highlights].find((item) => item.toString() === "اطاق");
-            const rect = range.getBoundingClientRect();
-            document.getElementById("editable").dispatchEvent(new MouseEvent("click", {
-              bubbles: true,
-              clientX: rect.left + rect.width / 2,
-              clientY: rect.top + rect.height / 2
-            }));
-        """)
-        replacement = "تصحیح کن"
-        button = self.wait.until(lambda driver: next(
-            (item for item in driver.find_elements(By.CSS_SELECTOR, "#dasturkhat-review-ui-popup button")
-             if item.text == replacement),
-            False
+    def test_permitted_book_spelling_is_not_highlighted_as_review_suggestion(self):
+        result = self._experimental_engine_result("اطاق", "review")
+        self.assertFalse(any(
+            item["ruleId"] == "fa.spellings.book-approved-general"
+            for item in result["diagnostics"]
         ))
-        button.click()
-        self.wait.until(lambda driver: self._text("editable", driver) == "اتاق")
-        self.assertEqual(self._text("editable", self.driver), "اتاق")
+        self.assertEqual(result["fixed"], "اطاق")
 
     def test_shadow_safe_fixes_match_legacy_live_corrections(self):
         cases = [
@@ -546,9 +520,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("هیچگاه", "هیچ‌گاه"),
             ("هیچگونه", "هیچ‌گونه"),
             ("هیچیک", "هیچ‌یک"),
-            ("ابن سینا", "ابن سینا"),
             ("ابن‌سینا", "ابن‌سینا"),
-            ("ابو القاسم", "ابو القاسم"),
+            ("ابو القاسم", "ابوالقاسم"),
             ("کم کم", "کم‌کم"),
             ("بزرگ تر", "بزرگ‌تر"),
             ("به ترین", "به‌ترین"),

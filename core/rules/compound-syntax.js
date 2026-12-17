@@ -37,7 +37,7 @@ const SUGGESTIONS = Object.freeze([
     ["جابه‌جا‌کرده‌است", ["جابه‌جا کرده است"]],
     ["سخن‌گفتن", ["سخن گفتن"]],
     ["سخن‌گفتم", ["سخن گفتم"]]
-  ].map(([trigger, replacements]) => ({ trigger, replacements, group: "compound-verb" })),
+  ].map(([trigger, replacements]) => ({ trigger, replacements, group: "compound-verb", autoFix: true })),
 
   // Printed page 69, note 1: derivatives of compound/group verbs.
   ...[
@@ -55,7 +55,8 @@ const SUGGESTIONS = Object.freeze([
 ].map((entry) => Object.freeze({
   trigger: entry.trigger,
   replacements: Object.freeze(entry.replacements),
-  group: entry.group
+  group: entry.group,
+  autoFix: entry.autoFix === true
 })));
 
 const ACCEPTED_JOINED_EXCEPTIONS = Object.freeze([
@@ -85,7 +86,7 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function analyzeCompoundSyntax(inputText) {
+function analyzeCompoundSyntax(inputText, context = {}) {
   if (typeof inputText !== "string" || !inputText) return [];
   const diagnostics = [];
 
@@ -96,6 +97,9 @@ function analyzeCompoundSyntax(inputText) {
       const end = start + entry.trigger.length;
       const text = inputText.slice(start, end);
       if (entry.replacements.includes(text)) continue;
+      const autoFix = entry.autoFix
+        ? { replacement: entry.replacements[0], policy: "safe-only" }
+        : null;
       diagnostics.push({
         start,
         end,
@@ -106,15 +110,18 @@ function analyzeCompoundSyntax(inputText) {
             ? "اگر کسرهٔ اضافه در این ترکیب تخفیف یافته یا حذف شده باشد، یکی از این صورت‌ها را به کار ببرید؛ اگر کسره ملفوظ است، فاصلهٔ کامل درست است."
             : "این صورت در گروه مشتق‌های مصدر مرکب آمده است؛ پیش از تغییر، نقش اسمی/وصفی آن را از کاربرد فعلی در جمله تشخیص دهید.",
         replacements: [...entry.replacements],
-        severity: "suggestion",
-        autoFix: null,
+        severity: autoFix ? "error" : "suggestion",
+        autoFix,
         source: SOURCE_PAGES_69_70
       });
     }
   }
 
+  const modeFiltered = context.mode === "typing"
+    ? diagnostics.filter((item) => item.autoFix !== null)
+    : diagnostics;
   const seen = new Set();
-  return diagnostics
+  return modeFiltered
     .sort((a, b) => a.start - b.start || b.end - a.end)
     .filter((item) => {
       const key = item.start + ":" + item.end;
@@ -131,7 +138,7 @@ const compoundSyntaxRule = Object.freeze({
   defaultSeverity: "suggestion",
   source: SOURCE_PAGES_69_70,
   autoFixPolicy: "safe-only",
-  modes: Object.freeze(["review"]),
+  modes: Object.freeze(["typing", "review"]),
   analyze: analyzeCompoundSyntax
 });
 

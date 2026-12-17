@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const data = require("../data/book-approved-spellings.json");
 const { createRuleRegistry } = require("../core/rule-registry.js");
 const { analyzeText } = require("../core/engine.js");
-const { analyzeExperimentalText, analyzeExperimentalRule, experimentalRules } = require("../core/experimental-engine.js");
+const { analyzeExperimentalText, experimentalRules } = require("../core/experimental-engine.js");
 const { mapLegacyRuleSettings } = require("../core/settings-policy.js");
 const {
   bookApprovedSpellingsRule,
@@ -37,14 +37,12 @@ test("never suggests a general-word variant that is also a proper name", () => {
   assert.ok(!safeEntries.some((entry) => entry.forms.includes("تارم") || entry.forms.includes("طارم")));
 });
 
-test("suggests the unique preferred form without applying any automatic fix", () => {
+test("does not warn on a permitted spelling merely because another form is preferred", () => {
   const input = "اطاق، بلیط، ذغال، ملیارد";
   const result = run(input);
   const reports = byRule(result);
-  assert.equal(reports.length, 4);
-  assert.deepEqual(reports.map((item) => item.replacements[0]), [
-    "اتاق", "بلیت", "زغال", "میلیارد"
-  ]);
+  assert.equal(reports.length, 0);
+  assert.deepEqual(reports, []);
   assert.ok(reports.every((item) => item.severity === "suggestion" && item.autoFix === null));
   assert.equal(result.fixes.length, 0);
 });
@@ -59,21 +57,19 @@ test("does not report proper names from the separate proper-name appendix", () =
   assert.equal(byRule(run(input)).length, 0);
 });
 
-test("matches whole words only and preserves punctuation and UTF-16 offsets", () => {
+test("does not produce diagnostics for permitted forms in any text position", () => {
   const input = "😀 (اطاق)، بلیط‌فروشی، اما ذغال!";
   const result = run(input);
-  assert.equal(byRule(result).length, 2);
-  assert.equal(input.slice(byRule(result)[0].start, byRule(result)[0].end), "اطاق");
-  assert.equal(input.slice(byRule(result)[1].start, byRule(result)[1].end), "ذغال");
+  assert.equal(byRule(result).length, 0);
   assert.equal(result.fixes.length, 0);
 });
 
 test("runs only in review mode", () => {
-  assert.equal(byRule(run("اطاق", "review")).length, 1);
+  assert.equal(byRule(run("اطاق", "review")).length, 0);
   assert.equal(byRule(run("اطاق", "typing")).length, 0);
 });
 
-test("honors the independent book-spelling preference", () => {
+test("legacy preference cannot reactivate optional book spellings", () => {
   const input = "اطاق";
   const enabled = analyzeExperimentalText(input, {
     mode: "review",
@@ -83,21 +79,21 @@ test("honors the independent book-spelling preference", () => {
     mode: "review",
     settings: mapLegacyRuleSettings({ bookPreferredSpellingsEnabled: false })
   });
-  assert.ok(enabled.diagnostics.some((item) => item.ruleId === bookApprovedSpellingsRule.id));
+  assert.ok(enabled.diagnostics.every((item) => item.ruleId !== bookApprovedSpellingsRule.id));
   assert.ok(disabled.diagnostics.every((item) => item.ruleId !== bookApprovedSpellingsRule.id));
 });
 
-test("attributes every suggestion to the book's general multi-spelling appendix", () => {
+test("retains the appendix data but does not diagnose optional spelling preferences", () => {
   const result = analyzeBookApprovedSpellings("اطاق");
-  assert.equal(result.length, 1);
-  assert.equal(result[0].source.title, "دستور خطّ فارسی (ویراست دوم)");
-  assert.equal(result[0].source.locator, "ص ۷۵–۸۳، فهرست واژه‌های عامّ دو یا چنداملایی");
-  assert.equal(result[0].source.url, undefined);
+  assert.equal(result.length, 0);
+  assert.equal(bookApprovedSpellingsRule.source.title, "دستور خطّ فارسی (ویراست دوم)");
+  assert.equal(bookApprovedSpellingsRule.source.locator, "ص ۷۵–۸۳، فهرست واژه‌های عامّ دو یا چنداملایی");
+  assert.equal(bookApprovedSpellingsRule.source.url, undefined);
 });
 
-test("registers the rule in the experimental engine", () => {
-  assert.ok(experimentalRules.some((rule) => rule.id === bookApprovedSpellingsRule.id));
-  const result = analyzeExperimentalRule("اطاق", bookApprovedSpellingsRule.id, { mode: "review" });
-  assert.equal(result.diagnostics.length, 1);
+test("keeps optional appendix data outside the active rule registry", () => {
+  assert.equal(experimentalRules.some((rule) => rule.id === bookApprovedSpellingsRule.id), false);
+  const result = analyzeExperimentalText("اطاق", { mode: "review" });
+  assert.equal(result.diagnostics.some((item) => item.ruleId === bookApprovedSpellingsRule.id), false);
   assert.equal(result.fixes.length, 0);
 });

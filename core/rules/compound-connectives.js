@@ -89,8 +89,7 @@ const ENTRIES = Object.freeze([
     [["به", "گونه‌ای", "که"], ["‌", " "]],
     [["به", "نحوی", "که"], ["‌", " "]]
   ].map(([tokens, separators]) => makeEntry(tokens, separators, {
-    group: "open-conjunction-with-ke",
-    autoFix: false
+    group: "open-conjunction-with-ke"
   })),
 
   // Printed page 73: compound conjunctions without «که».

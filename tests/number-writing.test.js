@@ -67,13 +67,14 @@ test("handles explicitly listed numbers without waw and preserves accepted alter
   assert.equal(byRule(run("یکصد، ششصد، هفتصد، هشتصد")).length, 0);
 });
 
-test("keeps lexical compound-number examples as suggestions", () => {
+test("autofixes unambiguous age compounds and keeps context-sensitive number phrases as suggestions", () => {
   const input = "۴۷ سالگی، پنج تن، پنج لایه، دوهزار و پانصد ساله، ده پانزده، ده چرخ، سی سالگی، نه فلک، هشت بهشت، هفت گنبد، یک خوابه";
   const result = run(input);
   assert.equal(byRule(result).length, 11);
-  assert.ok(byRule(result).every((item) => item.severity === "suggestion" && item.autoFix === null));
-  assert.equal(result.fixes.length, 0);
-  assert.equal(applyFixes(input, result.fixes), input);
+  assert.equal(byRule(result).filter((item) => item.autoFix).length, 2);
+  assert.equal(byRule(result).filter((item) => item.severity === "suggestion").length, 9);
+  assert.equal(result.fixes.length, 2);
+  assert.equal(applyFixes(input, result.fixes), "۴۷سالگی، پنج تن، پنج لایه، دوهزار و پانصد ساله، ده پانزده، ده چرخ، سی‌سالگی، نه فلک، هشت بهشت، هفت گنبد، یک خوابه");
 });
 
 test("does not generalize to unlisted numbers or Latin digits", () => {

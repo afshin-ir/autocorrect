@@ -77,7 +77,7 @@ const CORRECTIONS = Object.freeze([
     ["حسین‌ابن علی", "حسین ابن علی"], ["حسین ابن‌علی", "حسین ابن علی"],
     ["فاطمه‌بنت رسول‌الله", "فاطمه بنت رسول‌الله"], ["فاطمه بنت‌رسول‌الله", "فاطمه بنت رسول‌الله"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P37, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P37
   })),
 
   // Printed pages 37–38: exact prefix examples.
@@ -135,7 +135,7 @@ const CORRECTIONS = Object.freeze([
     ["به عینه", "بعینه"], ["به نفسه", "بنفسه"], ["ما بازاء", "مابازاء"],
     ["به لیمو", "به‌لیمو"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P39, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P39
   })),
 
   // Printed page 39: combinations with «به».
@@ -179,20 +179,24 @@ const CORRECTIONS = Object.freeze([
     ["زباله دان", "زباله‌دان"], ["علاقه مند", "علاقه‌مند"],
     ["لاله زار", "لاله‌زار"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed pages 61–62: listed joined exceptions and fixed suffix forms.
   ...[
     ["بزرگ‌وار", "بزرگوار"], ["سوگ‌وار", "سوگوار"],
     ["عیال‌وار", "عیالوار"], ["ماه‌وار", "ماهوار"],
-    ["پری‌وش", "پریوش"], ["مه‌وش", "مهوش"], ["آب‌رو", "آبرو"], ["آب‌شار", "آبشار"], ["الف‌با", "الفبا"],
+    ["راه‌وار", "راهوار"], ["شاه‌وار", "شاهوار"]
+  ].map(([trigger, replacement]) => ({
+    trigger, replacement, source: SOURCE_P61_66
+  })),
+  ...[
+    ["آب‌رو", "آبرو"], ["آب‌شار", "آبشار"], ["الف‌با", "الفبا"],
     ["تخت‌خواب", "تختخواب"], ["رخت‌خواب", "رختخواب"], ["گل‌آب", "گلاب"], ["گل‌برگ", "گلبرگ"],
     ["دست‌آس", "دستاس"], ["پس آب", "پساب"], ["خوش آب", "خوشاب"], ["زه آب", "زهاب"], ["مه آب", "مهاب"], ["شب نم", "شبنم"], ["کوه پایه", "کوهپایه"],
     ["اخم آلو", "اخمالو"], ["خواب آلو", "خوابالو"],
     ["نما وا", "نماوا"], ["نما هنگ", "نماهنگ"],
-    ["بی فام", "بی‌فام"], ["تک فام", "تک‌فام"], ["فام تن", "فام‌تن"],
-    
+    ["بی فام", "بی‌فام"], ["تک فام", "تک‌فام"], ["فام تن", "فام‌تن"]
   ].map(([trigger, replacement]) => ({
     trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
   })),
@@ -234,11 +238,11 @@ const CORRECTIONS = Object.freeze([
 
   // Printed page 64: exact اتباع compounds.
   ...[
-    ["پول مول", "پولمول"], ["پول و پله", "پولوپله"],
-    ["دم و دستگاه", "دمودستگاه"], ["دنگ و فنگ", "دنگوفنگ"],
-    ["شلوغ پلوغ", "شلوغپلوغ"], ["کم کمک", "کم‌کمک"]
+    ["پول مول", "پول‌مول"], ["پول و پله", "پول‌وپله"],
+    ["دم و دستگاه", "دم‌ودستگاه"], ["دنگ و فنگ", "دنگ‌وفنگ"],
+    ["شلوغ پلوغ", "شلوغ‌پلوغ"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed page 64–65: repetitions and linker compounds.
@@ -256,7 +260,7 @@ const CORRECTIONS = Object.freeze([
     ["سبک سنگین", "سبک‌سنگین"], ["سنگین رنگین", "سنگین‌رنگین"],
     ["عجیب غریب", "عجیب‌غریب"]
   ].map(([trigger, replacement]) => ({
-    trigger, replacement, source: SOURCE_P61_66, severity: "suggestion", autoFix: false
+    trigger, replacement, source: SOURCE_P61_66
   })),
 
   // Printed page 65: prefixed verbs; the intended construction is contextual.

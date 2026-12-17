@@ -50,7 +50,7 @@ test("registers the page-60 rule for review only", () => {
 test("attributes every suggestion to the exact second-edition page", () => {
   const report = byRule(run("طاوس"))[0];
   assert.equal(report.source.title, "دستور خطّ فارسی (ویراست دوم)");
-  assert.equal(report.source.locator, "ص ۶۰، واژه‌های دارای هجای میانی و پایانی «ـووـ»");
+  assert.equal(report.source.locator, "ص ۵۹، واژه‌های دارای هجای میانی و پایانی «ـووـ»");
   assert.equal(report.source.url, undefined);
   assert.equal(DOUBLE_WAW_ENTRIES.length, 3);
 });

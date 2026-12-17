@@ -77,10 +77,10 @@ test("uses a full space between an open nominal group and «که»", () => {
   for (const [input, expected] of examples) {
     const result = run(input);
     assert.equal(byRule(result).length, 1, input);
-    assert.equal(byRule(result)[0].severity, "suggestion", input);
-    assert.equal(byRule(result)[0].autoFix, null, input);
-    assert.equal(result.fixes.length, 0, input);
-    assert.equal(applyFixes(input, result.fixes), input, input);
+    assert.equal(byRule(result)[0].severity, "error", input);
+    assert.ok(byRule(result)[0].autoFix, input);
+    assert.equal(result.fixes.length, 1, input);
+    assert.equal(applyFixes(input, result.fixes), expected, input);
     assert.equal(byRule(result)[0].replacements[0], expected, input);
   }
 });
@@ -126,7 +126,7 @@ test("supports typing and review modes and honors the compound preference", () =
   assert.equal(byRule(run(input, "typing")).length, 1);
   assert.equal(byRule(run(input, "review")).length, 1);
   assert.equal(byRule(run(input, "review", false)).length, 0);
-  assert.equal(byRule(run("به طوری که", "typing")).length, 0);
+  assert.equal(byRule(run("به طوری که", "typing")).length, 1);
   assert.equal(byRule(run("به طوری که", "review")).length, 1);
   assert.ok(experimentalRules.some((rule) => rule.id === compoundConnectivesRule.id));
   const result = analyzeExperimentalText(input, { mode: "typing" });
