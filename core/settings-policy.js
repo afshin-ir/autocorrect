@@ -29,8 +29,7 @@ const OFFICIAL_RULE_IDS = Object.freeze([
 ]);
 
 const SPELLING_RULE_SETTINGS = Object.freeze({
-  preferredWordsEnabled: Object.freeze(["fa.spellings.culture-dictionary"]),
-  bookPreferredSpellingsEnabled: Object.freeze(["fa.spellings.book-approved-general"])
+  preferredWordsEnabled: Object.freeze(["fa.spellings.culture-dictionary"])
 });
 
 const LEGACY_RULE_SETTINGS = Object.freeze({
