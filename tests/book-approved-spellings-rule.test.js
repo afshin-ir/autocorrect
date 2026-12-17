@@ -37,14 +37,12 @@ test("never suggests a general-word variant that is also a proper name", () => {
   assert.ok(!safeEntries.some((entry) => entry.forms.includes("تارم") || entry.forms.includes("طارم")));
 });
 
-test("suggests the unique preferred form without applying any automatic fix", () => {
+test("does not warn on a permitted spelling merely because another form is preferred", () => {
   const input = "اطاق، بلیط، ذغال، ملیارد";
   const result = run(input);
   const reports = byRule(result);
-  assert.equal(reports.length, 4);
-  assert.deepEqual(reports.map((item) => item.replacements[0]), [
-    "اتاق", "بلیت", "زغال", "میلیارد"
-  ]);
+  assert.equal(reports.length, 0);
+  assert.deepEqual(reports, []);
   assert.ok(reports.every((item) => item.severity === "suggestion" && item.autoFix === null));
   assert.equal(result.fixes.length, 0);
 });
@@ -69,7 +67,7 @@ test("matches whole words only and preserves punctuation and UTF-16 offsets", ()
 });
 
 test("runs only in review mode", () => {
-  assert.equal(byRule(run("اطاق", "review")).length, 1);
+  assert.equal(byRule(run("اطاق", "review")).length, 0);
   assert.equal(byRule(run("اطاق", "typing")).length, 0);
 });
 
@@ -83,13 +81,13 @@ test("honors the independent book-spelling preference", () => {
     mode: "review",
     settings: mapLegacyRuleSettings({ bookPreferredSpellingsEnabled: false })
   });
-  assert.ok(enabled.diagnostics.some((item) => item.ruleId === bookApprovedSpellingsRule.id));
+  assert.ok(enabled.diagnostics.every((item) => item.ruleId !== bookApprovedSpellingsRule.id));
   assert.ok(disabled.diagnostics.every((item) => item.ruleId !== bookApprovedSpellingsRule.id));
 });
 
-test("attributes every suggestion to the book's general multi-spelling appendix", () => {
+test("retains the appendix data but does not diagnose optional spelling preferences", () => {
   const result = analyzeBookApprovedSpellings("اطاق");
-  assert.equal(result.length, 1);
+  assert.equal(result.length, 0);
   assert.equal(result[0].source.title, "دستور خطّ فارسی (ویراست دوم)");
   assert.equal(result[0].source.locator, "ص ۷۵–۸۳، فهرست واژه‌های عامّ دو یا چنداملایی");
   assert.equal(result[0].source.url, undefined);
@@ -98,6 +96,6 @@ test("attributes every suggestion to the book's general multi-spelling appendix"
 test("registers the rule in the experimental engine", () => {
   assert.ok(experimentalRules.some((rule) => rule.id === bookApprovedSpellingsRule.id));
   const result = analyzeExperimentalRule("اطاق", bookApprovedSpellingsRule.id, { mode: "review" });
-  assert.equal(result.diagnostics.length, 1);
+  assert.equal(result.diagnostics.length, 0);
   assert.equal(result.fixes.length, 0);
 });
