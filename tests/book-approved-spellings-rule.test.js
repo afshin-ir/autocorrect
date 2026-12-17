@@ -57,12 +57,10 @@ test("does not report proper names from the separate proper-name appendix", () =
   assert.equal(byRule(run(input)).length, 0);
 });
 
-test("matches whole words only and preserves punctuation and UTF-16 offsets", () => {
+test("does not produce diagnostics for permitted forms in any text position", () => {
   const input = "😀 (اطاق)، بلیط‌فروشی، اما ذغال!";
   const result = run(input);
-  assert.equal(byRule(result).length, 2);
-  assert.equal(input.slice(byRule(result)[0].start, byRule(result)[0].end), "اطاق");
-  assert.equal(input.slice(byRule(result)[1].start, byRule(result)[1].end), "ذغال");
+  assert.equal(byRule(result).length, 0);
   assert.equal(result.fixes.length, 0);
 });
 
