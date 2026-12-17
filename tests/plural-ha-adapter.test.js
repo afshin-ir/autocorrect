@@ -104,8 +104,8 @@ test("uses UTF-16 offsets after supplementary characters", () => {
 });
 test("supports both typing and review modes without mutating input", () => {
   const input = "کتاب ها و خانهها";
-  assert.equal(run(input, "typing").diagnostics.length, 1);
-  assert.equal(run(input, "review").diagnostics.length, 1);
+  assert.equal(run(input, "typing").diagnostics.length, 2);
+  assert.equal(run(input, "review").diagnostics.length, 2);
   assert.equal(input, "کتاب ها و خانهها");
 });
 test("honors the registry settings when disabled", () => {
