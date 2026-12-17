@@ -3,6 +3,7 @@ const triggerInput = $("trigger");
 const replacementInput = $("replacement");
 const rowsElement = $("rows");
 const searchInput = $("search");
+const officialRulesInput = $("official-rules-enabled");
 const halfSpaceMiInput = $("half-space-mi");
 const halfSpaceHaInput = $("half-space-ha");
 const halfSpaceSuffixInput = $("half-space-suffix");
@@ -20,7 +21,6 @@ const bookPreferredSpellingsInput = $("book-preferred-spellings");
 const reviewShowWarningsInput = $("review-show-warnings");
 const rulesToggle = $("rules-toggle");
 const rulesContent = $("rules-content");
-const ruleInputs = [halfSpaceMiInput, halfSpaceHaInput, halfSpaceSuffixInput, halfSpaceBiInput, halfSpaceComparativeInput, halfSpaceHamInput, halfSpaceYaInput, halfSpaceFixedInput, preferredWordsInput];
 const symbolTriggers = new Set([
   ":_-:", ":_(:", ":_):", ":---:", ":--:", ":-:", ":!:", ":!!:", ":!?:", ":?:",
   ":.:", ":':", ":/:", ":\\:", ":^-:", ":^(:", ":^):", ":<<:", ":>>:",
@@ -114,7 +114,7 @@ function rebuildCultureAmbiguity() {
 function setCulturePanelExpanded(expanded) {
   cultureToggle.setAttribute("aria-expanded", String(expanded));
   $("culture-content").hidden = !expanded;
-  $("culture-action-label").textContent = expanded ? "بستن فهرست" : "جست‌وجو و مدیریت";
+  $("culture-action-label").textContent = expanded ? "بستن فهرست" : "مدیریت مدخل‌ها";
 }
 
 function updateCultureSummary() {
@@ -466,15 +466,13 @@ async function persist() {
 }
 
 function updateRulesSummary() {
-  const enabled = ruleInputs.filter((input) => input.checked).length;
-  const disabled = ruleInputs.length - enabled;
-  $("rules-summary").textContent = `${enabled.toLocaleString("fa-IR")} قاعده روشن · ${disabled.toLocaleString("fa-IR")} خاموش`;
+  $("rules-summary").textContent = officialRulesInput.checked ? "فعال" : "غیرفعال";
 }
 
 function setRulesExpanded(expanded) {
   rulesToggle.setAttribute("aria-expanded", String(expanded));
   rulesContent.hidden = !expanded;
-  $("rules-action-label").textContent = expanded ? "بستن قواعد" : "نمایش قواعد";
+  $("rules-action-label").textContent = expanded ? "بستن تنظیمات" : "تنظیمات پیشرفته";
 }
 
 async function loadRulesPanelState() {
@@ -512,6 +510,7 @@ async function saveReviewPreferences() {
 
 async function saveHalfSpaceSettings() {
   await browser.storage.local.set({
+    officialRulesEnabled: officialRulesInput.checked,
     halfSpaceMiEnabled: halfSpaceMiInput.checked,
     halfSpaceHaEnabled: halfSpaceHaInput.checked,
     halfSpaceSuffixEnabled: halfSpaceSuffixInput.checked,
@@ -520,7 +519,6 @@ async function saveHalfSpaceSettings() {
     halfSpaceHamEnabled: halfSpaceHamInput.checked,
     yayeNakerahEnabled: halfSpaceYaInput.checked,
     fixedCompoundsEnabled: halfSpaceFixedInput.checked,
-    preferredWordsEnabled: preferredWordsInput.checked,
   });
   updateRulesSummary();
   showStatus("تنظیمات رسم‌الخط ذخیره شد.");
@@ -528,6 +526,7 @@ async function saveHalfSpaceSettings() {
 
 async function loadHalfSpaceSettings() {
   const settings = await browser.storage.local.get({
+    officialRulesEnabled: true,
     halfSpaceMiEnabled: true,
     halfSpaceHaEnabled: true,
     halfSpaceSuffixEnabled: true,
@@ -538,6 +537,7 @@ async function loadHalfSpaceSettings() {
     fixedCompoundsEnabled: true,
     preferredWordsEnabled: false,
   });
+  officialRulesInput.checked = settings.officialRulesEnabled !== false;
   halfSpaceMiInput.checked = settings.halfSpaceMiEnabled !== false;
   halfSpaceHaInput.checked = settings.halfSpaceHaEnabled !== false;
   halfSpaceSuffixInput.checked = settings.halfSpaceSuffixEnabled !== false;
@@ -564,7 +564,20 @@ cultureToggle.addEventListener("click", async () => {
   }
 });
 cultureSearchInput.addEventListener("input", renderCultureManager);
-preferredWordsInput.addEventListener("change", saveHalfSpaceSettings);
+preferredWordsInput.addEventListener("change", async () => {
+  try {
+    await browser.storage.local.set({ preferredWordsEnabled: preferredWordsInput.checked });
+    const status = $("preferred-words-status");
+    status.textContent = preferredWordsInput.checked
+      ? "پیشنهادهای فرهنگ املایی روشن شد؛ هیچ واژه‌ای خودکار تغییر نمی‌کند."
+      : "پیشنهادهای فرهنگ املایی خاموش شد.";
+    status.classList.remove("error");
+  } catch {
+    const status = $("preferred-words-status");
+    status.textContent = "ذخیرهٔ تنظیمات فرهنگ املایی ناموفق بود.";
+    status.classList.add("error");
+  }
+});
 
 rulesToggle.addEventListener("click", async () => {
   const expanded = rulesToggle.getAttribute("aria-expanded") !== "true";
@@ -641,6 +654,7 @@ function validateRules(data) {
 }
 
 $("save").addEventListener("click", saveRule);
+officialRulesInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceMiInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceHaInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
 halfSpaceSuffixInput.addEventListener("change", () => saveHalfSpaceSettings().catch(() => showStatus("ذخیرهٔ تنظیمات ناموفق بود.", true)));
@@ -684,8 +698,22 @@ $("import-file").addEventListener("change", async (event) => {
     }
     if (data && !Array.isArray(data)) {
       const legacyPreferredWordSettings = {};
-      if (typeof data.preferredWordsEnabled === "boolean") {
-        legacyPreferredWordSettings.preferredWordsEnabled = data.preferredWordsEnabled;
+      for (const key of [
+        "officialRulesEnabled",
+        "halfSpaceMiEnabled",
+        "halfSpaceHaEnabled",
+        "halfSpaceSuffixEnabled",
+        "halfSpaceBiEnabled",
+        "halfSpaceComparativeEnabled",
+        "halfSpaceHamEnabled",
+        "yayeNakerahEnabled",
+        "fixedCompoundsEnabled",
+        "bookPreferredSpellingsEnabled",
+        "reviewShowSuggestions",
+        "reviewShowWarnings",
+        "preferredWordsEnabled"
+      ]) {
+        if (typeof data[key] === "boolean") legacyPreferredWordSettings[key] = data[key];
       }
       if (data.preferredWordOverrides && typeof data.preferredWordOverrides === "object" && !Array.isArray(data.preferredWordOverrides)) {
         legacyPreferredWordSettings.preferredWordOverrides = Object.fromEntries(
@@ -706,6 +734,9 @@ $("import-file").addEventListener("change", async (event) => {
       }
       if (Object.keys(legacyPreferredWordSettings).length) {
         await browser.storage.local.set(legacyPreferredWordSettings);
+        await loadHalfSpaceSettings();
+        await loadReviewPreferences();
+        await loadCultureSettings();
       }
     }
     render();
@@ -726,6 +757,18 @@ $("export").addEventListener("click", async () => {
       removed: state.removed,
       disabled: state.disabled,
       ...(await browser.storage.local.get([
+        "officialRulesEnabled",
+        "halfSpaceMiEnabled",
+        "halfSpaceHaEnabled",
+        "halfSpaceSuffixEnabled",
+        "halfSpaceBiEnabled",
+        "halfSpaceComparativeEnabled",
+        "halfSpaceHamEnabled",
+        "yayeNakerahEnabled",
+        "fixedCompoundsEnabled",
+        "bookPreferredSpellingsEnabled",
+        "reviewShowSuggestions",
+        "reviewShowWarnings",
         "preferredWordsEnabled",
         "preferredWordOverrides",
         "preferredWordDisabled",

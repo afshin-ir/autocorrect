@@ -2,7 +2,7 @@
   let rules = [];
   let rulesReady = false;
   let halfSpaceSettingsReady = false;
-  const halfSpaceSettings = { mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
+  const halfSpaceSettings = { enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
   const halfSpaceExceptions = new Set(["تنها", "رها", "بها", "آها", "مها"]);
   const biPrefixWords = ["تردید", "توجّه", "توجه", "حاصل", "حساب", "حوصله", "جهت", "قرار"];
   const biExceptionWords = ["جا", "چاره", "خود", "داد", "دل", "راه", "زار", "عار", "کار", "نوا", "هوش", "هوده", "گانه"];
@@ -31,6 +31,7 @@
     .catch(() => {});
 
   browser.storage.local.get({
+    officialRulesEnabled: true,
     halfSpaceMiEnabled: true,
     halfSpaceHaEnabled: true,
     halfSpaceSuffixEnabled: true,
@@ -40,6 +41,7 @@
     yayeNakerahEnabled: true,
     fixedCompoundsEnabled: true
   }).then((settings) => {
+    halfSpaceSettings.enabled = settings.officialRulesEnabled !== false;
     halfSpaceSettings.mi = settings.halfSpaceMiEnabled !== false;
     halfSpaceSettings.ha = settings.halfSpaceHaEnabled !== false;
     halfSpaceSettings.suffix = settings.halfSpaceSuffixEnabled !== false;
@@ -66,6 +68,9 @@
     if (changes.rules) {
       rules = normalizeRules(changes.rules.newValue);
       rulesReady = true;
+    }
+    if (changes.officialRulesEnabled) {
+      halfSpaceSettings.enabled = changes.officialRulesEnabled.newValue !== false;
     }
     if (changes.halfSpaceMiEnabled) {
       halfSpaceSettings.mi = changes.halfSpaceMiEnabled.newValue !== false;
@@ -124,6 +129,7 @@
     return cleanStem + separator + suffix;
   }
   function findEngineRuleCorrection(text, ruleId) {
+    if (!halfSpaceSettings.enabled) return null;
     const engine = globalThis.DasturkhatRuleEngine;
     if (!engine || typeof engine.analyzeRule !== "function") return null;
     const result = engine.analyzeRule(text, ruleId, { mode: "typing" });
@@ -134,6 +140,7 @@
   }
 
   function findHalfSpaceMatch(text) {
+    if (!halfSpaceSettings.enabled) return null;
     if (halfSpaceSettings.mi) {
       const prefixMatch = /(^|[^\p{L}\p{M}\p{N}_])(نمی|می) +([\p{L}\p{M}\u200c]+)$/u.exec(text);
       if (prefixMatch) {

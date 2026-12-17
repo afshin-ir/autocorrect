@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
+  OFFICIAL_RULE_IDS,
   LEGACY_RULE_SETTINGS,
   SPELLING_RULE_SETTINGS,
   UNMAPPED_LEGACY_SETTINGS,
@@ -44,6 +45,34 @@ test("maps the optional culture spelling checkbox to a suggestion-only rule", ()
   assert.deepEqual(mapLegacyRuleSettings({ preferredWordsEnabled: false }), {
     "fa.spellings.culture-dictionary": false
   });
+});
+
+test("the master official-rules switch disables every book-based rule without disabling the culture dictionary", () => {
+  const mapped = mapLegacyRuleSettings({
+    officialRulesEnabled: false,
+    halfSpaceMiEnabled: true,
+    bookPreferredSpellingsEnabled: true,
+    preferredWordsEnabled: true
+  });
+  for (const id of OFFICIAL_RULE_IDS) assert.equal(mapped[id], false, id);
+  assert.equal(mapped["fa.spellings.culture-dictionary"], true);
+
+  const { analyzeExperimentalText } = require("../core/experimental-engine.js");
+  const result = analyzeExperimentalText("یک صد؛ طاوس؛ از جهت", {
+    mode: "review",
+    settings: mapLegacyRuleSettings({ officialRulesEnabled: false })
+  });
+  assert.equal(result.diagnostics.filter((item) => OFFICIAL_RULE_IDS.includes(item.ruleId)).length, 0);
+});
+
+test("the master switch preserves granular preferences when enabled", () => {
+  const mapped = mapLegacyRuleSettings({
+    officialRulesEnabled: true,
+    halfSpaceMiEnabled: false
+  });
+  assert.equal(mapped["fa.halfspace.mi"], false);
+  assert.equal(mapped["fa.numbers.explicit-examples"], undefined);
+  assert.equal(mapped["fa.spellings.culture-dictionary"], undefined);
 });
 
 test("keeps registry defaults when no legacy setting is stored", () => {
