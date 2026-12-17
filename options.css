@@ -177,7 +177,13 @@ tbody tr:hover { background: #fbfcfc; }
 
 
 /* Distinguish table column headings with blue text only. */
-.bank-table thead,
+.bank-table thead {
+  position: static;
+  top: auto;
+  z-index: auto;
+  background: transparent;
+}
+
 .compound-suffix-table thead {
   background: transparent;
 }
