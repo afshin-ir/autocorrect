@@ -37,7 +37,9 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             raise RuntimeError(f"Unexpected extension ID: {cls.addon_id!r}")
 
         cls.options_url = f"moz-extension://{extension_uuid}/options.html"
+        cls.driver.set_context("chrome")
         cls.driver.get(cls.options_url)
+        cls.driver.set_context("content")
         cls.wait = WebDriverWait(cls.driver, 15)
         cls.wait.until(lambda d: d.find_element(By.ID, "official-rules-enabled"))
 
