@@ -27,7 +27,8 @@ jobs:
             echo "Checking JSON: $file"
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
-          for file in *.js; do
+          # The generated rule-engine bundle is syntax-checked by its builder.
+          for file in background.js content.js options.js popup.js review-controller.js review-ui.js; do
             echo "Checking JavaScript: $file"
             node --check "$file"
           done
