@@ -24,7 +24,14 @@ test("final-he joins suffixes after the Academy examples of pronounced final heh
   assert.equal(result.diagnostics.length, 3);
 });
 
-test("final-he also attaches separated suffixes after pronounced final heh", () => {\n  const input = "توجه اش و بازده ام";\n  const result = run(finalHeRule, input);\n  assert.equal(applyFixes(input, result.fixes), "توجهش و بازدهم");\n  assert.equal(result.diagnostics.length, 2);\n});\n\ntest("final-he leaves silent and ambiguous heh forms and spelled-out names untouched", () => {
+test("final-he also attaches separated suffixes after pronounced final heh", () => {
+  const input = "توجه اش و بازده ام";
+  const result = run(finalHeRule, input);
+  assert.equal(applyFixes(input, result.fixes), "توجهش و بازدهم");
+  assert.equal(result.diagnostics.length, 2);
+});
+
+test("final-he leaves silent and ambiguous heh forms and spelled-out names untouched", () => {
   const input = "خانه‌ای و روزه‌ای و کلبه‌ای و دانشگاه‌ای. اند ام";
   const result = run(finalHeRule, input);
   assert.equal(result.diagnostics.length, 0);
