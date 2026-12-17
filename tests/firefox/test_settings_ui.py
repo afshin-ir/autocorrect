@@ -39,7 +39,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         )
         if not match:
             raise RuntimeError("Could not locate Firefox's WebExtension UUID mapping")
-        uuid_map = json.loads(match.group(1))
+        uuid_map = json.loads(json.loads(match.group(1)))
         extension_uuid = uuid_map.get(cls.addon_id)
         if not extension_uuid:
             raise RuntimeError(f"No moz-extension UUID found for {cls.addon_id!r}")
