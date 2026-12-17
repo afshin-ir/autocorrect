@@ -44,6 +44,11 @@ test("preserves already canonical forms", () => {
   assert.equal(run("مهمان‌کننده و دلسردکننده").diagnostics.length, 0);
 });
 
+test("leaves explicitly review-only book examples to their existing rules", () => {
+  assert.equal(run("اخلال کننده").diagnostics.length, 0);
+  assert.equal(run("یاری دهنده").diagnostics.length, 0);
+});
+
 test("does not infer a compound from an unknown stem", () => {
   assert.equal(run("بلاتشخیص کننده").diagnostics.length, 0);
 });
