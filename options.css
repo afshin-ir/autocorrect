@@ -263,3 +263,24 @@ tbody tr:hover { background: #fbfcfc; }
   outline: 3px solid #a3d4c9;
   outline-offset: 2px;
 }
+
+
+/* Highlight both add actions with a calm indigo accent. */
+#compound-suffix-add,
+#save {
+  color: #fff;
+  background: #5968a8;
+  border-color: #5968a8;
+  box-shadow: 0 2px 5px #5968a822;
+}
+#compound-suffix-add:hover,
+#save:hover {
+  background: #48578f;
+  border-color: #48578f;
+  filter: none;
+}
+#compound-suffix-add:focus-visible,
+#save:focus-visible {
+  outline: 3px solid #c5ccef;
+  outline-offset: 2px;
+}
