@@ -6,6 +6,7 @@ const { mapLegacyRuleSettings } = require("../core/settings-policy.js");
 const {
   experimentalRules,
   analyzeExperimentalText,
+  joinWithSuffix,
   applyFixes
 } = require("../core/experimental-engine.js");
 
@@ -111,6 +112,11 @@ test("the experimental engine exposes a stable registry of twenty-two rules", ()
   assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 22);
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.compounds.prepositions-conjunctions"));
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.culture-dictionary"));
+});
+
+test("exposes the shared joining-aware formatter to the content script", () => {
+  assert.equal(joinWithSuffix("دلسرد", "کننده"), "دلسردکننده");
+  assert.equal(joinWithSuffix("مهمان", "کننده"), "مهمان‌کننده");
 });
 
 test("formats productive compound suffixes according to the final letter joining behavior", () => {
