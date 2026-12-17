@@ -67,12 +67,22 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
     def setUp(self):
         self.driver.execute_async_script("""
             const done = arguments[0];
-            browser.storage.local.clear().then(() => done(true)).catch((error) => done(String(error)));
+            browser.storage.local.clear()
+              .then(() => browser.storage.local.set({ officialRulesEnabled: false }))
+              .then(() => done(true))
+              .catch((error) => done(String(error)));
         """)
         self.driver.refresh()
-        self.wait.until(lambda d: d.find_element(By.ID, "official-rules-enabled"))
+        self.wait.until(lambda d: not d.find_element(By.ID, "official-rules-enabled").is_selected())
+        self.driver.execute_async_script("""
+            const done = arguments[0];
+            browser.storage.local.set({ officialRulesEnabled: true })
+              .then(() => done(true))
+              .catch((error) => done(String(error)));
+        """)
+        self.driver.refresh()
+        self.wait.until(lambda d: d.find_element(By.ID, "official-rules-enabled").is_selected())
         self.wait.until(lambda d: d.find_element(By.ID, "preferred-words"))
-        self.wait.until(lambda d: d.find_element(By.ID, "count").text != "در حال بارگذاری…")
 
     def _checked(self, element_id):
         return self.driver.find_element(By.ID, element_id).is_selected()
