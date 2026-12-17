@@ -10,10 +10,11 @@ const {
   compoundSuffixesRule
 } = require("../core/rules/compound-suffixes.js");
 
-function run(text, mode = "review") {
+function run(text, mode = "review", compoundSuffixes) {
   return analyzeText(text, {
     registry: createRuleRegistry([compoundSuffixesRule]),
-    mode
+    mode,
+    context: compoundSuffixes ? { compoundSuffixes } : {}
   });
 }
 
@@ -49,8 +50,15 @@ test("leaves explicitly review-only book examples to their existing rules", () =
   assert.equal(run("یاری دهنده").diagnostics.length, 0);
 });
 
-test("does not infer a compound from an unknown stem", () => {
-  assert.equal(run("بلاتشخیص کننده").diagnostics.length, 0);
+test("applies the rule to stems absent from the lexicon", () => {
+  assert.equal(applyFixes("بلاتشخیص کننده", run("بلاتشخیص کننده").fixes), "بلاتشخیص‌کننده");
+});
+
+test("uses suffixes supplied by settings, including user-added suffixes", () => {
+  const input = "ابررسانا ساز";
+  const result = run(input, "review", ["ساز"]);
+  assert.equal(applyFixes(input, result.fixes), "ابررساناساز");
+  assert.equal(run(input, "review", []).diagnostics.length, 0);
 });
 
 test("supports both typing and review modes", () => {
