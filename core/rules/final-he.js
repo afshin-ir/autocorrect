@@ -15,7 +15,7 @@ const ZWNJ = "\u200c";
 const LETTER = "[\\p{L}\\p{M}]";
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_])";
 const SUFFIX_PATTERN = new RegExp(
-  BOUNDARY + "(" + LETTER + "+ه)" + ZWNJ + "(ای|ام|اش|ات|ایم|اید)(?=$|[^\\p{L}\\p{M}\\p{N}_])",
+  BOUNDARY + "(" + LETTER + "+ه)(?:" + ZWNJ + "| )(ای|ام|اش|ات|ایم|اید)(?=$|[^\\p{L}\\p{M}\\p{N}_])",
   "gu"
 );
 const EZAFE_MARK_PATTERN = new RegExp(
