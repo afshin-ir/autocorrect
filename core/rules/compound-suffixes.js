@@ -10,7 +10,7 @@ const SOURCE = Object.freeze({
 
 const BOUNDARY = "(^|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
 const END = "(?=$|[^\\p{L}\\p{M}\\p{N}_\\u200c])";
-const DEFAULT_SUFFIXES = Object.freeze(["کننده", "دهنده"]);
+const DEFAULT_SUFFIXES = Object.freeze(["کننده", "دهنده"]);\nconst LEXICALIZED_WORDS = new Set(["منتها", "منها", "منهای", "انتها", "اشتها", "تنها", "تنهایی", "رها", "بها", "گرانبها", "خونبها", "کمبها", "پربها"]);
 
 function normalizeSuffixes(value) {
   const source = Array.isArray(value) ? value : DEFAULT_SUFFIXES;
