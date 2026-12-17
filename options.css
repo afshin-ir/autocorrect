@@ -83,7 +83,10 @@ tbody tr:hover { background: #fbfcfc; }
 .culture-manager { padding: 0; margin-bottom: 18px; }
 .culture-heading { display: flex; align-items: center; justify-content: space-between; padding: 15px 19px; border-radius: 9px 9px 0 0; background: linear-gradient(110deg, #e7f4f1, #f4faf8); }
 .setting-master { padding-inline: 16px; }
-.culture-content { padding-bottom: 16px; }
+.culture-content { padding: 0 16px 16px; }
+.culture-search-help { margin: 0; color: #758581; font-size: 12px; line-height: 1.7; }
+.culture-disable-word { color: #b54c4c; font-weight: 700; }
+#preferred-words-status { padding-inline: 16px; }
 .culture-search-field { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
 .culture-search-field label { color: #4d625e; font-size: 13px; }
 .culture-results-summary { margin: 8px 0; color: #758581; font-size: 12px; }
