@@ -31,6 +31,7 @@
       "#" + POPUP_ID + "{position:fixed;z-index:2147483647;max-width:min(360px,calc(100vw - 24px));min-width:230px;box-sizing:border-box;padding:12px;border:1px solid #c8c8c8;border-radius:10px;background:Canvas;color:CanvasText;box-shadow:0 5px 24px #0003;font:14px/1.65 system-ui,sans-serif;direction:rtl;text-align:right}",
       "#" + POPUP_ID + " .dru-title{font-weight:700;margin:0 0 6px}",
       "#" + POPUP_ID + " .dru-message{margin:0 0 8px;white-space:normal}",
+      "#" + POPUP_ID + " .dru-proposed-text{color:#218653;font-weight:600}",
       "#" + POPUP_ID + " .dru-replacement{display:block;width:100%;margin:5px 0;padding:6px 9px;border:1px solid #b8c8d8;border-radius:7px;background:transparent;color:inherit;text-align:right;cursor:pointer;font:inherit}",
       "#" + POPUP_ID + " .dru-actions{display:flex;gap:8px;margin-top:8px}",
       "#" + POPUP_ID + " button{font:inherit;cursor:pointer}",
@@ -151,7 +152,15 @@
     const proposed = (item.replacements || [])[0] || "";
     const suggestion = document.createElement("p");
     suggestion.className = "dru-message";
-    suggestion.textContent = proposed ? "صورت پیشنهادی: «" + proposed + "»" : "برای این مورد صورت جایگزین مشخصی ثبت نشده است.";
+    if (proposed) {
+      suggestion.appendChild(document.createTextNode("صورت پیشنهادی: "));
+      const proposedText = document.createElement("span");
+      proposedText.className = "dru-proposed-text";
+      proposedText.textContent = proposed;
+      suggestion.appendChild(proposedText);
+    } else {
+      suggestion.textContent = "برای این مورد صورت جایگزین مشخصی ثبت نشده است.";
+    }
     box.appendChild(suggestion);
 
     const actions = document.createElement("div");
