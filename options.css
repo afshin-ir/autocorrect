@@ -199,10 +199,26 @@ tbody tr:hover { background: #fbfcfc; }
 .compound-suffix-table th + th { border-inline-start: 0; }
 
 
-/* One continuous orange divider beneath each table's complete header row. */
+/* One continuous orange divider, aligned with the outer edges of the header text. */
+.bank-table thead tr,
+.compound-suffix-table thead tr {
+  position: relative;
+}
+
+.bank-table thead tr::after,
+.compound-suffix-table thead tr::after {
+  position: absolute;
+  inset-inline: 20px;
+  bottom: 0;
+  height: 2px;
+  background: #e58a32;
+  content: "";
+  pointer-events: none;
+}
+
 .bank-table th,
 .compound-suffix-table th {
-  border-bottom: 2px solid #e58a32;
+  border-bottom: 0;
 }
 
 .bank-table th > span,
@@ -212,4 +228,11 @@ tbody tr:hover { background: #fbfcfc; }
   border-radius: 0;
   background: transparent;
   color: #294540;
+}
+
+@media (max-width: 760px) {
+  .bank-table thead tr::after,
+  .compound-suffix-table thead tr::after {
+    inset-inline: 12px;
+  }
 }
