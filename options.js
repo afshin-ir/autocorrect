@@ -61,10 +61,12 @@ async function loadCultureWords() {
 
 async function loadCultureSettings() {
   const settings = await browser.storage.local.get({
+    preferredWordsEnabled: false,
     preferredWordOverrides: {},
     preferredWordDisabled: [],
     culturePanelExpanded: false
   });
+  preferredWordsInput.checked = settings.preferredWordsEnabled === true;
   cultureOverrides = settings.preferredWordOverrides && typeof settings.preferredWordOverrides === "object"
     ? { ...settings.preferredWordOverrides }
     : {};
