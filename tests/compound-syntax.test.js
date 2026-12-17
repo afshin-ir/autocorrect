@@ -115,8 +115,10 @@ test("registers the page-69–70 rule for typing and review", () => {
   assert.equal(review.diagnostics.length, 1);
   assert.equal(review.fixes.length, 0);
   const typing = analyzeExperimentalRule("آب لیمو", compoundSyntaxRule.id, { mode: "typing" });
-  assert.equal(typing.diagnostics.length, 1);
-  assert.equal(typing.fixes[0].replacement, "آب‌لیمو");
+  assert.equal(typing.diagnostics.length, 0);
+  const verbTyping = analyzeExperimentalRule("اختصاص‌دادن", compoundSyntaxRule.id, { mode: "typing" });
+  assert.equal(verbTyping.fixes.length, 1);
+  assert.equal(verbTyping.fixes[0].replacement, "اختصاص دادن");
 });
 
 test("attributes every report to the second edition and the correct printed pages", () => {
