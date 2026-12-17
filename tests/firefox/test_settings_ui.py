@@ -199,6 +199,10 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             lambda d: "پشتیبان با موفقیت بازیابی شد"
             in d.find_element(By.ID, "import-status").text
         )
+        self.assertFalse(
+            self._checked("official-rules-enabled"),
+            "Master switch was not restored before page reload",
+        )
         self.driver.refresh()
 
         for element_id, expected in desired.items():
