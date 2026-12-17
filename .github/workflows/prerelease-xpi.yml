@@ -9,90 +9,59 @@ permissions:
   contents: write
 
 jobs:
-  browser-undo:
-    name: آزمون Undo در ${{ matrix.browser }}
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [firefox, chromium, webkit]
-    steps:
-      - name: دریافت کد
-        uses: actions/checkout@v4
-      - name: راه‌اندازی Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: نصب Playwright
-        run: |
-          npm install --no-save playwright@1.58.2
-          npx playwright install --with-deps ${{ matrix.browser }}
-      - name: بررسی نحو کدها
-        run: |
-          node --check content.js
-          node --check tests/undo-history.playwright.cjs
-      - name: آزمون Undo و Redo
-        env:
-          BROWSER: ${{ matrix.browser }}
-        run: node --test tests/undo-history.playwright.cjs
-
   build-and-release:
     name: بسته‌بندی و انتشار پیش‌انتشار
-    needs: browser-undo
     runs-on: ubuntu-latest
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
-      - name: بررسی نسخه و ساختار فایل‌ها
+      - name: ساخت bundle موتور بازبینی
+        run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
+      - name: بررسی نسخه، نحو و داده‌ها
         shell: bash
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.63pre1"
-          for file in *.json; do
+          test "$VERSION" = "0.3.70"
+          for file in *.json data/*.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
-          for file in *.js; do
-            node --check "$file"
-          done
+          for file in *.js; do node --check "$file"; done
       - name: بسته‌بندی افزونه
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r "dist/Dasturkhat-0.3.63pre1.xpi" \
-            manifest.json background.js content.js dictionary.json \
-            book-variants.json preferred-words.json \
-            options.js options.html options.css popup.js popup.html popup.css icons
+          zip -qr "dist/Dasturkhat-0.3.70pre8.xpi" \
+            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
+            options.js options.html options.css popup.js popup.html popup.css icons data
+          unzip -t "dist/Dasturkhat-0.3.70pre8.xpi"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre8.xpi" | grep -Fxq "data/culture-spellings.json"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre8.xpi" | grep -Fxq "data/book-approved-spellings.json"
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          TAG="$GITHUB_REF_NAME"
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۱
+          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۸
 
-          این نسخه برای آزمایش قابلیت Undo و Redo تصحیح خودکار منتشر شده است.
+          این پیش‌انتشار شامل اصلاح رفتار پیشنهادهای نگارشیِ نادیده‌گرفته‌شده است.
 
-          - تصحیح خودکار پس از درج طبیعی فاصله یا نشانهٔ سجاوندی در تاریخچهٔ Undo مرورگر ثبت می‌شود.
-          - با Undo، فقط تصحیح افزونه برمی‌گردد و فاصله یا نشانهٔ سجاوندیِ محرک حفظ می‌شود.
-          - با Redo، تصحیح دوباره اعمال می‌شود.
-          - موقعیت مکان‌نما پس از Undo و Redo بازیابی می‌شود.
-          - پشتیبانی آزمایش‌شده برای فیلدهای input، textarea و contenteditable.
+          - نسخهٔ manifest: 0.3.70؛ پیش‌انتشار بودن فقط در GitHub Release مشخص می‌شود.
+          - با انتخاب «نادیده بگیر»، تایپ در بخش‌های دیگر همان ویرایشگر پیشنهاد را دوباره فعال نمی‌کند.
+          - محدودهٔ پیشنهاد نادیده‌گرفته‌شده با درج یا حذف متن قبل از آن جابه‌جا می‌شود.
+          - اگر خود عبارت نادیده‌گرفته‌شده ویرایش شود، امکان بررسی دوبارهٔ همان مورد فراهم می‌شود.
+          - کپی اطلاعات تشخیصی به‌صورت محافظه‌کارانه انجام می‌شود تا نبودن فهرست جایگزین‌ها خطا ایجاد نکند.
+          - اصلاحات رابط کاربری پیش‌انتشارهای قبلی نیز حفظ شده‌اند: پیشنهاد سبز بدون گیومه، عنوان جدید بخش فرهنگ و فاصلهٔ مناسب چک‌باکس.
+          - هر دو فایل دادهٔ فرهنگ املایی و پیوست چنداملایی در بسته کنترل می‌شوند.
 
-          ### آزمون‌ها
-          پیش از بسته‌بندی، ۱۸ آزمون یکپارچه در Firefox، Chromium و WebKit اجرا می‌شوند؛ انتشار فقط در صورت موفقیت همهٔ آن‌ها انجام می‌شود.
-
-          ### محدودیت
-          برای حفظ تاریخچهٔ Undo بومی از document.execCommand("insertText") استفاده شده است. این API قدیمی و deprecated است. بعضی ویرایشگرهای غنی با تاریخچهٔ اختصاصی ممکن است پشتیبانی نشوند. در صورت ناموفق‌بودن فرمان، افزونه از تغییر متن صرف‌نظر می‌کند تا تاریخچهٔ ویرایشگر آسیب نبیند.
-
-          این نسخه آزمایشی است و جایگزین نسخهٔ پایدار ۰٫۳٫۶۲ نیست.
+          آزمون Node.js پس از ادغام روی شاخهٔ اصلی اجرا می‌شود. آزمون عملی Firefox را کاربر روی سیستم خود انجام می‌دهد.
           EOF
-          gh release create "$TAG" "dist/Dasturkhat-0.3.63pre1.xpi" \
+          gh release create "V.0.3.70pre8" "dist/Dasturkhat-0.3.70pre8.xpi" \
             --target "$GITHUB_SHA" \
-            --title "دستورخط ۰٫۳٫۶۳ پیش‌انتشار ۱" \
+            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۸" \
             --notes-file "$NOTES" \
             --prerelease
