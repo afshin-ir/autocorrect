@@ -122,9 +122,9 @@ test("legacy suffix and indefinite-ya checkboxes work independently", () => {
   assert.equal(bothOff.diagnostics.length, 0);
 });
 
-test("the experimental engine exposes a stable registry of twenty-three rules", () => {
-  assert.equal(experimentalRules.length, 23);
-  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 23);
+test("the experimental engine exposes a stable registry of twenty-two rules", () => {
+  assert.equal(experimentalRules.length, 22);
+  assert.equal(new Set(experimentalRules.map((rule) => rule.id)).size, 22);
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.compounds.prepositions-conjunctions"));
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.book-approved-general"));
   assert.ok(experimentalRules.some((rule) => rule.id === "fa.spellings.culture-dictionary"));
@@ -161,17 +161,8 @@ test("supports a caller-supplied mode and settings without mutating the shared l
   assert.ok(experimentalLexicon.hasFeature("توجه", "biPrefix", true));
 });
 
-test("final ط and ظ do not independently make plural ها mandatory", () => {
+test("does not warn about optional attached plural forms ending in ط and ظ", () => {
   const result = analyzeExperimentalText("ضبطها؛ لفظها", { mode: "review" });
-  const required = result.diagnostics.filter((item) =>
-    item.ruleId === "fa.halfspace.plural-ha-required"
-  );
-  const recommended = result.diagnostics.filter((item) =>
-    item.ruleId === "fa.halfspace.plural-ha-recommended"
-  );
-
-  assert.deepEqual(required, []);
-  assert.equal(recommended.length, 2);
-  assert.ok(recommended.every((item) => item.severity === "suggestion"));
+  assert.equal(result.diagnostics.length, 0);
   assert.equal(result.fixes.length, 0);
 });

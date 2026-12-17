@@ -38,18 +38,6 @@ function isMandatorySeparate(stem, context) {
   const clean = cleanStem(stem);
   return hasLexiconRequirement(clean, context) || clean.endsWith("ی");
 }
-function makeReport(inputText, match, stem, suffix, options) {
-  const start = match.index + match[1].length;
-  const end = match.index + match[0].length;
-  const original = inputText.slice(start, end);
-  const replacement = joinWithHalfSpace(stem, "ها" + suffix);
-  if (original === replacement) return null;
-  return {
-    start, end, text: original, message: options.message,
-    replacements: [replacement],
-    ...(options.autoFix ? { autoFix: { replacement, policy: "safe-only" } } : {})
-  };
-}
 function scan(inputText, pattern, classify) {
   const reports = [];
   pattern.lastIndex = 0;
@@ -64,12 +52,19 @@ const spacedPluralHaRule = Object.freeze({
   defaultEnabled: true, defaultSeverity: "error", source: SOURCE,
   autoFixPolicy: "safe-only", modes: Object.freeze(["typing", "review"]),
   analyze(inputText) {
-    return scan(inputText, SPACED_PATTERN, (text, match, stem, suffix) =>
-      makeReport(text, match, stem, suffix, {
+    return scan(inputText, SPACED_PATTERN, (text, match, stem, suffix) => {
+      const start = match.index + match[1].length;
+      const end = match.index + match[0].length;
+      const original = text.slice(start, end);
+      const replacement = joinWithHalfSpace(stem, "ها" + suffix);
+      if (original === replacement) return null;
+      return {
+        start, end, text: original,
         message: "نشانۀ جمع «ها» با فاصلهٔ کامل از واژهٔ پیشین نوشته نمی‌شود.",
-        autoFix: true
-      })
-    );
+        replacements: [replacement],
+        autoFix: { replacement, policy: "safe-only" }
+      };
+    });
   }
 });
 const requiredPluralHaRule = Object.freeze({
@@ -93,18 +88,5 @@ const requiredPluralHaRule = Object.freeze({
     });
   }
 });
-const recommendedPluralHaRule = Object.freeze({
-  id: "fa.halfspace.plural-ha-recommended", category: "orthography",
-  defaultEnabled: true, defaultSeverity: "suggestion", source: SOURCE,
-  autoFixPolicy: "never", modes: Object.freeze(["typing", "review"]),
-  analyze(inputText, context = {}) {
-    return scan(inputText, ATTACHED_PATTERN, (text, match, stem, suffix) => {
-      if (isNonPlural(stem, suffix) || isMandatorySeparate(stem, context)) return null;
-      return makeReport(text, match, stem, suffix, {
-        message: "جدانویسی نشانۀ جمع «ها» توصیه می‌شود؛ صورت پیوسته نیز درست است."
-      });
-    });
-  }
-});
-const pluralHaRules = Object.freeze([spacedPluralHaRule, requiredPluralHaRule, recommendedPluralHaRule]);
-module.exports = { pluralHaRules, spacedPluralHaRule, requiredPluralHaRule, recommendedPluralHaRule };
+const pluralHaRules = Object.freeze([spacedPluralHaRule, requiredPluralHaRule]);
+module.exports = { pluralHaRules, spacedPluralHaRule, requiredPluralHaRule };

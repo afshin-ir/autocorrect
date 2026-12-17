@@ -365,7 +365,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 23)
+        self.assertEqual(len(result["ruleIds"]), 22)
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page68-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.pages69-70-explicit-forms", result["ruleIds"])
@@ -608,7 +608,6 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         cases = [
             ("هم اتاق", "هم‌اتاق", "fa.halfspace.prefix-ham-ambiguous"),
             ("بی کتاب", "بی‌کتاب", "fa.halfspace.prefix-bi-ambiguous"),
-            ("کتابها", "کتاب‌ها", "fa.halfspace.plural-ha-recommended"),
         ]
         editor = self.driver.find_element(By.ID, "plain")
         for original, legacy_expected, rule_id in cases:
@@ -628,6 +627,15 @@ class DasturkhatFirefoxTests(unittest.TestCase):
                 lambda driver, expected=legacy_expected:
                     driver.find_element(By.ID, "plain").get_attribute("value") == expected + " "
             )
+
+    def test_optional_attached_plural_forms_are_not_review_suggestions(self):
+        for word in ("بارها", "کتابها", "دفترها", "درختها"):
+            result = self._experimental_engine_result(word, "review")
+            self.assertEqual(result["fixed"], word)
+            self.assertFalse(any(
+                item["ruleId"].startswith("fa.halfspace.plural-ha")
+                for item in result["diagnostics"]
+            ), word)
 
     def test_shadow_analysis_does_not_mutate_the_live_editor(self):
         original = "هم اتاق"
