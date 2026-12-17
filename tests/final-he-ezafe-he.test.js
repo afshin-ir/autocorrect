@@ -51,9 +51,9 @@ test("final-he does not infer plural-g forms without an explicit Academy rule", 
 test("ezafe-he accepts هٔ as canonical and corrects independent ۀ to هٔ", () => {
   const input = "نسخهٔ من و ایدۀ تازه و نسخۀ دوم و خانهء او";
   const result = run(ezafeHeRule, input);
-  assert.equal(applyFixes(input, result.fixes), "نسخهٔ من و ایدۀ تازه و نسخهٔ دوم و خانهٔ او");
-  assert.equal(result.diagnostics.length, 2);
-  assert.deepEqual(result.diagnostics.map((item) => item.text), ["نسخۀ", "خانهء"]);
+  assert.equal(applyFixes(input, result.fixes), "نسخهٔ من و ایدهٔ تازه و نسخهٔ دوم و خانهٔ او");
+  assert.equal(result.diagnostics.length, 3);
+  assert.deepEqual(result.diagnostics.map((item) => item.text), ["ایدۀ", "نسخۀ", "خانهء"]);
 });
 
 test("ezafe-he converts the spaced yeh forms to the canonical ezafe mark", () => {
