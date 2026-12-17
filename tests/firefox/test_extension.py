@@ -665,6 +665,18 @@ class DasturkhatFirefoxTests(unittest.TestCase):
                 driver.find_element(By.ID, "plain").get_attribute("value") == "توجیه‌ای "
         )
 
+    def test_final_he_and_explicit_ezafe_rules_run_in_real_firefox(self):
+        cases = [
+            ("گره‌ای", "گرهی"),
+            ("فرماندهٔ سپاه", "فرماندهِ سپاه"),
+            ("خانهٔ من", "خانۀ من"),
+            ("کننده‌گان", "کنندگان"),
+        ]
+        for original, expected in cases:
+            with self.subTest(original=original):
+                result = self._experimental_engine_result(original, "review")
+                self.assertEqual(result["fixed"], expected, original)
+
     def test_ambiguous_pronunciation_is_review_only_in_real_firefox(self):
         original = "روزه ای"
         review = self._experimental_engine_result(original, "review")
