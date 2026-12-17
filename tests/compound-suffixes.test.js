@@ -93,7 +93,7 @@ test("supports a stem that already contains an internal half-space", () => {
   assert.equal(applyFixes(input, result.fixes), "دست‌نویس‌کننده");
 });
 
-test("supports a custom suffix after a non-joining final letter", () => {
+test("does not split lexicalized words ending in ها even if ها is configured as a suffix", () => {\n  for (const word of ["منتها", "منها", "منهای", "انتها", "اشتها", "تنها", "بها"]) {\n    const result = run(word, "review", ["ها"]);\n    assert.equal(result.diagnostics.length, 0, word);\n    assert.equal(result.fixes.length, 0, word);\n  }\n});\n\ntest("supports a custom suffix after a non-joining final letter", () => {
   const input = "دریا ساز";
   const result = run(input, "review", ["ساز"]);
   assert.equal(applyFixes(input, result.fixes), "دریاساز");
