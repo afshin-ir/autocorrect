@@ -55,7 +55,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         cls.driver.set_context("content")
         cls.driver.switch_to.window(cls.driver.window_handles[-1])
         cls.wait = WebDriverWait(cls.driver, 15)
-        cls.wait.until(lambda d: d.find_element(By.ID, "half-space-title"))
+        cls.wait.until(lambda d: d.find_element(By.ID, "culture-title"))
 
     @classmethod
     def tearDownClass(cls):
@@ -72,7 +72,7 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
               .catch((error) => done(String(error)));
         """)
         self.driver.refresh()
-        self.wait.until(lambda d: d.find_element(By.ID, "half-space-title"))
+        self.wait.until(lambda d: d.find_element(By.ID, "culture-title"))
 
     def _checked(self, element_id):
         return self.driver.find_element(By.ID, element_id).is_selected()
@@ -92,16 +92,42 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             lambda d: expected_text in d.find_element(By.ID, status_id).text
         )
 
-    def test_official_rules_section_has_no_checkboxes_and_states_always_on(self):
-        section = self.driver.find_element(By.CSS_SELECTOR, ".half-space-settings")
-        self.assertEqual(
-            section.find_elements(By.CSS_SELECTOR, 'input[type="checkbox"]'),
-            [],
-            "Official orthography settings must not contain toggle checkboxes",
+    def test_dictionary_editor_is_integrated_into_the_dictionary_card(self):
+        dictionary = self.driver.find_element(By.CSS_SELECTOR, ".list.card")
+        editor = dictionary.find_element(By.CSS_SELECTOR, ".bank-editor")
+        self.assertTrue(editor.find_element(By.ID, "trigger").is_displayed())
+        self.assertTrue(editor.find_element(By.ID, "replacement").is_displayed())
+        self.assertTrue(editor.find_element(By.ID, "save").is_displayed())
+        self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, "main > .editor"))
+
+    def test_custom_word_can_be_added_from_the_dictionary_card(self):
+        self.driver.find_element(By.ID, "trigger").send_keys("آزمایش‌واژه")
+        self.driver.find_element(By.ID, "replacement").send_keys("آزمایش واژه")
+        self._click("save")
+        self.wait.until(
+            lambda d: "واژه ذخیره شد" in d.find_element(By.ID, "status").text
         )
-        self.assertIn("همیشه فعال‌اند", section.text)
-        self.assertFalse(self.driver.find_elements(By.ID, "official-rules-enabled"))
-        self.assertFalse(self.driver.find_elements(By.ID, "half-space-mi"))
+        self.wait.until(
+            lambda d: "آزمایش‌واژه" in d.find_element(By.ID, "rows").text
+            and "آزمایش واژه" in d.find_element(By.ID, "rows").text
+        )
+
+    def test_compound_suffixes_have_compact_preview_and_add_action(self):
+        manager = self.driver.find_element(By.CSS_SELECTOR, ".compound-suffix-manager")
+        self.assertTrue(manager.find_element(By.ID, "compound-suffix-preview").is_displayed())
+        details = manager.find_element(By.CSS_SELECTOR, "details.compound-suffix-details")
+        self.assertFalse(details.get_attribute("open"))
+        add = manager.find_element(By.ID, "compound-suffix-add")
+        self.assertEqual(add.text, "اضافه کن")
+        self.driver.find_element(By.ID, "compound-suffix-input").send_keys("آزمایشی")
+        add.click()
+        self.wait.until(
+            lambda d: "فهرست پسوندها ذخیره شد"
+            in d.find_element(By.ID, "compound-suffix-status").text
+        )
+        self.wait.until(
+            lambda d: "آزمایشی" in d.find_element(By.ID, "compound-suffix-preview").text
+        )
 
     def test_culture_dictionary_setting_remains_independent(self):
         self.assertFalse(self._checked("preferred-words"))
