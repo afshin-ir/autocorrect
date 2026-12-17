@@ -90,6 +90,17 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
     def _click(self, element_id):
         self.driver.find_element(By.ID, element_id).click()
 
+    def _storage_value(self, key):
+        return self.driver.execute_async_script("""
+            const done = arguments[0];
+            browser.storage.local.get(arguments[1])
+              .then((settings) => done(settings[arguments[1]]))
+              .catch((error) => done(String(error)));
+        """, key)
+
+    def _wait_storage(self, key, expected):
+        self.wait.until(lambda d: self._storage_value(key) == expected)
+
     def test_new_install_defaults_and_master_switch_preserve_granular_settings(self):
         self.assertTrue(self._checked("official-rules-enabled"))
         self.assertTrue(self._checked("half-space-mi"))
@@ -98,9 +109,9 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self._click("rules-toggle")
         self.wait.until(lambda d: not d.find_element(By.ID, "rules-content").get_attribute("hidden"))
         self._click("half-space-mi")
-        self.wait.until(lambda d: "ذخیره شد" in d.find_element(By.ID, "status").text)
+        self._wait_storage("halfSpaceMiEnabled", False)
         self._click("official-rules-enabled")
-        self.wait.until(lambda d: "ذخیره شد" in d.find_element(By.ID, "status").text)
+        self._wait_storage("officialRulesEnabled", False)
         self.wait.until(
             lambda d: d.find_element(By.ID, "rules-summary").text == "غیرفعال"
         )
@@ -110,17 +121,16 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         self.assertFalse(self._checked("half-space-mi"))
 
         self._click("official-rules-enabled")
+        self._wait_storage("officialRulesEnabled", True)
         self.driver.refresh()
         self.assertTrue(self._checked("official-rules-enabled"))
         self.assertFalse(self._checked("half-space-mi"))
 
     def test_culture_dictionary_setting_is_independent_from_master_switch(self):
         self._click("preferred-words")
-        self.wait.until(
-            lambda d: "روشن شد" in d.find_element(By.ID, "preferred-words-status").text
-        )
+        self._wait_storage("preferredWordsEnabled", True)
         self._click("official-rules-enabled")
-        self.wait.until(lambda d: "ذخیره شد" in d.find_element(By.ID, "status").text)
+        self._wait_storage("officialRulesEnabled", False)
         self.driver.refresh()
 
         self.assertFalse(self._checked("official-rules-enabled"))
@@ -137,9 +147,18 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             "review-show-suggestions": False,
             "review-show-warnings": True,
         }
+        storage_keys = {
+            "official-rules-enabled": "officialRulesEnabled",
+            "half-space-mi": "halfSpaceMiEnabled",
+            "preferred-words": "preferredWordsEnabled",
+            "book-preferred-spellings": "bookPreferredSpellingsEnabled",
+            "review-show-suggestions": "reviewShowSuggestions",
+            "review-show-warnings": "reviewShowWarnings",
+        }
         for element_id, expected in desired.items():
             if self._checked(element_id) != expected:
                 self._click(element_id)
+            self._wait_storage(storage_keys[element_id], expected)
 
         self._click("export")
         deadline = time.time() + 15
