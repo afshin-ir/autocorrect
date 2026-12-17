@@ -734,6 +734,9 @@ $("import-file").addEventListener("change", async (event) => {
       }
       if (Object.keys(legacyPreferredWordSettings).length) {
         await browser.storage.local.set(legacyPreferredWordSettings);
+        await loadHalfSpaceSettings();
+        await loadReviewPreferences();
+        await loadCultureSettings();
       }
     }
     render();
