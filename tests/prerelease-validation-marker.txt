@@ -1,1 +1,1 @@
-Temporary marker to trigger validation workflows for the combined 0.3.70pre6 candidate.
+Temporary marker for second validation after updating the settings UI regression test.
