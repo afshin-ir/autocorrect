@@ -98,10 +98,14 @@
       <div class="compound-suffix-editor">
         <div class="field">
           <label for="compound-suffix-input">پسوند تازه</label>
-          <input id="compound-suffix-input" type="text" autocomplete="off" placeholder="مثلاً: کننده">
-          <div id="compound-suffix-suggestions" class="compound-suffix-suggestions" role="list" aria-label="پسوندهای هم‌آغاز" hidden></div>
+          <div class="compound-suffix-input-row">
+            <div class="compound-suffix-input-wrap">
+              <input id="compound-suffix-input" type="text" autocomplete="off" placeholder="مثلاً: کننده">
+              <div id="compound-suffix-suggestions" class="compound-suffix-suggestions" role="list" aria-label="پسوندهای هم‌آغاز" hidden></div>
+            </div>
+            <button id="compound-suffix-add" class="button primary" type="button">اضافه کن</button>
+          </div>
         </div>
-        <button id="compound-suffix-add" class="button primary" type="button">اضافه کن</button>
         <p id="compound-suffix-status" class="compound-suffix-status" role="status" aria-live="polite"></p>
       </div>
       <div class="compound-suffix-table-wrap">
