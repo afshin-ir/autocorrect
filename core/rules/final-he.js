@@ -18,10 +18,6 @@ const SUFFIX_PATTERN = new RegExp(
   BOUNDARY + "(" + LETTER + "+ه)" + ZWNJ + "(ای|ام|اش|ات|ایم|اید)(?=$|[^\\p{L}\\p{M}\\p{N}_])",
   "gu"
 );
-const GAN_PATTERN = new RegExp(
-  BOUNDARY + "(" + LETTER + "+(?:" + ZWNJ + LETTER + "+)*ه)(" + ZWNJ + "| )گان(?=$|[^\\p{L}\\p{M}\\p{N}_])",
-  "gu"
-);
 const EZAFE_MARK_PATTERN = new RegExp(
   BOUNDARY + "(" + LETTER + "+)(?:ۀ|هٔ)(?=$|[^\\p{L}\\p{M}\\p{N}_])",
   "gu"
@@ -31,17 +27,11 @@ const SPELLED_OUT = /^(?:[-‐–]|\.?\s*(?:آی|اند|ای|ام|کلثوم|آ�
 const SOURCE = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۴۵–۴۶، جدول ضمایر ملکی و مفعولی پس از هاء ملفوظ",
+  locator: "ص ۴۵، جدول ضمایر ملکی و مفعولی، نمونه‌های «توجّه»",
   url: null
 });
-const ACADEMY_SOURCE = Object.freeze({
-  title: "دستور خطّ فارسی (ویراست دوم)",
-  publisher: "فرهنگستان زبان و ادب فارسی",
-  locator: "ص ۶۶، جمع با «ـان» پس از هاء غیرملفوظ",
-  url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
-});
 const EZAFE_SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۴۷، کسرۀ اضافه پس از هاء ملفوظ",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
