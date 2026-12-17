@@ -6,7 +6,7 @@
  * Licensed under PolyForm Noncommercial 1.0.0; see licenses/vajban/LICENSE.
  */
 
-// Closed pronounced-heh set adapted from Vajban 1.24.0 / غلط ننویسیم.
+// Closed set limited to pronounced-heh examples explicitly shown in the Academy tables (pp. 45–47).
 const PRONOUNCED_HE_WORDS = new Set(["بازده", "بزه", "فرمانده", "گره", "توجه", "متوجه"]);
 
 function finalHeClass(word, context = {}) {
@@ -39,7 +39,7 @@ function sourceForFinalHe(word, context = {}, fallback = null) {
   const entries = lexicon.lookup(word);
   if (entries.some((entry) => entry.sourceId === "tihu-persian-pronunciation-dictionary")) {
     return Object.freeze({
-      title: "دستور خط فارسی (ویراست جدید)؛ همراه با دادهٔ تلفظ Tihu",
+      title: "دستور خطّ فارسی (ویراست دوم)؛ همراه با دادهٔ تلفظ Tihu",
       publisher: "فرهنگستان زبان و ادب فارسی؛ Tihu NLP",
       locator: "تشخیص هاء پایانی با دادهٔ آوایی Tihu",
       url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf",

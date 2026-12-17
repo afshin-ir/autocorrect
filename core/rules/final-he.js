@@ -90,7 +90,7 @@ const finalHeRule = Object.freeze({
     EZAFE_MARK_PATTERN.lastIndex = 0;
     for (const match of inputText.matchAll(EZAFE_MARK_PATTERN)) {
       const word = match[2] + "ه";
-      if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "pronounced") continue;
+      if (finalHeClass(word, context) !== "pronounced") continue;
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
       const replacement = word + "ِ";
