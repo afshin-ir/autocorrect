@@ -58,7 +58,7 @@ test("ezafe-he normalizes the explicit hamza mark after silent heh", () => {
 test("ezafe-he converts the spaced yeh forms to the canonical ezafe mark", () => {
   const input = "خانه ی من و خانه‌یِ او";
   const result = run(ezafeHeRule, input);
-  assert.equal(applyFixes(input, result.fixes), "خانۀ من و خانۀ او");
+  assert.equal(applyFixes(input, result.fixes), "خانهٔ من و خانهٔ او");
   assert.equal(result.diagnostics.length, 2);
 });
 
