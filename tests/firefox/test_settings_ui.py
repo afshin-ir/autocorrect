@@ -112,16 +112,30 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             and "آزمایش واژه" in d.find_element(By.ID, "rows").text
         )
 
-    def test_compound_suffixes_use_searchable_dictionary_style_list(self):
+    def test_compound_suffixes_show_live_prefix_matches_in_add_field(self):
         manager = self.driver.find_element(By.CSS_SELECTOR, ".compound-suffix-manager")
-        self.assertTrue(manager.find_element(By.ID, "compound-suffix-search").is_displayed())
+        self.assertFalse(self.driver.find_elements(By.ID, "compound-suffix-search"))
         self.assertEqual(
             manager.find_element(By.ID, "compound-suffix-count").text, "۲ پسوند"
         )
         self.assertEqual(
             manager.find_element(By.ID, "compound-suffix-add").text, "اضافه کن"
         )
-        self.driver.find_element(By.ID, "compound-suffix-input").send_keys("آزمایشی")
+
+        suffix_input = self.driver.find_element(By.ID, "compound-suffix-input")
+        suggestions = self.driver.find_element(By.ID, "compound-suffix-suggestions")
+        suffix_input.send_keys("کن")
+        self.wait.until(lambda d: suggestions.is_displayed())
+        self.assertIn("کننده", suggestions.text)
+        self.assertNotIn("دهنده", suggestions.text)
+
+        suffix_input.clear()
+        suffix_input.send_keys("نو")
+        self.wait.until(lambda d: not suggestions.is_displayed())
+        self.assertEqual(suggestions.text.strip(), "")
+
+        suffix_input.clear()
+        suffix_input.send_keys("آزمایشی")
         self._click("compound-suffix-add")
         self.wait.until(
             lambda d: "فهرست پسوندها ذخیره شد"
@@ -134,12 +148,9 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             self.driver.find_element(By.ID, "compound-suffix-count").text, "۳ پسوند"
         )
 
-        search = self.driver.find_element(By.ID, "compound-suffix-search")
-        search.send_keys("آزمایشی")
-        self.wait.until(
-            lambda d: d.find_element(By.ID, "compound-suffix-list").text.strip() == "آزمایشیحذف"
-        )
-        self.driver.find_element(By.ID, "compound-suffix-search").clear()
+        suffix_input.send_keys("آز")
+        self.wait.until(lambda d: suggestions.is_displayed())
+        self.assertIn("آزمایشی", suggestions.text)
         self.driver.find_element(
             By.CSS_SELECTOR, '#compound-suffix-list button[aria-label="حذف پسوند آزمایشی"]'
         ).click()
