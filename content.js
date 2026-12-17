@@ -2,6 +2,15 @@
   let rules = [];
   let rulesReady = false;
   const halfSpaceSettings = { enabled: true, mi: true, ha: true, suffix: true, bi: true, comparative: true, ham: true, indefiniteYa: true, fixedCompounds: true };
+  let compoundSuffixes = ["کننده", "دهنده"];
+  browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] }).then((settings) => {
+    if (Array.isArray(settings.compoundSuffixes)) compoundSuffixes = settings.compoundSuffixes;
+  }).catch(() => {});
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.compoundSuffixes && Array.isArray(changes.compoundSuffixes.newValue)) {
+      compoundSuffixes = changes.compoundSuffixes.newValue;
+    }
+  });
   const halfSpaceExceptions = new Set(["تنها", "رها", "بها", "آها", "مها"]);
   const biPrefixWords = ["تردید", "توجّه", "توجه", "حاصل", "حساب", "حوصله", "جهت", "قرار"];
   const biExceptionWords = ["جا", "چاره", "خود", "داد", "دل", "راه", "زار", "عار", "کار", "نوا", "هوش", "هوده", "گانه"];
@@ -67,7 +76,7 @@
     if (!halfSpaceSettings.enabled) return null;
     const engine = globalThis.DasturkhatRuleEngine;
     if (!engine || typeof engine.analyzeRule !== "function") return null;
-    const result = engine.analyzeRule(text, ruleId, { mode: "typing" });
+    const result = engine.analyzeRule(text, ruleId, { mode: "typing", context: { compoundSuffixes } });
     const candidates = result.fixes.filter((fix) => fix.end === text.length);
     if (candidates.length !== 1) return null;
     const fix = candidates[0];
