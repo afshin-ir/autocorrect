@@ -52,6 +52,7 @@ jobs:
             options.js options.html options.css popup.js popup.html popup.css icons data
           unzip -t "dist/Dasturkhat-${VERSION}.xpi"
           unzip -Z1 "dist/Dasturkhat-${VERSION}.xpi" | grep -Fxq "data/culture-spellings.json"
+          unzip -Z1 "dist/Dasturkhat-${VERSION}.xpi" | grep -Fxq "data/book-approved-spellings.json"
 
       - name: انتشار در GitHub Releases
         env:
@@ -69,8 +70,9 @@ jobs:
             fi
             gh release upload "$TAG" "$ASSET"
           else
-            gh release create "$TAG" "$ASSET" \
-              --target "$GITHUB_SHA" \
-              --title "دستورخط ${VERSION}" \
-              --generate-notes
+            RELEASE_ARGS=(--target "$GITHUB_SHA" --title "دستورخط ${VERSION}" --generate-notes)
+            if [[ "${VERSION}" == *pre* ]]; then
+              RELEASE_ARGS+=(--prerelease)
+            fi
+            gh release create "$TAG" "$ASSET" "${RELEASE_ARGS[@]}"
           fi
