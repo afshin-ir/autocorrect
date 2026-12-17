@@ -197,3 +197,14 @@ tbody tr:hover { background: #fbfcfc; }
 }
 
 .compound-suffix-table th + th { border-inline-start: 0; }
+
+
+/* Minimal orange underline for table column labels. */
+.bank-table th > span,
+.compound-suffix-table th > span {
+  padding: 0 0 6px;
+  border-bottom: 2px solid #e58a32;
+  border-radius: 0;
+  background: transparent;
+  color: #294540;
+}
