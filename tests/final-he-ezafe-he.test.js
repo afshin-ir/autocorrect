@@ -18,10 +18,10 @@ function run(rule, input, lexicon = experimentalLexicon, mode = "review") {
   });
 }
 
-test("final-he joins suffixes after pronounced final heh", () => {
-  const input = "گره‌ای و مشابه‌اش و مواجه‌ام";
+test("final-he joins suffixes after the Academy examples of pronounced final heh", () => {
+  const input = "گره‌ای و متوجه‌اش و بازده‌ام";
   const result = run(finalHeRule, input);
-  assert.equal(applyFixes(input, result.fixes), "گرهی و مشابهش و مواجهم");
+  assert.equal(applyFixes(input, result.fixes), "گرهی و متوجهش و بازدهم");
   assert.equal(result.diagnostics.length, 3);
 });
 
@@ -31,30 +31,15 @@ test("final-he leaves silent and ambiguous heh forms and spelled-out names untou
   assert.equal(result.diagnostics.length, 0);
 });
 
-test("final-he corrects the ezafe mark after pronounced heh to kasra", () => {
-  const input = "فرماندهٔ سپاه و گرۀ کور";
+test("final-he corrects the explicit ezafe mark after pronounced heh to kasra", () => {
+  const input = "بازدۀ تولید و بزۀ بزرگ و فرماندۀ سپاه و گرۀ کور و متوجۀ موضوع";
   const result = run(finalHeRule, input);
-  assert.equal(applyFixes(input, result.fixes), "فرماندهِ سپاه و گرهِ کور");
-  assert.equal(result.diagnostics.length, 2);
+  assert.equal(applyFixes(input, result.fixes), "بازدهِ تولید و بزهِ بزرگ و فرماندهِ سپاه و گرهِ کور و متوجهِ موضوع");
+  assert.equal(result.diagnostics.length, 5);
 });
 
-test("final-he replaces gan plural after a listed silent-heh stem", () => {
-  const input = "کننده‌گان و گرفته‌گان";
-  const result = run(finalHeRule, input);
-  assert.equal(applyFixes(input, result.fixes), "کنندگان و گرفتگان");
-  assert.equal(result.diagnostics.length, 2);
-});
-
-test("final-he does not guess the gan plural for unknown or excluded stems", () => {
-  assert.equal(run(finalHeRule, "ژرفه‌گان").diagnostics.length, 0);
-  const source = { id: "test-final-he", title: "Test", license: "Test data", url: null };
-  const lexicon = createLexicon({
-    sources: [source],
-    entries: [
-      { form: "جزیره", sourceId: source.id, features: { finalHe: "silent" } }
-    ]
-  });
-  assert.equal(run(finalHeRule, "جزیره‌گان", lexicon).diagnostics.length, 0);
+test("final-he does not infer plural-g forms without an explicit Academy rule", () => {
+  assert.equal(run(finalHeRule, "کننده‌گان و گرفته‌گان و ژرفه‌گان").diagnostics.length, 0);
 });
 
 test("ezafe-he normalizes the explicit hamza mark after silent heh", () => {

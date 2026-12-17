@@ -9,7 +9,6 @@
  * See licenses/vajban/LICENSE and THIRD_PARTY_NOTICES.md.
  */
 
-const { knownWords } = require("../data/known-words.js");
 const { finalHeClass, sourceForFinalHe } = require("../final-he.js");
 
 const ZWNJ = "\u200c";
@@ -27,18 +26,16 @@ const EZAFE_MARK_PATTERN = new RegExp(
   BOUNDARY + "(" + LETTER + "+)(?:ۀ|هٔ)(?=$|[^\\p{L}\\p{M}\\p{N}_])",
   "gu"
 );
-const NOT_GAN_PLURAL = new Set(["جزیره"]);
 const SPELLED_OUT = /^(?:[-‐–]|\.?\s*(?:آی|اند|ای|ام|کلثوم|آر|اس|تی)(?![\p{L}\p{M}]))/u;
-const PAST_STEMS = new Set(["رفته", "شده", "کرده", "گفته", "دیده", "مانده", "نوشته", "ساخته", "برده", "آورده", "داده", "خواسته"]);
 
 const SOURCE = Object.freeze({
-  title: "غلط ننویسیم",
-  publisher: "ابوالحسن نجفی",
-  locator: "ص ۲۲۱، ۲۹۲، ۲۹۳، ۳۲۲، ۳۴۵، ۳۵۰، ۳۷۲، ۴۰۴ و ۴۱۱",
+  title: "دستور خطّ فارسی (ویراست دوم)",
+  publisher: "فرهنگستان زبان و ادب فارسی",
+  locator: "ص ۴۵–۴۶، جدول ضمایر ملکی و مفعولی پس از هاء ملفوظ",
   url: null
 });
 const ACADEMY_SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۶۶، جمع با «ـان» پس از هاء غیرملفوظ",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
@@ -50,11 +47,6 @@ const EZAFE_SOURCE = Object.freeze({
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
 });
 
-function known(word, context) {
-  if (typeof context.isKnown === "function" && context.isKnown(word)) return true;
-  if (context.lexicon && typeof context.lexicon.has === "function" && context.lexicon.has(word)) return true;
-  return knownWords.has(word);
-}
 
 function report(inputText, start, end, replacement, message, source) {
   const text = inputText.slice(start, end);
@@ -82,7 +74,7 @@ const finalHeRule = Object.freeze({
       const word = match[2];
       const rest = inputText.slice(match.index + match[0].length);
       if (SPELLED_OUT.test(rest)) continue;
-      if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "pronounced") continue;
+      if (finalHeClass(word, context) !== "pronounced") continue;
       const start = match.index + match[1].length;
       const end = start + match[2].length + 1 + match[3].length;
       const replacement = word + match[3].slice(1);
@@ -91,23 +83,6 @@ const finalHeRule = Object.freeze({
         inputText, start, end, replacement,
         "«ه»ی پایانی ملفوظ است؛ پسوند مانند پس از صامت، بی «ا» و بی نیم‌فاصله به آن می‌چسبد.",
         source
-      );
-      if (item) diagnostics.push(item);
-    }
-
-    GAN_PATTERN.lastIndex = 0;
-    for (const match of inputText.matchAll(GAN_PATTERN)) {
-      const stem = match[2];
-      if (finalHeClass(stem, context, { allowKnownSilentFallback: true }) !== "silent" || NOT_GAN_PLURAL.has(stem)) continue;
-      if (!(known(stem, context) || PAST_STEMS.has(stem.slice(0, -1)))) continue;
-      if (match[3] === " " && !/(?:نده|ده|ته)$/u.test(stem)) continue;
-      const start = match.index + match[1].length;
-      const end = start + match[2].length + match[3].length + 3;
-      const replacement = stem.slice(0, -1) + "گان";
-      const item = report(
-        inputText, start, end, replacement,
-        "در جمع با «ـان»، «ه»ی غیرملفوظ می‌افتد و «گ» می‌آید.",
-        ACADEMY_SOURCE
       );
       if (item) diagnostics.push(item);
     }

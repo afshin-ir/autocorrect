@@ -55,4 +55,4 @@ The word list is used only as a conservative known-word gate for the Vajban-deri
 - Adapted rule files: `core/rules/final-he.js` and `core/rules/ezafe-he.js`; shared classifier: `core/final-he.js`.
 - Copyright: Copyright (c) 2026 Navid Berahmand (https://berahmand.com).
 - License: PolyForm Noncommercial 1.0.0; full license and required notice are preserved in `licenses/vajban/LICENSE`.
-- The adapters are limited to deterministic, explicitly marked forms and conservative lexical classifications. The statistical missing-ezafe model is not used by these rules and is not connected to live correction.
+- The adapters are limited to the deterministic forms supported by the second edition of the Academy orthography book (pp. 45–47): possessive suffixes after pronounced final heh and explicit ezafe markers after silent or pronounced final heh. The classifier uses the existing Tihu pronunciation lexicon, with a closed set of pronounced-heh examples taken from the Academy tables. It does not infer missing ezafe or plural-g forms. The statistical missing-ezafe model is not used by these rules and is not connected to live correction.

@@ -31,7 +31,7 @@ const SPACED_YEH_FULL = new RegExp(
 );
 
 const SOURCE = Object.freeze({
-  title: "دستور خط فارسی (ویراست جدید)",
+  title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
   locator: "ص ۴۷، کسرۀ اضافه پس از هاء غیرملفوظ",
   url: "https://apll.ir/wp-content/uploads/2023/07/Dastour-e-Khat-17.04.1402.pdf"
@@ -61,7 +61,7 @@ const ezafeHeRule = Object.freeze({
     EXPLICIT_MARK.lastIndex = 0;
     for (const match of inputText.matchAll(EXPLICIT_MARK)) {
       const word = match[2] + "ه";
-      if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "silent") continue;
+      if (finalHeClass(word, context) !== "silent") continue;
       const start = match.index + match[1].length;
       const end = start + match[0].length - match[1].length;
       const replacement = match[2] + "ۀ";
@@ -78,7 +78,7 @@ const ezafeHeRule = Object.freeze({
       pattern.lastIndex = 0;
       for (const match of inputText.matchAll(pattern)) {
         const word = match[2];
-        if (finalHeClass(word, context, { allowKnownSilentFallback: true }) !== "silent") continue;
+        if (finalHeClass(word, context) !== "silent") continue;
         const start = match.index + match[1].length;
         const end = start + match[0].length - match[1].length;
         const replacement = word.slice(0, -1) + "ۀ";
