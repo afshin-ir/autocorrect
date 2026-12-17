@@ -123,6 +123,14 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         )
 
         suffix_input = self.driver.find_element(By.ID, "compound-suffix-input")
+        add_button = self.driver.find_element(By.ID, "compound-suffix-add")
+        input_row = self.driver.find_element(By.CSS_SELECTOR, ".compound-suffix-input-row")
+        self.assertEqual(input_row.value_of_css_property("display"), "flex")
+        self.assertEqual(
+            suffix_input.find_element(By.XPATH, "..").value_of_css_property("display"),
+            "block",
+        )
+        self.assertEqual(add_button.find_element(By.XPATH, ".."), input_row)
         suggestions = self.driver.find_element(By.ID, "compound-suffix-suggestions")
         suffix_input.send_keys("کن")
         self.wait.until(lambda d: suggestions.is_displayed())
