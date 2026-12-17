@@ -37,12 +37,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-0.3.70pre9.xpi" \
+          zip -qr "dist/Dasturkhat-0.3.70pre10.xpi" \
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
-          unzip -t "dist/Dasturkhat-0.3.70pre9.xpi"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre9.xpi" | grep -Fxq "data/culture-spellings.json"
-          unzip -Z1 "dist/Dasturkhat-0.3.70pre9.xpi" | grep -Fxq "data/book-approved-spellings.json"
+          unzip -t "dist/Dasturkhat-0.3.70pre10.xpi"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre10.xpi" | grep -Fxq "data/culture-spellings.json"
+          unzip -Z1 "dist/Dasturkhat-0.3.70pre10.xpi" | grep -Fxq "data/book-approved-spellings.json"
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           NOTES="$(mktemp)"
           cat > "$NOTES" <<'EOF'
-          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۹
+          ## دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۱۰
 
           این پیش‌انتشار شامل اصلاح رفتار پیشنهادهای نگارشیِ نادیده‌گرفته‌شده و بازگرداندن اصلاحات رابط کاربری است.
 
@@ -59,6 +59,9 @@ jobs:
           - با انتخاب «نادیده بگیر»، تایپ در بخش‌های دیگر همان ویرایشگر پیشنهاد را دوباره فعال نمی‌کند.
           - محدودهٔ پیشنهاد نادیده‌گرفته‌شده با درج یا حذف متن قبل از آن جابه‌جا می‌شود.
           - با ویرایش خود عبارت نادیده‌گرفته‌شده، امکان بررسی دوبارهٔ همان مورد فراهم می‌شود.
+          - جست‌وجوی فرهنگ املایی همیشه نمایش داده می‌شود و دیگر دکمه‌های باز و بسته کردن فهرست وجود ندارند.
+          - عنوان جست‌وجو «جست‌وجو در واژه‌های فرهنگ املایی خط فارسی» است و همهٔ عبارت‌های رابط کاربری از «واژه» به‌جای «مدخل» استفاده می‌کنند.
+          - توضیح‌های اضافی دربارهٔ خاموش‌بودن پیش‌فرض، ذخیره‌سازی محلی و راهنمای آغاز جست‌وجو حذف شده‌اند.
           - عنوان بخش فرهنگ «واژه‌های کتاب فرهنگ املایی خط فارسی» است و فاصلهٔ داخلی چک‌باکس اصلاح شده است.
           - کارت توضیحی قواعد رسمی در تنظیمات نمایش داده نمی‌شود.
           - صورت پیشنهادی در پنجرهٔ بازبینی بدون گیومه و با رنگ سبز نمایش داده می‌شود.
@@ -66,8 +69,8 @@ jobs:
 
           آزمون‌های Firefox واقعی را کاربر روی سیستم خود انجام می‌دهد؛ این workflow فقط بسته‌بندی، بررسی نحو و داده‌ها و سلامت XPI را انجام می‌دهد.
           EOF
-          gh release create "V.0.3.70pre9" "dist/Dasturkhat-0.3.70pre9.xpi" \
+          gh release create "V.0.3.70pre10" "dist/Dasturkhat-0.3.70pre10.xpi" \
             --target "$GITHUB_SHA" \
-            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۹" \
+            --title "دستورخط ۰٫۳٫۷۰ پیش‌انتشار ۱۰" \
             --notes-file "$NOTES" \
             --prerelease
