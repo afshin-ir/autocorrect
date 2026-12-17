@@ -48,11 +48,12 @@ test("final-he does not infer plural-g forms without an explicit Academy rule", 
   assert.equal(run(finalHeRule, "کننده‌گان و گرفته‌گان و ژرفه‌گان").diagnostics.length, 0);
 });
 
-test("ezafe-he normalizes the explicit hamza mark after silent heh", () => {
-  const input = "خانهٔ من و برنامۀ روزانه و خانهء او";
+test("ezafe-he accepts هٔ as canonical and corrects independent ۀ to هٔ", () => {
+  const input = "نسخهٔ من و ایدۀ تازه و نسخۀ دوم و خانهء او";
   const result = run(ezafeHeRule, input);
-  assert.equal(applyFixes(input, result.fixes), "خانۀ من و برنامۀ روزانه و خانۀ او");
+  assert.equal(applyFixes(input, result.fixes), "نسخهٔ من و ایدۀ تازه و نسخهٔ دوم و خانهٔ او");
   assert.equal(result.diagnostics.length, 2);
+  assert.deepEqual(result.diagnostics.map((item) => item.text), ["نسخۀ", "خانهء"]);
 });
 
 test("ezafe-he converts the spaced yeh forms to the canonical ezafe mark", () => {
