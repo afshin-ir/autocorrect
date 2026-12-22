@@ -110,6 +110,69 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         return element
 
 
+    def test_custom_rules_update_in_already_open_tabs_without_reload(self):
+        editor_handle = self.driver.current_window_handle
+
+        self.driver.set_context("chrome")
+        options_url = self.driver.execute_async_script("""
+            const done = arguments[0];
+            const { AddonManager } = ChromeUtils.importESModule(
+              "resource://gre/modules/AddonManager.sys.mjs"
+            );
+            AddonManager.getAddonByID("autocorrect-fa@afshin-ir.github.io").then((addon) => {
+              if (!addon?.optionsURL) throw new Error("Dasturkhat options page was not found");
+              done(addon.optionsURL);
+            }).catch((error) => done({ error: String(error) }));
+        """)
+        self.driver.set_context("content")
+        if isinstance(options_url, dict):
+            self.fail(options_url.get("error", "Could not locate Dasturkhat options page"))
+
+        self.driver.switch_to.new_window("tab")
+        options_handle = self.driver.current_window_handle
+        self.driver.get(options_url)
+        self.wait.until(lambda d: d.find_element(By.ID, "culture-title"))
+
+        def save_rules(rules):
+            result = self.driver.execute_async_script("""
+                const done = arguments[arguments.length - 1];
+                browser.runtime.sendMessage({
+                  type: "autocorrect:set-rules",
+                  rules: arguments[0]
+                }).then(() => done(true)).catch((error) => done(String(error)));
+            """, rules)
+            self.assertIs(result, True, f"Could not save custom rules: {result!r}")
+
+        trigger = "آزمایش‌واژه‌زنده"
+        self.driver.switch_to.window(options_handle)
+        save_rules([{"trigger": trigger, "replace": "واژهٔ زنده"}])
+        self.driver.switch_to.window(editor_handle)
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys(trigger, Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "واژهٔ زنده ")
+
+        self.driver.switch_to.window(options_handle)
+        save_rules([{"trigger": trigger, "replace": "واژهٔ ویرایش‌شده"}])
+        self.driver.switch_to.window(editor_handle)
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys(trigger, Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == "واژهٔ ویرایش‌شده ")
+
+        self.driver.switch_to.window(options_handle)
+        save_rules([{"trigger": trigger, "replace": "واژهٔ ویرایش‌شده", "enabled": False}])
+        self.driver.switch_to.window(editor_handle)
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys(trigger, Keys.SPACE)
+        self.wait.until(lambda d: d.find_element(By.ID, "plain").get_attribute("value") == trigger + " ")
+
+        self.driver.switch_to.window(options_handle)
+        save_rules([])
+        self.driver.close()
+        self.driver.switch_to.window(editor_handle)
+
     def test_vajban_copula_adapter_runs_in_real_firefox(self):
         input_text = "خسته ام؛ خانه ای؛ کتاب اش؛ گفتی ای دوست؛ کشتی ای"
         result = self._experimental_engine_result(input_text)

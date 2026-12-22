@@ -26,7 +26,7 @@ function findEngineRuleCorrection(text, ruleId) {
 }
 
 const constantsStart = source.indexOf("  const halfSpaceSettings =");
-const constantsEnd = source.indexOf("  browser.runtime.sendMessage", constantsStart);
+const constantsEnd = source.indexOf("  let rulesLoadSequence =", constantsStart);
 const matcherStart = source.indexOf("  function findHalfSpaceMatch(text) {");
 const matcherEnd = source.indexOf("\n  function findCorrection(text) {", matcherStart);
 
