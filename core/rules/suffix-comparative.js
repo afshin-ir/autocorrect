@@ -35,9 +35,9 @@ function findFeatureEntry(form, featureName, context) {
 }
 
 function formatComparative(stem, suffix) {
-  const cleanStem = stem.replace(/\\u200c+$/u, "");
+  const cleanStem = stem.replace(/\u200c+$/u, "");
   const last = [...cleanStem].pop() || "";
-  return cleanStem + (NON_JOINING.has(last) ? "" : "\\u200c") + suffix;
+  return cleanStem + (NON_JOINING.has(last) ? "" : "\u200c") + suffix;
 }
 
 function makeDiagnostic(inputText, match, replacement, source, message) {
@@ -68,7 +68,7 @@ function analyzeStandardForms(inputText, context = {}) {
 
   for (const pattern of [SPACED_PATTERN, HALF_SPACED_PATTERN]) {
     for (const match of collectMatches(inputText, pattern)) {
-      const stem = match[2].replace(/\\u200c+$/u, "");
+      const stem = match[2].replace(/\u200c+$/u, "");
       const suffix = match[3];
       if (suffix === "تر" && lexicon.hasFeature(stem, "comparativeAmbiguous", true)) continue;
 
@@ -92,8 +92,8 @@ function analyzeStandardForms(inputText, context = {}) {
   }
 
   for (const match of collectMatches(inputText, ATTACHED_SUPERLATIVE_PATTERN)) {
-    if (match[2].endsWith("\\u200c")) continue;
-    const stem = match[2].replace(/\\u200c+$/u, "");
+    if (match[2].endsWith("\u200c")) continue;
+    const stem = match[2].replace(/\u200c+$/u, "");
     const whole = stem + match[3];
     if (LEXICALIZED_SUPERLATIVE_GUARDS.has(whole)) continue;
     const replacement = formatComparative(stem, match[3]);
@@ -134,7 +134,7 @@ const ambiguousComparativeRule = Object.freeze({
     if (!lexicon) return [];
     const diagnostics = [];
     for (const match of collectMatches(inputText, SPACED_PATTERN)) {
-      const stem = match[2].replace(/\\u200c+$/u, "");
+      const stem = match[2].replace(/\u200c+$/u, "");
       if (match[3] !== "تر" || !lexicon.hasFeature(stem, "comparativeAmbiguous", true)) continue;
       const start = match.index + match[1].length;
       const end = match.index + match[0].length;
