@@ -93,16 +93,24 @@ test("keeps the lexicalized noun کلانتر and accepts explicit کلان‌ت
 test("corrects attached superlatives while preserving the proper-name guard", () => {
   const input = "بزرگترین، زیباترین، کلانترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین، مهترین، کهترین و نسترین";
   const result = run(input);
-  assert.equal(byRule(result, suffixComparativeRule.id).length, 9);
+  assert.equal(byRule(result, suffixComparativeRule.id).length, 6);
   assert.equal(
     applyFixes(input, result.fixes),
-    "بزرگ‌ترین، زیباترین، کلان‌ترین، به‌ترین، بیش‌ترین، کم‌ترین، مِه‌ترین، کِه‌ترین، مه‌ترین، که‌ترین و نسترین"
+    "بزرگ‌ترین، زیباترین، کلان‌ترین، بهترین، بیشترین، کمترین، مِه‌ترین، کِه‌ترین، مه‌ترین، که‌ترین و نسترین"
   );
 });
 
 test("does not split attached comparative words such as دفتر, بهتر or کمتر", () => {
   const input = "دفتر، بهتر، بیشتر، کمتر و کلانتر";
   assert.equal(run(input).diagnostics.length, 0);
+});
+
+test("never inserts a half-space into lexicalized superlatives", () => {
+  const input = "بهترین، کمترین و بیشترین";
+  const result = run(input);
+  assert.equal(byRule(result, suffixComparativeRule.id).length, 0);
+  assert.equal(result.fixes.length, 0);
+  assert.equal(applyFixes(input, result.fixes), input);
 });
 
 test("does not treat نسترین as a superlative suffix", () => {
