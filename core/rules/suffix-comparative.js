@@ -1,5 +1,7 @@
 "use strict";
 
+const { joinWithSuffix } = require("../persian-joining.js");
+
 const GUIDE_SOURCE = Object.freeze({
   title: "دستور خطّ فارسی (ویراست دوم)",
   publisher: "فرهنگستان زبان و ادب فارسی",
@@ -13,8 +15,7 @@ const SUFFIX = "(ترین|تر)";
 const SPACED_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ") +(" + SUFFIX + ")" + END, "gu");
 const HALF_SPACED_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ")\\u200c(" + SUFFIX + ")" + END, "gu");
 const ATTACHED_SUPERLATIVE_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ")(ترین)" + END, "gu");
-const NON_JOINING = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
-// These lexicalized words are written solidly; «ترین» is not a productive suffix in them.
+// Exact lexical guard: this is a proper name, not the superlative suffix «ترین».
 const LEXICALIZED_SUPERLATIVE_GUARDS = new Set(["نسترین", "بهترین", "بیشترین", "کمترین"]);
 
 function getLexicon(context) {
@@ -35,9 +36,7 @@ function findFeatureEntry(form, featureName, context) {
 }
 
 function formatComparative(stem, suffix) {
-  const cleanStem = stem.replace(/\u200c+$/u, "");
-  const last = [...cleanStem].pop() || "";
-  return cleanStem + (NON_JOINING.has(last) ? "" : "\u200c") + suffix;
+  return joinWithSuffix(stem, suffix);
 }
 
 function makeDiagnostic(inputText, match, replacement, source, message) {

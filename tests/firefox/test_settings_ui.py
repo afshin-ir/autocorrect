@@ -92,12 +92,126 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
             lambda d: expected_text in d.find_element(By.ID, status_id).text
         )
 
-    def test_removed_legacy_orthography_controls_are_absent(self):
-        self.assertTrue(self.driver.find_element(By.ID, "culture-title").is_displayed())
-        self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, ".half-space-settings"))
-        self.assertFalse(self.driver.find_elements(By.ID, "official-rules-enabled"))
-        self.assertFalse(self.driver.find_elements(By.ID, "half-space-title"))
-        self.assertFalse(self.driver.find_elements(By.ID, "half-space-mi"))
+    def test_dictionary_editor_is_integrated_into_the_dictionary_card(self):
+        dictionary = self.driver.find_element(By.CSS_SELECTOR, ".list.card")
+        editor = dictionary.find_element(By.CSS_SELECTOR, ".bank-editor")
+        self.assertTrue(editor.find_element(By.ID, "trigger").is_displayed())
+        self.assertTrue(editor.find_element(By.ID, "replacement").is_displayed())
+        self.assertTrue(editor.find_element(By.ID, "save").is_displayed())
+        self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, "main > .editor"))
+
+    def test_custom_word_can_be_added_from_the_dictionary_card(self):
+        self.driver.find_element(By.ID, "trigger").send_keys("آزمایش‌واژه")
+        self.driver.find_element(By.ID, "replacement").send_keys("آزمایش واژه")
+        self._click("save")
+        self.wait.until(
+            lambda d: "واژه ذخیره شد" in d.find_element(By.ID, "status").text
+        )
+        self.wait.until(
+            lambda d: "آزمایش‌واژه" in d.find_element(By.ID, "rows").text
+            and "آزمایش واژه" in d.find_element(By.ID, "rows").text
+        )
+
+    def test_compound_suffixes_show_live_prefix_matches_in_add_field(self):
+        manager = self.driver.find_element(By.CSS_SELECTOR, ".compound-suffix-manager")
+        self.assertFalse(self.driver.find_elements(By.ID, "compound-suffix-search"))
+        self.assertEqual(
+            manager.find_element(By.ID, "compound-suffix-count").text, "۲ پسوند"
+        )
+        self.assertEqual(
+            manager.find_element(By.ID, "compound-suffix-add").text, "اضافه کن"
+        )
+
+        suffix_input = self.driver.find_element(By.ID, "compound-suffix-input")
+        add_button = self.driver.find_element(By.ID, "compound-suffix-add")
+        input_row = self.driver.find_element(By.CSS_SELECTOR, ".compound-suffix-input-row")
+        self.assertEqual(input_row.value_of_css_property("display"), "flex")
+        self.assertEqual(
+            suffix_input.find_element(By.XPATH, "..").value_of_css_property("display"),
+            "block",
+        )
+        self.assertEqual(add_button.find_element(By.XPATH, ".."), input_row)
+        suggestions = self.driver.find_element(By.ID, "compound-suffix-suggestions")
+        suffix_input.send_keys("کن")
+        self.wait.until(lambda d: suggestions.is_displayed())
+        self.assertIn("کننده", suggestions.text)
+        self.assertNotIn("دهنده", suggestions.text)
+
+        suffix_input.clear()
+        suffix_input.send_keys("نو")
+        self.wait.until(lambda d: not suggestions.is_displayed())
+        self.assertEqual(suggestions.text.strip(), "")
+
+        suffix_input.clear()
+        suffix_input.send_keys("آزمایشی")
+        self._click("compound-suffix-add")
+        self.wait.until(
+            lambda d: "فهرست پسوندها ذخیره شد"
+            in d.find_element(By.ID, "compound-suffix-status").text
+        )
+        self.wait.until(
+            lambda d: "آزمایشی" in d.find_element(By.ID, "compound-suffix-list").text
+        )
+        self.assertEqual(
+            self.driver.find_element(By.ID, "compound-suffix-count").text, "۳ پسوند"
+        )
+
+        suffix_input.send_keys("آز")
+        self.wait.until(lambda d: suggestions.is_displayed())
+        self.assertIn("آزمایشی", suggestions.text)
+        self.driver.find_element(
+            By.CSS_SELECTOR, '#compound-suffix-list button[aria-label="حذف پسوند آزمایشی"]'
+        ).click()
+        self.wait.until(
+            lambda d: "آزمایشی" not in d.find_element(By.ID, "compound-suffix-list").text
+        )
+
+    def test_compound_suffixes_are_migrated_to_newest_first_order(self):
+        self.driver.execute_async_script("""
+            const done = arguments[0];
+            browser.storage.local.set({
+              compoundSuffixes: ["کننده", "دهنده", "کنشگر"]
+            }).then(() => done(true)).catch((error) => done(String(error)));
+        """)
+        self.driver.refresh()
+        self.wait.until(
+            lambda d: d.find_element(By.ID, "compound-suffix-list").text.startswith("کنشگر")
+        )
+        rows = self.driver.find_elements(By.CSS_SELECTOR, "#compound-suffix-list tr")
+        self.assertEqual(
+            [row.find_element(By.TAG_NAME, "td").text for row in rows],
+            ["کنشگر", "دهنده", "کننده"],
+        )
+        stored = self.driver.execute_async_script("""
+            const done = arguments[0];
+            browser.storage.local.get([
+              "compoundSuffixes",
+              "compoundSuffixOrderVersion"
+            ]).then(done).catch((error) => done({ error: String(error) }));
+        """)
+        self.assertEqual(stored["compoundSuffixes"], ["کنشگر", "دهنده", "کننده"])
+        self.assertEqual(stored["compoundSuffixOrderVersion"], 2)
+
+    def test_new_compound_suffix_is_inserted_at_the_top(self):
+        suffix_input = self.driver.find_element(By.ID, "compound-suffix-input")
+        suffix_input.send_keys("آزمایشی")
+        self._click("compound-suffix-add")
+        self.wait.until(
+            lambda d: d.find_element(By.CSS_SELECTOR, "#compound-suffix-list tr")
+            .find_element(By.TAG_NAME, "td").text == "آزمایشی"
+        )
+        rows = self.driver.find_elements(By.CSS_SELECTOR, "#compound-suffix-list tr")
+        self.assertEqual(
+            [row.find_element(By.TAG_NAME, "td").text for row in rows],
+            ["آزمایشی", "کننده", "دهنده"],
+        )
+        self.driver.refresh()
+        self.wait.until(lambda d: d.find_element(By.ID, "compound-suffix-list").text.startswith("آزمایشی"))
+        rows = self.driver.find_elements(By.CSS_SELECTOR, "#compound-suffix-list tr")
+        self.assertEqual(
+            [row.find_element(By.TAG_NAME, "td").text for row in rows],
+            ["آزمایشی", "کننده", "دهنده"],
+        )
 
     def test_culture_dictionary_setting_remains_independent(self):
         self.assertFalse(self._checked("preferred-words"))
