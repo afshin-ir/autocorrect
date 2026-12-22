@@ -144,8 +144,6 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             self.assertIs(result, True, f"Could not save custom rules: {result!r}")
 
         trigger = "آزمایش‌واژه‌زنده"
-        editor = self.driver.switch_to.window(editor_handle) or self.driver.find_element(By.ID, "plain")
-
         self.driver.switch_to.window(options_handle)
         save_rules([{"trigger": trigger, "replace": "واژهٔ زنده"}])
         self.driver.switch_to.window(editor_handle)
