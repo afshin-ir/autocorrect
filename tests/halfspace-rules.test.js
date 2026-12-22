@@ -74,7 +74,6 @@ const cases = [
   ["superlative / spaced form", "زیبا ترین", "زیباترین", { comparative: true }],
   ["superlative / unlisted form", "به ترین", "به‌ترین", { comparative: true }],
   ["superlative / attached form", "بهترین", null, { comparative: true }],
-  ["superlative / lexicalized best form", "بهترین", null, { comparative: true }],
   ["superlative / lexicalized most form", "بیشترین", null, { comparative: true }],
   ["superlative / lexicalized least form", "کمترین", null, { comparative: true }],
   ["superlative / proper name guard", "نسترین", null, { comparative: true }],
@@ -90,7 +89,10 @@ const cases = [
   ["verbal suffix / already canonical", "رفته‌ام", null, { suffix: true }],
   ["fixed compound / spaced form", "این طور", "این‌طور", { fixedCompounds: true }],
   ["fixed compound / attached form", "اینطور", "این‌طور", { fixedCompounds: true }],
-  ["fixed compound / lexicalized form", "هر کدام", "هرکدام", { fixedCompounds: true }]
+  ["fixed compound / lexicalized form", "هر کدام", "هرکدام", { fixedCompounds: true }],
+  ["productive suffix / joining final letter", "مهمان کننده", "مهمان‌کننده", { fixedCompounds: true }],
+  ["productive suffix / non-joining final letter", "دلسرد کننده", "دلسردکننده", { fixedCompounds: true }],
+  ["productive suffix / already canonical", "مهمان‌کننده", null, { fixedCompounds: true }]
 ];
 
 for (const [label, typed, expected, enabled] of cases) {
