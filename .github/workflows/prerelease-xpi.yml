@@ -30,6 +30,8 @@ jobs:
         run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
       - name: بررسی نسخه، نحو و داده‌ها
         shell: bash
+        env:
+          WORKFLOW_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           VERSION="$(cat VERSION)"
@@ -38,7 +40,7 @@ jobs:
           # manifest was not synchronized yet when this branch was created.
           node scripts/sync-version.js --write
           EXPECTED_REF="release/${VERSION}"
-          test "$GITHUB_REF_NAME" = "$EXPECTED_REF"
+          test "$WORKFLOW_BRANCH" = "$EXPECTED_REF"
           for file in *.json data/*.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
