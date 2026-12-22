@@ -13,7 +13,7 @@
     ["به", "بهتر"], ["که", "کهتر"], ["مه", "مهتر"], ["بیش", "بیشتر"], ["کم", "کمتر"]
   ]);
   const comparativeAmbiguousStems = new Set(["کلان"]);
-  // «نسترین» یک نام خاص است، نه ساختِ پایه + پسوند عالی «ترین».
+  // این واژه‌ها واژگانی‌شده‌اند و نباید به‌عنوان پایه + پسوند عالی «ترین» شکسته شوند.
   const attachedSuperlativeExceptions = new Set(["نسترین", "بهترین", "بیشترین", "کمترین"]);
   const nonJoiningFinalLetters = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
   const yayeSpokenHehWords = new Set(["گره"]);
