@@ -23,6 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: بررسی همگامی شمارهٔ نسخه
+        run: node scripts/sync-version.js --check
       - name: بررسی نحو JavaScript
         run: |
           set -euo pipefail
