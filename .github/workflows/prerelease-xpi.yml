@@ -30,11 +30,17 @@ jobs:
         run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
       - name: بررسی نسخه، نحو و داده‌ها
         shell: bash
+        env:
+          WORKFLOW_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           VERSION="$(cat VERSION)"
           [[ "$VERSION" == *pre* ]] || { echo "VERSION must include a prerelease suffix (for example 0.3.73pre1)." >&2; exit 1; }
-          node scripts/sync-version.js --check
+          # Keep the packaged manifest tied to VERSION even if the checked-in
+          # manifest was not synchronized yet when this branch was created.
+          node scripts/sync-version.js --write
+          EXPECTED_REF="release/${VERSION}"
+          test "$WORKFLOW_BRANCH" = "$EXPECTED_REF"
           for file in *.json data/*.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -51,7 +57,15 @@ jobs:
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
           unzip -t "dist/Dasturkhat-${VERSION}.xpi"
-          unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | grep -Fq "\"version\": \"${VERSION}\""
+          unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | EXPECTED_VERSION="$VERSION" node -e '
+            let s = "";
+            process.stdin.on("data", d => s += d).on("end", () => {
+              const actual = JSON.parse(s).version;
+              if (actual !== process.env.EXPECTED_VERSION) {
+                throw new Error("XPI manifest version mismatch: " + actual);
+              }
+            });
+          '
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}

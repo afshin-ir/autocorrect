@@ -19,6 +19,16 @@ jobs:
       - name: دریافت کد
         uses: actions/checkout@v4
 
+      - name: راه‌اندازی Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: همگام‌سازی نسخهٔ بستهٔ آزمایشی
+        run: |
+          node scripts/sync-version.js --write
+          node scripts/sync-version.js --check
+
       - name: راه‌اندازی Firefox
         uses: browser-actions/setup-firefox@v1
         with:
@@ -46,10 +56,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="$(cat VERSION)"
           mkdir -p dist
-          zip -qr dist/dasturkhat-test.xpi \
+          zip -qr "dist/dasturkhat-test.xpi" \
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
+          unzip -t "dist/dasturkhat-test.xpi"
+          unzip -p "dist/dasturkhat-test.xpi" manifest.json | EXPECTED_VERSION="$VERSION" node -e '
+            let s = "";
+            process.stdin.on("data", d => s += d).on("end", () => {
+              const actual = JSON.parse(s).version;
+              if (actual !== process.env.EXPECTED_VERSION) {
+                throw new Error("Test XPI manifest version mismatch: " + actual);
+              }
+            });
+          '
 
       - name: اجرای آزمون‌ها در Firefox واقعی
         env:

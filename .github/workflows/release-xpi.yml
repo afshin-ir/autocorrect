@@ -40,15 +40,17 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(cat VERSION)"
-          node scripts/sync-version.js --check
-          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+          # VERSION is the single source of truth. Always regenerate the
+          # manifest in the checked-out build tree; never trust a stale copy.
+          node scripts/sync-version.js --write
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            EXPECTED_VERSION="${GITHUB_REF_NAME#V.}"
+            test "$VERSION" = "$EXPECTED_VERSION"
+          else
             EXPECTED_REF="publish/${VERSION}"
             ACTUAL_REF="$WORKFLOW_BRANCH"
-          else
-            EXPECTED_REF="V.${VERSION}"
-            ACTUAL_REF="$GITHUB_REF_NAME"
+            test "$ACTUAL_REF" = "$EXPECTED_REF"
           fi
-          test "$ACTUAL_REF" = "$EXPECTED_REF"
           for file in *.json data/*.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
