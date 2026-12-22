@@ -459,9 +459,9 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         result = self._experimental_engine_result("می شود")
         self.assertEqual(len(result["ruleIds"]), 22)
         self.assertEqual(result["joiningExamples"], ["مهمان‌کننده", "دلسردکننده"])
+        self.assertIn("fa.compounds.productive-suffixes", result["ruleIds"])
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page68-explicit-forms", result["ruleIds"])
-        self.assertIn("fa.compounds.productive-suffixes", result["ruleIds"])
         self.assertIn("fa.compounds.pages69-70-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
         self.assertIn("fa.spellings.culture-dictionary", result["ruleIds"])
@@ -738,7 +738,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         cases = [
             ("گره‌ای", "گرهی"),
             ("فرماندهٔ سپاه", "فرماندهِ سپاه"),
-            ("خانهٔ من", "خانهٔ من"),
+            ("خانهٔ من", "خانۀ من"),
         ]
         for original, expected in cases:
             with self.subTest(original=original):
