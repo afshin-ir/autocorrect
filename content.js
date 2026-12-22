@@ -23,12 +23,26 @@
     ["ویژه گی", "ویژگی"], ["ویژه‌گی", "ویژگی"], ["هفته گی", "هفتگی"], ["هفته‌گی", "هفتگی"],
     ["همه گی", "همگی"], ["همه‌گی", "همگی"], ["همیشه گی", "همیشگی"], ["همیشه‌گی", "همیشگی"]
   ]);
-  browser.runtime.sendMessage({ type: "autocorrect:get-rules" })
-    .then((result) => {
+  let rulesLoadSequence = 0;
+  let rulesLoadQueue = Promise.resolve();
+
+  function refreshRules() {
+    const sequence = ++rulesLoadSequence;
+    rulesLoadQueue = rulesLoadQueue.catch(() => {}).then(async () => {
+      // Skip obsolete refreshes that have not started yet. If a newer change
+      // arrives while a request is in flight, its queued refresh will run next.
+      if (sequence !== rulesLoadSequence) return;
+      const result = await browser.runtime.sendMessage({ type: "autocorrect:get-rules" });
+      if (sequence !== rulesLoadSequence) return;
       rules = normalizeRules(result);
       rulesReady = true;
-    })
-    .catch(() => {});
+    }).catch(() => {
+      // Keep the last working rule set if the background page is temporarily unavailable.
+    });
+    return rulesLoadQueue;
+  }
+
+  refreshRules();
 
   if (browser.storage?.local?.get) {
     browser.storage.local.get({ compoundSuffixes: ["کننده", "دهنده"] }).then((settings) => {
@@ -37,10 +51,14 @@
   }
   if (browser.storage?.onChanged) {
     browser.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && changes.compoundSuffixes) {
+      if (area !== "local") return;
+      if (changes.compoundSuffixes) {
         compoundSuffixes = Array.isArray(changes.compoundSuffixes.newValue)
           ? changes.compoundSuffixes.newValue
           : ["کننده", "دهنده"];
+      }
+      if (changes.ruleChanges || changes.disabledRuleIds) {
+        refreshRules();
       }
     });
   }
