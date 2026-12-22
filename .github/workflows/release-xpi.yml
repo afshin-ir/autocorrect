@@ -2,20 +2,30 @@ name: Build and publish Dasturkhat XPI
 
 on:
   push:
-    branches:
-      - "publish/*"
     tags:
       - "V.*"
+  workflow_run:
+    workflows:
+      - Synchronize extension version
+    types:
+      - completed
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
+    if: >-
+      ${{ github.event_name == 'push' ||
+          (github.event_name == 'workflow_run' &&
+           github.event.workflow_run.conclusion == 'success' &&
+           startsWith(github.event.workflow_run.head_branch, 'publish/')) }}
     runs-on: ubuntu-latest
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref }}
       - name: راه‌اندازی Node.js
         uses: actions/setup-node@v4
         with:
@@ -24,19 +34,21 @@ jobs:
         run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
       - name: بررسی نسخه و ساختار فایل‌ها
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           VERSION="$(cat VERSION)"
           node scripts/sync-version.js --check
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            EXPECTED_REF="V.${VERSION}"
-          elif [[ "${GITHUB_REF_TYPE}" == "branch" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
             EXPECTED_REF="publish/${VERSION}"
+            ACTUAL_REF="$WORKFLOW_BRANCH"
           else
-            echo "Unsupported ref type: ${GITHUB_REF_TYPE}" >&2
-            exit 1
+            EXPECTED_REF="V.${VERSION}"
+            ACTUAL_REF="$GITHUB_REF_NAME"
           fi
-          test "${GITHUB_REF_NAME}" = "${EXPECTED_REF}"
+          test "$ACTUAL_REF" = "$EXPECTED_REF"
           for file in *.json data/*.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
@@ -71,6 +83,7 @@ jobs:
           VERSION="$(cat VERSION)"
           TAG="V.${VERSION}"
           ASSET="dist/Dasturkhat-${VERSION}.xpi"
+          TARGET_SHA="$(git rev-parse HEAD)"
           if gh release view "$TAG" >/dev/null 2>&1; then
             if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "Dasturkhat-${VERSION}.xpi"; then
               echo "Release asset already exists; refusing to overwrite a published XPI." >&2
@@ -78,7 +91,7 @@ jobs:
             fi
             gh release upload "$TAG" "$ASSET"
           else
-            RELEASE_ARGS=(--target "$GITHUB_SHA" --title "دستورخط ${VERSION}" --generate-notes)
+            RELEASE_ARGS=(--target "$TARGET_SHA" --title "دستورخط ${VERSION}" --generate-notes)
             if [[ "${VERSION}" == *pre* ]]; then
               RELEASE_ARGS+=(--prerelease)
             fi
