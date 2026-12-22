@@ -196,9 +196,14 @@ class DasturkhatSettingsFirefoxTests(unittest.TestCase):
         suffix_input = self.driver.find_element(By.ID, "compound-suffix-input")
         suffix_input.send_keys("آزمایشی")
         self._click("compound-suffix-add")
+        # Read the current DOM atomically on every poll. The suffix list is
+        # re-rendered after storage updates, so a previously located row can
+        # become stale between Selenium's chained find_element calls.
         self.wait.until(
-            lambda d: d.find_element(By.CSS_SELECTOR, "#compound-suffix-list tr")
-            .find_element(By.TAG_NAME, "td").text == "آزمایشی"
+            lambda d: d.execute_script("""
+                const cell = document.querySelector("#compound-suffix-list tr td");
+                return cell?.textContent.trim() === "آزمایشی";
+            """)
         )
         rows = self.driver.find_elements(By.CSS_SELECTOR, "#compound-suffix-list tr")
         self.assertEqual(
