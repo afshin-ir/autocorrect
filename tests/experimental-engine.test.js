@@ -39,7 +39,7 @@ test("comparative exceptions are limited to the explicit second-edition list", (
   const attached = analyzeExperimentalText("بهترین؛ کمترین؛ بیشترین", { mode: "review" });
   assert.equal(
     applyFixes("بهترین؛ کمترین؛ بیشترین", attached.fixes),
-    "به‌ترین؛ کم‌ترین؛ بیش‌ترین"
+    "بهترین؛ کمترین؛ بیشترین"
   );
 });
 

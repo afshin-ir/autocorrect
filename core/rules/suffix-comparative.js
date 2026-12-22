@@ -14,8 +14,8 @@ const SPACED_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ") +(" + SUFFIX + ")" 
 const HALF_SPACED_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ")\\u200c(" + SUFFIX + ")" + END, "gu");
 const ATTACHED_SUPERLATIVE_PATTERN = new RegExp(BOUNDARY + "(" + WORD + ")(ترین)" + END, "gu");
 const NON_JOINING = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
-// Exact lexical guard: this is a proper name, not the superlative suffix «ترین».
-const LEXICALIZED_SUPERLATIVE_GUARDS = new Set(["نسترین"]);
+// These lexicalized words are written solidly; «ترین» is not a productive suffix in them.
+const LEXICALIZED_SUPERLATIVE_GUARDS = new Set(["نسترین", "بهترین", "بیشترین", "کمترین"]);
 
 function getLexicon(context) {
   const lexicon = context && context.lexicon;
