@@ -53,7 +53,7 @@ jobs:
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
           unzip -t "dist/Dasturkhat-${VERSION}.xpi"
-          EXPECTED_VERSION="$VERSION" unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | node -e '
+          unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | EXPECTED_VERSION="$VERSION" node -e '
             let s = "";
             process.stdin.on("data", d => s += d).on("end", () => {
               const actual = JSON.parse(s).version;
