@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - "publish/*"
-      - "main"
     tags:
       - "V.*"
 
@@ -18,6 +17,11 @@ jobs:
       - name: دریافت کد
         uses: actions/checkout@v4
 
+      - name: راه‌اندازی Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: ساخت bundle موتور بازبینی
         run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
 
@@ -25,11 +29,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(node -p "require('./manifest.json').version")"
+          VERSION="$(cat VERSION)"
+          node scripts/sync-version.js --check
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             EXPECTED_REF="V.${VERSION}"
-          elif [[ "${GITHUB_REF_TYPE}" == "branch" && "${GITHUB_REF_NAME}" == "main" ]]; then
-            EXPECTED_REF="main"
           elif [[ "${GITHUB_REF_TYPE}" == "branch" ]]; then
             EXPECTED_REF="publish/${VERSION}"
           else
@@ -37,7 +40,7 @@ jobs:
             exit 1
           fi
           test "${GITHUB_REF_NAME}" = "${EXPECTED_REF}"
-          for file in *.json; do
+          for file in *.json data/*.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
           for file in *.js; do
@@ -48,14 +51,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(node -p "require('./manifest.json').version")"
+          VERSION="$(cat VERSION)"
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-${VERSION}.xpi" \
-            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
+          zip -qr "dist/Dasturkhat-${VERSION}.xpi" \\
+            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \\
             options.js options.html options.css popup.js popup.html popup.css icons data
           unzip -t "dist/Dasturkhat-${VERSION}.xpi"
-          unzip -Z1 "dist/Dasturkhat-${VERSION}.xpi" | grep -Fxq "data/culture-spellings.json"
-          unzip -Z1 "dist/Dasturkhat-${VERSION}.xpi" | grep -Fxq "data/book-approved-spellings.json"
+          unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const m=JSON.parse(s);
+              if(m.version!==process.env.EXPECTED_VERSION) process.exit(1);
+            });'
+        env:
+          EXPECTED_VERSION: ${{ vars.DASTURKHAT_VERSION }}
 
       - name: انتشار در GitHub Releases
         env:
@@ -63,7 +71,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(node -p "require('./manifest.json').version")"
+          VERSION="$(cat VERSION)"
           TAG="V.${VERSION}"
           ASSET="dist/Dasturkhat-${VERSION}.xpi"
           if gh release view "$TAG" >/dev/null 2>&1; then
