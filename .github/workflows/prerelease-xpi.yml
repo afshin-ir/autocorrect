@@ -1,20 +1,27 @@
 name: Build and publish Dasturkhat prerelease
 
 on:
-  push:
-    branches:
-      - "release/*"
+  workflow_run:
+    workflows:
+      - Synchronize extension version
+    types:
+      - completed
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          startsWith(github.event.workflow_run.head_branch, 'release/')) }}
     name: بسته‌بندی و انتشار پیش‌انتشار
     runs-on: ubuntu-latest
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
       - name: راه‌اندازی Node.js
         uses: actions/setup-node@v4
         with:
@@ -40,8 +47,8 @@ jobs:
           set -euo pipefail
           VERSION="$(cat VERSION)"
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-${VERSION}.xpi" \\
-            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \\
+          zip -qr "dist/Dasturkhat-${VERSION}.xpi" \
+            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
           unzip -t "dist/Dasturkhat-${VERSION}.xpi"
           unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | grep -Fq "\"version\": \"${VERSION}\""
@@ -60,8 +67,9 @@ jobs:
           این بسته به‌صورت خودکار از نسخهٔ ثبت‌شده در فایل VERSION ساخته شده است.
           شمارهٔ نسخهٔ manifest و نام فایل XPI از یک مقدار مشترک تولید شده‌اند.
           EOF
-          gh release create "$TAG" "dist/Dasturkhat-${VERSION}.xpi" \\
-            --target "$GITHUB_SHA" \\
-            --title "دستورخط ${VERSION} پیش‌انتشار" \\
-            --notes-file "$NOTES" \\
+          TARGET_SHA="$(git rev-parse HEAD)"
+          gh release create "$TAG" "dist/Dasturkhat-${VERSION}.xpi" \
+            --target "$TARGET_SHA" \
+            --title "دستورخط ${VERSION} پیش‌انتشار" \
+            --notes-file "$NOTES" \
             --prerelease
