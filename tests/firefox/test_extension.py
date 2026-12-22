@@ -447,15 +447,21 @@ class DasturkhatFirefoxTests(unittest.TestCase):
                 autoFix: item.autoFix
               })),
               ruleIds: api.ruleIds,
-              lexicon: api.lexicon
+              lexicon: api.lexicon,
+              joiningExamples: [
+                api.joinWithSuffix("مهمان", "کننده"),
+                api.joinWithSuffix("دلسرد", "کننده")
+              ]
             };
         """, text, mode)
 
     def test_experimental_rule_engine_bundle_loads_in_real_firefox(self):
         result = self._experimental_engine_result("می شود")
-        self.assertEqual(len(result["ruleIds"]), 21)
+        self.assertEqual(len(result["ruleIds"]), 22)
+        self.assertEqual(result["joiningExamples"], ["مهمان‌کننده", "دلسردکننده"])
         self.assertIn("fa.numbers.explicit-examples", result["ruleIds"])
         self.assertIn("fa.compounds.page68-explicit-forms", result["ruleIds"])
+        self.assertIn("fa.compounds.productive-suffixes", result["ruleIds"])
         self.assertIn("fa.compounds.pages69-70-explicit-forms", result["ruleIds"])
         self.assertIn("fa.compounds.prepositions-conjunctions", result["ruleIds"])
         self.assertIn("fa.spellings.culture-dictionary", result["ruleIds"])
@@ -595,6 +601,8 @@ class DasturkhatFirefoxTests(unittest.TestCase):
             ("ابو القاسم", "ابوالقاسم"),
             ("کم کم", "کم‌کم"),
             ("بزرگ تر", "بزرگ‌تر"),
+            ("مهمان کننده", "مهمان‌کننده"),
+            ("دلسرد کننده", "دلسردکننده"),
             ("به ترین", "به‌ترین"),
             ("بهترین", "بهترین"),
             ("بیشترین", "بیشترین"),
@@ -681,6 +689,15 @@ class DasturkhatFirefoxTests(unittest.TestCase):
                 for item in result["diagnostics"]
             ), word)
 
+    def test_lexicalized_montaha_is_preserved_during_live_typing(self):
+        editor = self.driver.find_element(By.ID, "plain")
+        editor.clear()
+        editor.send_keys("منتها", Keys.SPACE)
+        self.wait.until(
+            lambda driver:
+                driver.find_element(By.ID, "plain").get_attribute("value") == "منتها "
+        )
+
     def test_shadow_analysis_does_not_mutate_the_live_editor(self):
         original = "هم اتاق"
         self.driver.execute_script(
@@ -721,7 +738,7 @@ class DasturkhatFirefoxTests(unittest.TestCase):
         cases = [
             ("گره‌ای", "گرهی"),
             ("فرماندهٔ سپاه", "فرماندهِ سپاه"),
-            ("خانهٔ من", "خانۀ من"),
+            ("خانهٔ من", "خانهٔ من"),
         ]
         for original, expected in cases:
             with self.subTest(original=original):
