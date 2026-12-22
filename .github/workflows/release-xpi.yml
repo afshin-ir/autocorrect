@@ -16,15 +16,12 @@ jobs:
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
-
       - name: راه‌اندازی Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: ساخت bundle موتور بازبینی
         run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
-
       - name: بررسی نسخه و ساختار فایل‌ها
         shell: bash
         run: |
@@ -46,25 +43,25 @@ jobs:
           for file in *.js; do
             node --check "$file"
           done
-
       - name: بسته‌بندی افزونه
         shell: bash
         run: |
           set -euo pipefail
           VERSION="$(cat VERSION)"
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-${VERSION}.xpi" \\
-            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \\
+          zip -qr "dist/Dasturkhat-${VERSION}.xpi" \
+            manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
           unzip -t "dist/Dasturkhat-${VERSION}.xpi"
-          unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | node -e '
-            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
-              const m=JSON.parse(s);
-              if(m.version!==process.env.EXPECTED_VERSION) process.exit(1);
-            });'
-        env:
-          EXPECTED_VERSION: ${{ vars.DASTURKHAT_VERSION }}
-
+          EXPECTED_VERSION="$VERSION" unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | node -e '
+            let s = "";
+            process.stdin.on("data", d => s += d).on("end", () => {
+              const actual = JSON.parse(s).version;
+              if (actual !== process.env.EXPECTED_VERSION) {
+                throw new Error("XPI manifest version mismatch: " + actual);
+              }
+            });
+          '
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
