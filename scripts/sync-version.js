@@ -5,7 +5,7 @@ const versionPath = path.join(__dirname, "..", "VERSION");
 const manifestPath = path.join(__dirname, "..", "manifest.json");
 const version = fs.readFileSync(versionPath, "utf8").trim();
 
-if (!/^\\d+\\.\\d+\\.\\d+(?:pre\\d+)?$/.test(version)) {
+if (!/^\d+\.\d+\.\d+(?:pre\d+)?$/.test(version)) {
   throw new Error(`Invalid VERSION value: ${version}`);
 }
 
@@ -23,5 +23,5 @@ if (process.argv[2] !== "--write") {
 }
 
 manifest.version = version;
-fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\\n");
+fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 console.log(`Updated manifest.json to ${version} from VERSION.`);
