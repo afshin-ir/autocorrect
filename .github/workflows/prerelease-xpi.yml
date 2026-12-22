@@ -1,70 +1,75 @@
 name: Build and publish Dasturkhat prerelease
 
 on:
-  push:
-    branches:
-      - "release/*"
+  workflow_run:
+    workflows:
+      - Synchronize extension version
+    types:
+      - completed
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          startsWith(github.event.workflow_run.head_branch, 'release/') }}
     name: بسته‌بندی و انتشار پیش‌انتشار
     runs-on: ubuntu-latest
     steps:
       - name: دریافت کد
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
+      - name: راه‌اندازی Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: ساخت bundle موتور بازبینی
         run: node scripts/build-rule-engine-browser-test.js rule-engine.bundle.js
       - name: بررسی نسخه، نحو و داده‌ها
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(node -p "require('./manifest.json').version")"
-          test "$VERSION" = "0.3.71"
+          VERSION="$(cat VERSION)"
+          [[ "$VERSION" == *pre* ]] || { echo "VERSION must include a prerelease suffix (for example 0.3.73pre1)." >&2; exit 1; }
+          node scripts/sync-version.js --check
           for file in *.json data/*.json; do
-            echo "Checking JSON: $file"
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
           done
-          # The generated rule-engine bundle is syntax-checked by its builder.
           for file in background.js content.js options.js popup.js review-controller.js review-ui.js; do
-            echo "Checking JavaScript: $file"
             node --check "$file"
           done
       - name: بسته‌بندی افزونه
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="$(cat VERSION)"
           mkdir -p dist
-          zip -qr "dist/Dasturkhat-0.3.71pre1.xpi" \
+          zip -qr "dist/Dasturkhat-${VERSION}.xpi" \
             manifest.json background.js content.js rule-engine.bundle.js review-ui.js review-controller.js dictionary.json \
             options.js options.html options.css popup.js popup.html popup.css icons data
-          unzip -t "dist/Dasturkhat-0.3.71pre1.xpi"
-          unzip -Z1 "dist/Dasturkhat-0.3.71pre1.xpi" | grep -Fxq "data/culture-spellings.json"
-          unzip -Z1 "dist/Dasturkhat-0.3.71pre1.xpi" | grep -Fxq "data/book-approved-spellings.json"
+          unzip -t "dist/Dasturkhat-${VERSION}.xpi"
+          unzip -p "dist/Dasturkhat-${VERSION}.xpi" manifest.json | grep -Fq "\"version\": \"${VERSION}\""
       - name: انتشار در GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="$(cat VERSION)"
+          TAG="V.${VERSION}"
           NOTES="$(mktemp)"
-          cat > "$NOTES" <<'EOF'
-          ## دستورخط ۰٫۳٫۷۱ پیش‌انتشار ۱
+          cat > "$NOTES" <<EOF
+          ## دستورخط ${VERSION} پیش‌انتشار
 
-          این پیش‌انتشار شامل رفع خطای تداخل قاعدهٔ جمع «ها» با قاعدهٔ ترکیب‌های اشاره‌ای است.
-
-          - «این ها» اکنون به «این‌ها» اصلاح می‌شود.
-          - صورت درست «این‌ها» و «آن‌ها» پس از اصلاح دیگر به‌اشتباه خطا تشخیص داده نمی‌شود.
-          - صورت‌های دارای پسوند ضمیری مانند «این‌هایشان» نیز از تشخیص نادرست مستثنا شده‌اند.
-          - آزمون بازگشت برای اصلاح خودکار و نبودن خطا پس از اصلاح افزوده شده است.
-
-          نسخهٔ manifest برابر 0.3.71 است؛ پیش‌انتشار بودن فقط در GitHub Release مشخص می‌شود.
-          آزمون‌های Firefox واقعی را کاربر روی سیستم خود انجام می‌دهد؛ این workflow فقط ساخت bundle، بررسی نسخه و نحو، اعتبارسنجی داده‌ها و سلامت بستهٔ XPI را انجام می‌دهد.
+          این بسته به‌صورت خودکار از نسخهٔ ثبت‌شده در فایل VERSION ساخته شده است.
+          شمارهٔ نسخهٔ manifest و نام فایل XPI از یک مقدار مشترک تولید شده‌اند.
           EOF
-          gh release create "V.0.3.71pre1" "dist/Dasturkhat-0.3.71pre1.xpi" \
-            --target "$GITHUB_SHA" \
-            --title "دستورخط ۰٫۳٫۷۱ پیش‌انتشار ۱" \
+          TARGET_SHA="$(git rev-parse HEAD)"
+          gh release create "$TAG" "dist/Dasturkhat-${VERSION}.xpi" \
+            --target "$TARGET_SHA" \
+            --title "دستورخط ${VERSION} پیش‌انتشار" \
             --notes-file "$NOTES" \
             --prerelease

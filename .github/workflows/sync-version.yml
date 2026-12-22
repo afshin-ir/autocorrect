@@ -1,0 +1,37 @@
+name: Synchronize extension version
+
+on:
+  push:
+    paths:
+      - VERSION
+
+permissions:
+  contents: write
+
+jobs:
+  sync-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: راه‌اندازی Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: همگام‌سازی نسخهٔ manifest
+        run: node scripts/sync-version.js --write
+      - name: ثبت خودکار تغییر manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- manifest.json; then
+            echo "manifest.json is already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "chore: synchronize manifest version"
+          git push
