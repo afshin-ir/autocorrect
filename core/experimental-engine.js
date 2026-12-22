@@ -2,6 +2,7 @@
 
 const { createRuleRegistry } = require("./rule-registry.js");
 const { analyzeText } = require("./engine.js");
+const { joinWithSuffix } = require("./persian-joining.js");
 const { applyFixes } = require("./diagnostics.js");
 const { experimentalLexicon } = require("./data/experimental-lexicon.js");
 const {
@@ -20,6 +21,7 @@ const { suffixGiyRule } = require("./rules/suffix-giy.js");
 const { fixedCompoundsRule } = require("./rules/fixed-compounds.js");
 const { numberWritingRule } = require("./rules/number-writing.js");
 const { compoundFormsRule } = require("./rules/compound-forms.js");
+const { compoundSuffixesRule } = require("./rules/compound-suffixes.js");
 const { compoundSyntaxRule } = require("./rules/compound-syntax.js");
 const { compoundConnectivesRule } = require("./rules/compound-connectives.js");
 const { cultureSpellingsRule } = require("./rules/culture-spellings.js");
@@ -39,6 +41,7 @@ const experimentalRules = Object.freeze([
   fixedCompoundsRule,
   numberWritingRule,
   compoundFormsRule,
+  compoundSuffixesRule,
   compoundSyntaxRule,
   compoundConnectivesRule,
   cultureSpellingsRule,
@@ -81,6 +84,7 @@ module.exports = {
   experimentalRegistry,
   analyzeExperimentalText,
   analyzeExperimentalRule,
+  joinWithSuffix,
   applyFixes,
   mapLegacyRuleSettings,
   readReviewPreferences,
