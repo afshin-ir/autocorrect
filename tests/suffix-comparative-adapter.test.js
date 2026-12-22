@@ -53,7 +53,7 @@ test("uses only the comparative exceptions explicitly listed in the second-editi
   ));
 });
 
-test("applies the general half-space rule to superlative forms not listed as exceptions", () => {
+test("applies the general half-space rule to spaced superlative forms", () => {
   const input = "به ترین، بیش ترین و کم ترین";
   const result = run(input);
   assert.equal(byRule(result, suffixComparativeRule.id).length, 3);
@@ -90,14 +90,25 @@ test("keeps the lexicalized noun کلانتر and accepts explicit کلان‌ت
   assert.equal(applyFixes("کلان ترین", run("کلان ترین").fixes), "کلان‌ترین");
 });
 
-test("corrects attached superlatives while preserving the proper-name guard", () => {
+test("corrects attached superlatives while preserving lexicalized forms", () => {
   const input = "بزرگترین، زیباترین، کلانترین، بهترین، بیشترین، کمترین، مِهترین، کِهترین، مهترین، کهترین و نسترین";
   const result = run(input);
-  assert.equal(byRule(result, suffixComparativeRule.id).length, 9);
+  assert.equal(byRule(result, suffixComparativeRule.id).length, 6);
   assert.equal(
     applyFixes(input, result.fixes),
-    "بزرگ‌ترین، زیباترین، کلان‌ترین، به‌ترین، بیش‌ترین، کم‌ترین، مِه‌ترین، کِه‌ترین، مه‌ترین، که‌ترین و نسترین"
+    "بزرگ‌ترین، زیباترین، کلان‌ترین، بهترین، بیشترین، کمترین، مِه‌ترین، کِه‌ترین، مه‌ترین، که‌ترین و نسترین"
   );
+});
+
+test("never inserts a half-space into بهترین، کمترین or بیشترین", () => {
+  const input = "بهترین، کمترین و بیشترین";
+  for (const mode of ["typing", "review"]) {
+    const result = run(input, mode);
+    assert.equal(byRule(result, suffixComparativeRule.id).length, 0);
+    assert.equal(result.diagnostics.length, 0);
+    assert.equal(result.fixes.length, 0);
+    assert.equal(applyFixes(input, result.fixes), input);
+  }
 });
 
 test("does not split attached comparative words such as دفتر, بهتر or کمتر", () => {
