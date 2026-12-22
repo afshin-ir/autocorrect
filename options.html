@@ -14,7 +14,7 @@
       </div>
       <div class="toolbar">
         <div class="import-control">
-          <label class="button secondary button-with-icon" for="import-file">
+          <label class="button button-import button-with-icon" for="import-file">
           <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"></path>
             <path d="M5 17v4h14v-4"></path>
@@ -24,7 +24,7 @@
           <p id="import-status" class="toolbar-status" role="status" aria-live="polite"></p>
         </div>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
-        <button id="export" class="button secondary button-with-icon" type="button">
+        <button id="export" class="button button-export button-with-icon" type="button">
           <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"></path>
             <path d="M5 13v6h14v-6"></path>
@@ -33,6 +33,109 @@
         </button>
       </div>
     </header>
+
+
+
+    <section class="review-preferences card" aria-labelledby="review-preferences-title">
+      <div class="review-preferences-heading">
+        <h2 id="review-preferences-title">بازبینی نوشتار</h2>
+        <p>موارد درست اما نامرجّح و موارد مبهم فقط به شکل پیشنهاد نمایش داده می‌شوند؛ هیچ‌کدام خودکار تغییر نمی‌کنند.</p>
+      </div>
+      <div class="review-preferences-options">
+        <label class="setting-row" for="review-show-suggestions">
+          <input id="review-show-suggestions" type="checkbox" checked>
+          <span class="setting-copy">
+            <strong>نمایش پیشنهادهای نگارشی</strong>
+            <small>برای صورت‌های درست اما نامرجّح، زیرخط و توضیح پیشنهادی نمایش داده شود.</small>
+          </span>
+        </label>
+        <label class="setting-row" for="review-show-warnings">
+          <input id="review-show-warnings" type="checkbox" checked>
+          <span class="setting-copy">
+            <strong>نمایش هشدارهای ابهام</strong>
+            <small>مواردی که تشخیص آن‌ها به بافت جمله یا تلفظ وابسته است، نشان داده شوند.</small>
+          </span>
+        </label>
+      </div>
+      <p id="review-preferences-status" class="review-preferences-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="compound-suffix-manager card" aria-labelledby="compound-suffix-title">
+      <div class="compound-suffix-heading">
+        <div>
+          <h2 id="compound-suffix-title">پسوندهای ترکیب‌ساز</h2>
+          <span id="compound-suffix-count" class="count">۰ پسوند</span>
+        </div>
+
+      </div>
+      <p class="compound-suffix-description">پسوندهایی را وارد کن که باید به جزء پیش از خود متصل شوند. افزونه با توجه به حرف پایانی جزء نخست، اتصال مستقیم یا نیم‌فاصله را انتخاب می‌کند.</p>
+      <div class="compound-suffix-editor">
+        <div class="field">
+          <label for="compound-suffix-input">پسوند تازه</label>
+          <div class="compound-suffix-input-row">
+            <div class="compound-suffix-input-wrap">
+              <input id="compound-suffix-input" type="text" autocomplete="off" placeholder="مثلاً: کننده">
+              <div id="compound-suffix-suggestions" class="compound-suffix-suggestions" role="list" aria-label="پسوندهای هم‌آغاز" hidden></div>
+            </div>
+            <button id="compound-suffix-add" class="button primary" type="button">اضافه کن</button>
+          </div>
+        </div>
+        <p id="compound-suffix-status" class="compound-suffix-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="compound-suffix-table-wrap">
+        <table class="compound-suffix-table">
+          <thead><tr><th><span>پسوند</span></th><th class="actions-heading"><span>مدیریت</span></th></tr></thead>
+          <tbody id="compound-suffix-list"></tbody>
+        </table>
+        <p id="compound-suffix-empty" class="empty" hidden>پسوندی پیدا نشد.</p>
+      </div>
+    </section>
+
+    <section class="list card">
+      <div class="list-heading">
+        <div>
+          <h2>بانک واژه‌ها</h2>
+          <span id="count" class="count">در حال بارگذاری…</span>
+        </div>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="10.8" cy="10.8" r="6.3"></circle>
+            <path d="m15.5 15.5 4.2 4.2"></path>
+          </svg>
+          <input id="search" class="search" type="search" placeholder="جست‌وجو در واژه‌ها" aria-label="جست‌وجو در واژه‌ها">
+        </div>
+      </div>
+    <div class="editor bank-editor" aria-label="افزودن یا ویرایش واژه">
+      <div class="field">
+        <label for="trigger">اگر این را تایپ کردم</label>
+        <div class="suggestion-wrap">
+          <input id="trigger" type="text" autocomplete="off" placeholder="مثلاً: انظباط"
+            aria-autocomplete="list" aria-controls="trigger-suggestions" aria-expanded="false">
+          <div id="trigger-suggestions" class="word-suggestions" role="listbox" aria-label="واژه‌های هم‌آغاز در بانک پیش‌فرض" hidden></div>
+        </div>
+      </div>
+      <div class="arrow" aria-hidden="true">←</div>
+      <div class="field">
+        <label for="replacement">تصحیحش کن به</label>
+        <input id="replacement" type="text" autocomplete="off" placeholder="مثلاً: انضباط">
+      </div>
+      <button id="save" class="button primary" type="button">اضافه کن</button>
+      <button id="cancel-edit" class="button secondary" type="button" hidden>لغو ویرایش</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
+      <div class="table-wrap">
+        <table class="bank-table">
+          <thead>
+            <tr><th><span>صورت غلط/نامرجّح</span></th><th><span>صورت صحیح/مرجّح</span></th><th class="actions-heading"><span>ویرایش/حذف</span></th><th><span>وضعیت</span></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" class="empty" hidden>واژه‌ای پیدا نشد.</p>
+      </div>
+      <div class="list-footer">
+        <button id="reset" class="text-button" type="button">بازگردانی بانک آغازین</button>
+      </div>
+    </section>
 
     <section class="culture-manager card" aria-labelledby="culture-title">
       <div class="culture-heading">
@@ -59,78 +162,6 @@
         <div id="culture-results" class="culture-results"></div>
         <p id="culture-empty" class="empty" hidden>واژه‌ای پیدا نشد.</p>
         <p id="culture-status" class="culture-status" role="status" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section class="review-preferences card" aria-labelledby="review-preferences-title">
-      <div class="review-preferences-heading">
-        <h2 id="review-preferences-title">بازبینی نوشتار</h2>
-        <p>موارد درست اما نامرجّح و موارد مبهم فقط به شکل پیشنهاد نمایش داده می‌شوند؛ هیچ‌کدام خودکار تغییر نمی‌کنند.</p>
-      </div>
-      <div class="review-preferences-options">
-        <label class="setting-row" for="review-show-suggestions">
-          <input id="review-show-suggestions" type="checkbox" checked>
-          <span class="setting-copy">
-            <strong>نمایش پیشنهادهای نگارشی</strong>
-            <small>برای صورت‌های درست اما نامرجّح، زیرخط و توضیح پیشنهادی نمایش داده شود.</small>
-          </span>
-        </label>
-        <label class="setting-row" for="review-show-warnings">
-          <input id="review-show-warnings" type="checkbox" checked>
-          <span class="setting-copy">
-            <strong>نمایش هشدارهای ابهام</strong>
-            <small>مواردی که تشخیص آن‌ها به بافت جمله یا تلفظ وابسته است، نشان داده شوند.</small>
-          </span>
-        </label>
-      </div>
-      <p id="review-preferences-status" class="review-preferences-status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="editor card" aria-label="افزودن یا ویرایش واژه">
-      <div class="field">
-        <label for="trigger">اگر این را تایپ کردم</label>
-        <div class="suggestion-wrap">
-          <input id="trigger" type="text" autocomplete="off" placeholder="مثلاً: انظباط"
-            aria-autocomplete="list" aria-controls="trigger-suggestions" aria-expanded="false">
-          <div id="trigger-suggestions" class="word-suggestions" role="listbox" aria-label="واژه‌های هم‌آغاز در بانک پیش‌فرض" hidden></div>
-        </div>
-      </div>
-      <div class="arrow" aria-hidden="true">←</div>
-      <div class="field">
-        <label for="replacement">تصحیحش کن به</label>
-        <input id="replacement" type="text" autocomplete="off" placeholder="مثلاً: انضباط">
-      </div>
-      <button id="save" class="button primary" type="button">اضافه کن</button>
-      <button id="cancel-edit" class="button secondary" type="button" hidden>لغو ویرایش</button>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="list card">
-      <div class="list-heading">
-        <div>
-          <h2>بانک واژه‌ها</h2>
-          <span id="count" class="count">در حال بارگذاری…</span>
-        </div>
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="10.8" cy="10.8" r="6.3"></circle>
-            <path d="m15.5 15.5 4.2 4.2"></path>
-          </svg>
-          <input id="search" class="search" type="search" placeholder="جست‌وجو در واژه‌ها" aria-label="جست‌وجو در واژه‌ها">
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>صورت غلط/نامرجّح</th><th>صورت صحیح/مرجّح</th><th class="actions-heading">ویرایش/حذف</th><th>وضعیت</th></tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-        <p id="empty" class="empty" hidden>واژه‌ای پیدا نشد.</p>
-      </div>
-      <div class="list-footer">
-        <span>برای اصلاح هر مورد، «ویرایش» را بزن.</span>
-        <button id="reset" class="text-button" type="button">بازگردانی بانک آغازین</button>
       </div>
     </section>
   </main>
