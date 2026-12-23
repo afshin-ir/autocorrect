@@ -2,7 +2,6 @@ const $ = (id) => document.getElementById(id);
 const triggerInput = $("trigger");
 const replacementInput = $("replacement");
 const rowsElement = $("rows");
-const searchInput = $("search");
 const preferredWordsInput = $("preferred-words");
 const cultureSearchInput = $("culture-search");
 const cultureResultsElement = $("culture-results");
@@ -15,8 +14,6 @@ const symbolTriggers = new Set([
 ]);
 let rules = [];
 let defaultRules = [];
-let suggestionMatches = [];
-let activeSuggestionIndex = -1;
 let editingTrigger = null;
 let cultureWords = [];
 let cultureWordSet = new Set();
@@ -262,104 +259,6 @@ async function toggleCultureWord(word) {
 }
 
 
-function hideSuggestions() {
-  $("trigger-suggestions").hidden = true;
-  triggerInput.setAttribute("aria-expanded", "false");
-  triggerInput.removeAttribute("aria-activedescendant");
-  activeSuggestionIndex = -1;
-}
-
-function selectSuggestion(rule) {
-  const currentRule = rules.find((item) => item.trigger === rule.trigger);
-  if (currentRule) {
-    beginEdit(currentRule);
-  } else {
-    editingTrigger = null;
-    triggerInput.value = rule.trigger;
-    replacementInput.value = rule.replace;
-    $("save").textContent = "اضافه کن";
-    $("cancel-edit").hidden = true;
-    replacementInput.focus();
-  }
-  hideSuggestions();
-}
-
-function renderSuggestions() {
-  const query = triggerInput.value.trim().toLocaleLowerCase("fa");
-  const list = $("trigger-suggestions");
-  list.replaceChildren();
-  suggestionMatches = [];
-  activeSuggestionIndex = -1;
-  triggerInput.removeAttribute("aria-activedescendant");
-
-  if (!query) return hideSuggestions();
-
-  const availableRules = new Map();
-  for (const rule of defaultRules) availableRules.set(rule.trigger, rule);
-  for (const rule of rules) {
-    if (!availableRules.has(rule.trigger)) availableRules.set(rule.trigger, rule);
-  }
-  suggestionMatches = [...availableRules.values()]
-    .filter((rule) => rule.trigger.toLocaleLowerCase("fa").startsWith(query))
-    .slice(0, 8);
-
-  if (suggestionMatches.length === 0) return hideSuggestions();
-
-  suggestionMatches.forEach((rule, index) => {
-    const option = document.createElement("button");
-    option.type = "button";
-    option.id = `trigger-suggestion-${index}`;
-    option.className = "word-suggestion";
-    option.setAttribute("role", "option");
-    option.setAttribute("aria-selected", "false");
-
-    const term = document.createElement("span");
-    term.className = "word-suggestion-term";
-    term.textContent = rule.trigger;
-    const detail = document.createElement("span");
-    const isExact = rule.trigger.toLocaleLowerCase("fa") === query;
-    const isDefault = defaultRules.some((item) => item.trigger === rule.trigger);
-    detail.className = isExact ? "word-suggestion-exact" : "word-suggestion-replacement";
-    detail.textContent = isExact
-      ? (isDefault ? "از قبل در بانک پیش‌فرض هست" : "این واژه را قبلاً افزوده‌ای!")
-      : `تصحیحش کن به: ${rule.replace}`;
-
-    option.append(term, detail);
-    option.addEventListener("mousedown", (event) => event.preventDefault());
-    option.addEventListener("click", () => selectSuggestion(rule));
-    list.append(option);
-  });
-
-  list.hidden = false;
-  triggerInput.setAttribute("aria-expanded", "true");
-}
-
-function moveSuggestionSelection(direction) {
-  if (suggestionMatches.length === 0) return;
-  activeSuggestionIndex = (activeSuggestionIndex + direction + suggestionMatches.length) % suggestionMatches.length;
-  const options = $("trigger-suggestions").querySelectorAll('[role="option"]');
-  options.forEach((option, index) => option.setAttribute("aria-selected", String(index === activeSuggestionIndex)));
-  const active = options[activeSuggestionIndex];
-  triggerInput.setAttribute("aria-activedescendant", active.id);
-  active.scrollIntoView({ block: "nearest" });
-}
-
-triggerInput.addEventListener("input", renderSuggestions);
-triggerInput.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowDown" && suggestionMatches.length) {
-    event.preventDefault();
-    moveSuggestionSelection(1);
-  } else if (event.key === "ArrowUp" && suggestionMatches.length) {
-    event.preventDefault();
-    moveSuggestionSelection(-1);
-  } else if (event.key === "Enter" && activeSuggestionIndex >= 0) {
-    event.preventDefault();
-    selectSuggestion(suggestionMatches[activeSuggestionIndex]);
-  } else if (event.key === "Escape") {
-    hideSuggestions();
-  }
-});
-
 function showStatus(message, error = false) {
   const status = $("status");
   status.textContent = message;
@@ -383,11 +282,13 @@ function sortRules() {
 
 function render() {
   sortRules();
-  const query = searchInput.value.trim().toLocaleLowerCase("fa");
+  const query = triggerInput.value.trim().toLocaleLowerCase("fa");
   const visible = rules.filter((rule) =>
     `${rule.trigger}\n${rule.replace}`.toLocaleLowerCase("fa").includes(query)
   );
-  $("count").textContent = `${rules.length.toLocaleString("fa-IR")} واژه`;
+  $("count").textContent = query
+    ? `${visible.length.toLocaleString("fa-IR")} از ${rules.length.toLocaleString("fa-IR")} واژه`
+    : `${rules.length.toLocaleString("fa-IR")} واژه`;
   rowsElement.replaceChildren();
   $("empty").hidden = visible.length !== 0;
 
@@ -619,22 +520,22 @@ function renderCompoundSuffixSuggestions() {
 $("compound-suffix-input").addEventListener("input", renderCompoundSuffixSuggestions);
 
 function beginEdit(rule) {
-  hideSuggestions();
   editingTrigger = rule.trigger;
   triggerInput.value = rule.trigger;
   replacementInput.value = rule.replace;
   $("save").textContent = "ذخیرهٔ تغییر";
   $("cancel-edit").hidden = false;
   triggerInput.focus();
+  render();
 }
 
 function endEdit() {
   editingTrigger = null;
   triggerInput.value = "";
   replacementInput.value = "";
-  hideSuggestions();
   $("save").textContent = "اضافه کن";
   $("cancel-edit").hidden = true;
+  render();
 }
 
 async function saveRule() {
@@ -652,8 +553,10 @@ async function saveRule() {
     );
   }
   if (existing && !confirm(`برای «${trigger}» پیش‌تر یک جایگزین ثبت شده است. آن را جایگزین کنم؟`)) return;
+  const previous = editingTrigger === null
+    ? null
+    : rules.find((item) => item.trigger === editingTrigger);
   rules = rules.filter((item) => item.trigger !== editingTrigger && item.trigger !== trigger);
-  const previous = rules.find((item) => item.trigger === editingTrigger);
   rules.push({ trigger, replace, enabled: previous?.enabled !== false });
   await persist();
   endEdit();
@@ -684,7 +587,10 @@ function validateRules(data) {
 
 $("save").addEventListener("click", saveRule);
 $("cancel-edit").addEventListener("click", endEdit);
-searchInput.addEventListener("input", render);
+triggerInput.addEventListener("input", () => {
+  showStatus("");
+  render();
+});
 
 $("import-file").addEventListener("change", async (event) => {
   const file = event.target.files?.[0];

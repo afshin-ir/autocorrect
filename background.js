@@ -273,10 +273,13 @@ async function ensureRuleState() {
 }
 
 function buildEffectiveRules(state) {
-  const removed = new Set(state.changes.removed.map(pairId));
+  // A removed default rule is a tombstone for its trigger, not just its
+  // current spelling pair. This keeps deletions effective when the bundled
+  // dictionary changes the replacement in a later extension release.
+  const removed = new Set(state.changes.removed.map((rule) => rule.trigger));
   const byTrigger = new Map();
   for (const rule of state.defaults) {
-    if (!removed.has(pairId(rule))) byTrigger.set(rule.trigger, rule);
+    if (!removed.has(rule.trigger)) byTrigger.set(rule.trigger, rule);
   }
   for (const rule of state.changes.added) byTrigger.set(rule.trigger, rule);
   const disabled = new Set(state.disabled);
