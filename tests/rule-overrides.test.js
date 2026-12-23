@@ -74,10 +74,9 @@ test("deleting a default rule remains effective when its replacement changes in 
   );
 
   const initialRules = await firstVersion.sendMessage({ type: "autocorrect:get-rules" });
-  assert.deepEqual(
-    initialRules.map(({ trigger, replace }) => ({ trigger, replace })),
-    [{ trigger: "واژه", replace: "صورت نخست" }]
-  );
+  assert.equal(initialRules.length, 1);
+  assert.equal(initialRules[0].trigger, "واژه");
+  assert.equal(initialRules[0].replace, "صورت نخست");
 
   const afterDeletion = await firstVersion.sendMessage({
     type: "autocorrect:set-rules",
