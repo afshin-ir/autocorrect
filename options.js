@@ -553,8 +553,10 @@ async function saveRule() {
     );
   }
   if (existing && !confirm(`برای «${trigger}» پیش‌تر یک جایگزین ثبت شده است. آن را جایگزین کنم؟`)) return;
+  const previous = editingTrigger === null
+    ? null
+    : rules.find((item) => item.trigger === editingTrigger);
   rules = rules.filter((item) => item.trigger !== editingTrigger && item.trigger !== trigger);
-  const previous = rules.find((item) => item.trigger === editingTrigger);
   rules.push({ trigger, replace, enabled: previous?.enabled !== false });
   await persist();
   endEdit();
